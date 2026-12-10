@@ -99,6 +99,13 @@ this directory.
   `practice.js` checks each measure adds up to a bar and says so on the page if
   one doesn't, which catches the likelier half of that mistake.
 
+- `rv531.ly` — Vivaldi, Concerto for 2 Cellos in G minor, RV 531: all six
+  parts of all three movements, the source of the MIDI files the practice page
+  plays rather than of any engraving here. Built by `tools/midi/build_midi.py`
+  (not by the score builder), which also engraves each movement for checking;
+  see `tools/midi/README.md` for the sources and the rules. Absolute octaves and
+  one measure per line, like the rest.
+
 ## Build
 Requires LilyPond on `$PATH`. Run `tools/scores/setup.sh` to install it if
 missing (`apt-get install lilypond`); in Claude Code on the web this runs

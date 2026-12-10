@@ -1,3 +1,8 @@
 # Python bytecode from tools/ scripts (e.g. detect_loops.py)
 __pycache__/
 *.pyc
+
+# Node packages for the MIDI tooling (tools/midi/package.json)
+tools/midi/node_modules/
+tools/midi/package-lock.json
+tools/midi/out/

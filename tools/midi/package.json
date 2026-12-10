@@ -1,0 +1,11 @@
+{
+  "name": "midi-tools",
+  "private": true,
+  "description": "Node dependencies for the MIDI practice-page tooling: the SoundFont trimmer and the player bundler. `npm install` here, then run the scripts from the repo root.",
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "spessasynth_core": "4.4.16",
+    "spessasynth_lib": "4.4.13"
+  }
+}

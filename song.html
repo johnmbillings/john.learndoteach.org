@@ -149,6 +149,57 @@
       font-size: 0.85rem;
       color: rgba(255, 255, 255, 0.35);
     }
+
+    /* ---- MIDI player (shown when the song has a "midi" field) ---- */
+    #midi-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8rem;
+      width: min(560px, 90vw);
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 0.04em;
+    }
+    #midi-panel.active { display: flex; }
+    #midi-panel .midi-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem 1.4rem;
+      width: 100%;
+    }
+    #midi-movement {
+      background: #000;
+      border: 1px solid #666;
+      color: #ddd;
+      font-family: inherit;
+      font-size: 1.15rem;
+      padding: 0.3em 0.5em;
+      max-width: 100%;
+    }
+    #midi-movement:hover { border-color: #9cd8ff; }
+    #midi-state {
+      margin: 0;
+      font-size: 0.9rem;
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.4);
+      text-align: center;
+      min-height: 1.2em;
+    }
+    #midi-status {
+      font-size: 0.9rem;
+      font-style: italic;
+      color: #f0b48a;
+      min-height: 1.2em;
+    }
+    #midi-status:empty { display: none; }
+    .midi-voices .switch { font-size: 1rem; }
+    .midi-voices .switch.solo-1 input:checked + .track { background: #24506b; border-color: #9cd8ff; }
+    .midi-voices .switch.solo-1 input:checked + .track .thumb { background: #9cd8ff; }
+    .midi-voices .switch.solo-2 input:checked + .track { background: #7a4322; border-color: #c8743c; }
+    .midi-voices .switch.solo-2 input:checked + .track .thumb { background: #f0b48a; }
   </style>
 </head>
 <body>
@@ -161,6 +212,22 @@
 
   <div id="video-wrapper">
     <div id="player"></div>
+  </div>
+
+  <div id="midi-panel">
+    <div class="midi-row">
+      <select id="midi-movement" aria-label="movement"></select>
+    </div>
+    <p id="midi-state"></p>
+    <div class="midi-row midi-voices" id="midi-voices"></div>
+    <div class="midi-row">
+      <label class="switch">
+        <input id="midi-count-in" type="checkbox" checked>
+        <span class="track"><span class="thumb"></span></span>
+        count-in
+      </label>
+    </div>
+    <div id="midi-status" aria-live="polite"></div>
   </div>
 
   <div id="audio-wrapper">
@@ -255,6 +322,7 @@
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="audio.js?v=6"></script>
   <script src="beat.js?v=1"></script>
-  <script src="song.js?v=2"></script>
+  <script src="midi.js?v=1"></script>
+  <script src="song.js?v=3"></script>
 </body>
 </html>

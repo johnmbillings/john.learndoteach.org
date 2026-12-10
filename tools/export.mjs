@@ -40,12 +40,22 @@ function copyInto(relPath) {
 mkdirSync(dest, { recursive: true });
 
 // Shared site files (only those that exist).
-const shared = ['song.html', 'song.js', 'song.css', 'index.html', 'feather.svg', '.nojekyll', 'john.html'];
+const shared = ['song.html', 'song.js', 'song.css', 'audio.js', 'beat.js', 'midi.js', 'index.html', 'feather.svg', '.nojekyll', 'john.html'];
 for (const f of shared) if (existsSync(f)) copyInto(f);
 
 // Per-song assets referenced from the song entry.
 for (const loop of song.loops || []) copyInto(loop.score);
 copyInto(song.audio);
+if (song.midi) {
+  copyInto(song.midi.soundfont);
+  for (const m of song.midi.movements || []) {
+    if (!m.file) continue;
+    copyInto(m.file);
+    copyInto(m.file.replace(/\.midi?$/, '') + '.json');
+    for (const loop of m.loops || []) copyInto(loop.score);
+  }
+  for (const f of ['vendor/spessasynth/spessasynth_lib.js', 'vendor/spessasynth/spessasynth_processor.min.js', 'vendor/spessasynth/LICENSE']) copyInto(f);
+}
 
 // Filtered data file: keep the cheat sheet, drop other songs.
 const exported = { _format: data._format, concerts: {}, songs: { [slug]: song } };

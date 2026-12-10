@@ -1,5 +1,11 @@
 // Player + audio engine for song.html. Driven entirely by the song's entry in
 // songs.json (looked up via the ?s=<slug> query param). See README.md.
+//
+// Three things can be behind the page: a YouTube video, an audio file, or —
+// when the entry has a `midi` field — a MIDI file played by midi.js. The
+// loops, the speed slider and the play button work the same over all three;
+// the differences (where a position comes from, how a loop is held) are kept
+// to the few functions that ask the engine something.
 
 const params = new URLSearchParams(window.location.search);
 const slug = params.get('s');
@@ -35,7 +41,17 @@ function init(slug) {
   let loops = [];
   let isVideoMode = false;
   let isAudioMode = false;
+  let isMidiMode = false;
   let fineTune = false;
+
+  // MIDI mode: the player (midi.js), the song's `midi` entry, and which of
+  // its movements is up. Loops in this mode are bar numbers, inclusive —
+  // "1" to "12" plays bars 1 through 12 — and belong to a movement.
+  let midi = null;
+  let midiSong = null;
+  let movementIdx = 0;
+  let countInOn = true;
+  let countInText = null;   // "in · 2" while the count-in runs
 
   const loopsContainer = document.getElementById('loops');
   const addLoopBtn = document.getElementById('add-loop');
@@ -48,6 +64,7 @@ function init(slug) {
   const scoreWrapper = document.getElementById('score-wrapper');
   const scoreImg = document.getElementById('score-img');
   const timeDisplay = document.getElementById('time-display');
+  const midiPanel = document.getElementById('midi-panel');
 
   // --- Scale buttons (data-driven via the song's "scales" field) ---
   function setupScales(scales) {
@@ -130,6 +147,7 @@ function init(slug) {
         return playerReady && player && player.getCurrentTime ? player.getCurrentTime() : 0;
       }
       if (isAudioMode) return audioElement.currentTime || 0;
+      if (isMidiMode) return midi && midi.ready ? midi.time() : 0;
     } catch (e) {}
     return 0;
   }
@@ -140,6 +158,7 @@ function init(slug) {
     try {
       if (isVideoMode) return playerReady && player && player.getPlaybackRate ? player.getPlaybackRate() : 1;
       if (isAudioMode) return audioElement.playbackRate || 1;
+      if (isMidiMode) return midi ? midi.rate() : 1;
     } catch (e) {}
     return 1;
   }
@@ -148,12 +167,41 @@ function init(slug) {
     try {
       if (isVideoMode) return !!(playerReady && player && player.getPlayerState && player.getPlayerState() === YT.PlayerState.PLAYING);
       if (isAudioMode) return !audioElement.paused && !audioElement.ended;
+      if (isMidiMode) return !!(midi && midi.playing());
     } catch (e) {}
     return false;
   }
 
+  // The readout: a time, or in MIDI mode the bar and the beat — "m 12 · 3" —
+  // which is what a part is read by.
   function updateTimeDisplay() {
+    if (isMidiMode) {
+      if (countInText) { timeDisplay.textContent = countInText; return; }
+      if (!midi || !midi.ready) { timeDisplay.textContent = '–'; return; }
+      const { n, beat } = midi.measureAt(currentTime());
+      timeDisplay.textContent = `m ${n} · ${beat}`;
+      return;
+    }
     timeDisplay.textContent = formatTimeFine(currentTime());
+  }
+
+  // A loop field's text for the current position: a time, or a bar number.
+  function formatPos(sec) {
+    if (isMidiMode) return midi && midi.ready ? String(midi.measureAt(sec).n) : '1';
+    return (fineTune ? formatTimeFine : formatTime)(sec);
+  }
+
+  // A loop's bounds in seconds, whatever its fields are written in. A MIDI
+  // loop's `end` is the last bar to play, so the bound is where that bar
+  // ends.
+  function loopBounds(i) {
+    const a = loops[i].start.value;
+    const b = loops[i].end.value;
+    if (isMidiMode) {
+      if (!midi || !midi.ready) return { start: 0, end: 0 };
+      return { start: midi.startOf(midi.clampMeasure(a)), end: midi.endOf(midi.clampMeasure(b)) };
+    }
+    return { start: parseTime(a), end: parseTime(b) };
   }
 
   // Stamp the playing position into a loop field, so sections can be placed
@@ -166,7 +214,8 @@ function init(slug) {
     b.title = 'set to the current playback position';
     b.setAttribute('aria-label', `set ${input.className} to the current playback position`);
     b.addEventListener('click', () => {
-      input.value = (fineTune ? formatTimeFine : formatTime)(currentTime());
+      input.value = formatPos(currentTime());
+      input.dispatchEvent(new Event('change'));
     });
     return b;
   }
@@ -208,21 +257,23 @@ function init(slug) {
     div.className = 'loop';
 
     const startLabel = document.createElement('label');
-    startLabel.textContent = 'start ';
+    startLabel.textContent = isMidiMode ? 'mm ' : 'start ';
     const startInput = document.createElement('input');
     startInput.type = 'text';
     startInput.className = 'start';
     startInput.value = startVal;
+    if (isMidiMode) startInput.inputMode = 'numeric';
     startLabel.appendChild(startInput);
     startLabel.appendChild(makeSetButton(startInput));
     if (fineTune) startLabel.appendChild(makeNudgeButtons(startInput));
 
     const endLabel = document.createElement('label');
-    endLabel.textContent = 'end ';
+    endLabel.textContent = isMidiMode ? 'to ' : 'end ';
     const endInput = document.createElement('input');
     endInput.type = 'text';
     endInput.className = 'end';
     endInput.value = endVal;
+    if (isMidiMode) endInput.inputMode = 'numeric';
     endLabel.appendChild(endInput);
     endLabel.appendChild(makeSetButton(endInput));
     if (fineTune) endLabel.appendChild(makeNudgeButtons(endInput));
@@ -239,6 +290,19 @@ function init(slug) {
     loopsContainer.appendChild(div);
 
     loops.push({ start: startInput, end: endInput, button: btn, scoreSrc: scoreSrc || null });
+
+    // A MIDI loop is held by the sequencer, so an edit to a looping section
+    // has to be handed over; the position is kept if it still falls inside.
+    if (isMidiMode) {
+      [startInput, endInput].forEach((input) => input.addEventListener('change', () => {
+        if (!midi || !midi.ready) return;
+        const a = midi.clampMeasure(input === startInput ? input.value : startInput.value);
+        const b = Math.max(a, midi.clampMeasure(endInput.value));
+        startInput.value = a;
+        endInput.value = b;
+        if (loopActive && currentLoopIndex === index) midi.loop(a, b, true).catch(() => {});
+      }));
+    }
   }
 
   function stopLoop() {
@@ -249,16 +313,50 @@ function init(slug) {
       player.pauseVideo();
     } else if (isAudioMode && loopActive) {
       audioElement.pause();
+    } else if (isMidiMode && midi) {
+      // Whether or not a loop was running: a count-in may be.
+      midi.pause();
+      endCountIn();
     }
     loopActive = false;
     currentLoopIndex = null;
   }
 
+  // The count-in, shown in the readout as it ticks. Starting a loop or the
+  // piece waits on it; stopping anything cuts it short.
+  function runCountIn() {
+    if (!countInOn) return Promise.resolve(true);
+    return midi.countIn((beat) => { countInText = `in · ${beat}`; updateTimeDisplay(); })
+      .then((done) => { endCountIn(); return done; });
+  }
+  function endCountIn() {
+    countInText = null;
+    updateTimeDisplay();
+  }
+
   function startLoop(i) {
     if (isVideoMode && !playerReady) return;
     if (isAudioMode && !audioElement.src) return;
+    if (isMidiMode && !(midi && midi.ready)) return;
     playActive = false;
     playBtn.textContent = 'play piece';
+    if (isMidiMode) {
+      // Unlock inside the tap, before anything waits.
+      midi.unlock();
+      const a = midi.clampMeasure(loops[i].start.value);
+      const b = Math.max(a, midi.clampMeasure(loops[i].end.value));
+      loops[i].start.value = a;
+      loops[i].end.value = b;
+      loops[i].button.textContent = 'stop';
+      currentLoopIndex = i;
+      loopActive = true;
+      showScore(loops[i].scoreSrc);
+      midi.loop(a, b, false)
+        .then(() => runCountIn())
+        .then((go) => { if (go && loopActive && currentLoopIndex === i) midi.play(); })
+        .catch((err) => { console.error('loop failed to start:', err); stopLoop(); });
+      return;
+    }
     const start = parseTime(loops[i].start.value);
     if (isVideoMode) {
       player.seekTo(start, true);
@@ -273,11 +371,12 @@ function init(slug) {
     showScore(loops[i].scoreSrc);
   }
 
+  // Only the YouTube and audio engines need the seam watched from here: the
+  // MIDI sequencer holds its own loop points.
   function checkLoop() {
-    if (!loopActive || currentLoopIndex === null) return;
+    if (!loopActive || currentLoopIndex === null || isMidiMode) return;
     try {
-      const start = parseTime(loops[currentLoopIndex].start.value);
-      const end = parseTime(loops[currentLoopIndex].end.value);
+      const { start, end } = loopBounds(currentLoopIndex);
       if (end <= start) return;
       let currentTime;
       if (isVideoMode) {
@@ -304,11 +403,18 @@ function init(slug) {
   }
 
   addLoopBtn.addEventListener('click', () => {
+    const last = loops[loops.length - 1];
+    if (isMidiMode) {
+      // The next bars on from the last loop, four at a time.
+      const a = last && midi ? midi.clampMeasure(Number(last.end.value) + 1) : (midi ? midi.firstMeasure() : 1);
+      const b = midi ? midi.clampMeasure(a + 3) : a + 3;
+      createLoopElement(String(a), String(b));
+      return;
+    }
     const fmt = fineTune ? formatTimeFine : formatTime;
     // A song with no loops yet still needs a first one to build from. Carry the
     // previous end through as typed — reformatting it would round away tenths
     // on a song that has them without "fineTune".
-    const last = loops[loops.length - 1];
     const startVal = last ? last.end.value : fmt(0);
     createLoopElement(startVal, fmt(parseTime(startVal) + 10));
   });
@@ -316,22 +422,32 @@ function init(slug) {
   playBtn.addEventListener('click', () => {
     if (isVideoMode && !playerReady) return;
     if (isAudioMode && !audioElement.src) return;
+    if (isMidiMode && !(midi && midi.ready)) return;
     if (!playActive) {
       stopLoop();
       if (isVideoMode) {
         player.seekTo(0, true);
         player.playVideo();
-      } else {
+      } else if (isAudioMode) {
         audioElement.currentTime = 0;
         audioElement.play();
+      } else {
+        midi.unlock();
+        midi.unloop()
+          .then(() => { midi.seek(0); return runCountIn(); })
+          .then((go) => { if (go && playActive) midi.play(); })
+          .catch((err) => console.error('play failed to start:', err));
       }
       playBtn.textContent = 'stop';
       playActive = true;
     } else {
       if (isVideoMode) {
         player.pauseVideo();
-      } else {
+      } else if (isAudioMode) {
         audioElement.pause();
+      } else {
+        midi.pause();
+        endCountIn();
       }
       playBtn.textContent = 'play piece';
       playActive = false;
@@ -344,9 +460,133 @@ function init(slug) {
       player.setPlaybackRate(r);
     } else if (isAudioMode && audioElement.src) {
       audioElement.playbackRate = r;
+    } else if (isMidiMode && midi) {
+      midi.setRate(r);
     }
     speedDisplay.textContent = r.toFixed(2) + 'x';
   });
+
+  // --- MIDI mode: movements, voices, the player ------------------------------
+
+  function midiMovement() {
+    return (midiSong && midiSong.movements || [])[movementIdx] || null;
+  }
+
+  function buildLoops(list) {
+    loopsContainer.innerHTML = '';
+    loops = [];
+    (list || []).forEach((loop) => {
+      const start = Array.isArray(loop) ? loop[0] : loop.start;
+      const end = Array.isArray(loop) ? loop[1] : loop.end;
+      const label = Array.isArray(loop) ? null : loop.label;
+      const scoreSrc = Array.isArray(loop) ? null : loop.score;
+      createLoopElement(String(start), String(end), label, scoreSrc);
+    });
+  }
+
+  function setMidiStatus(text) {
+    const el = document.getElementById('midi-status');
+    if (el) el.textContent = text || '';
+  }
+
+  // Bring a movement into the player and lay out its loops. A movement with
+  // no file yet is listed, like the measure-practice pages list every
+  // movement of a work, and says so.
+  function selectMovement(index) {
+    stopLoop();
+    playActive = false;
+    playBtn.textContent = 'play piece';
+    movementIdx = Math.max(0, Math.min(index, (midiSong.movements || []).length - 1));
+    const m = midiMovement();
+    const state = document.getElementById('midi-state');
+    const select = document.getElementById('midi-movement');
+    if (select) select.value = movementIdx;
+    buildLoops(m ? m.loops : []);
+    addLoopBtn.disabled = !(m && m.file);
+    playBtn.disabled = !(m && m.file);
+    if (!m || !m.file) {
+      if (state) state.textContent = 'not transcribed yet, so there is nothing to play here';
+      updateTimeDisplay();
+      return;
+    }
+    if (state) state.textContent = '';
+    if (!midi) return;
+    midi.load(m.file).then(() => {
+      if (midiMovement() !== m) return;
+      const map = midi.map;
+      if (state) state.textContent = `${map.meter}, ♩ = ${map.bpm}, mm ${midi.firstMeasure()}–${midi.lastMeasure()}`;
+      updateTimeDisplay();
+    }).catch((err) => {
+      console.error('movement failed to load:', err);
+      setMidiStatus(`couldn't load ${m.file}`);
+    });
+  }
+
+  function setupMidi(song) {
+    isMidiMode = true;
+    midiSong = song.midi;
+    videoWrapper.style.display = 'none';
+    audioWrapper.classList.remove('active');
+    midiPanel.classList.add('active');
+    // Any speed the synth can do, not just the steps a video player offers.
+    speedInput.step = '0.05';
+
+    const select = document.getElementById('midi-movement');
+    (midiSong.movements || []).forEach((m, i) => {
+      const option = document.createElement('option');
+      option.value = i;
+      option.textContent = m.file ? m.name : `${m.name} — not transcribed yet`;
+      select.appendChild(option);
+    });
+    select.addEventListener('change', () => selectMovement(Number(select.value)));
+
+    const voicesRow = document.getElementById('midi-voices');
+    (midiSong.voices || []).forEach((v, i) => {
+      const label = document.createElement('label');
+      label.className = `switch voice-${i + 1} ${v.id}`;
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = true;
+      input.addEventListener('change', () => { if (midi) midi.setVoice(v.id, input.checked); });
+      const track = document.createElement('span');
+      track.className = 'track';
+      track.innerHTML = '<span class="thumb"></span>';
+      label.appendChild(input);
+      label.appendChild(track);
+      label.appendChild(document.createTextNode(v.label || v.id));
+      voicesRow.appendChild(label);
+    });
+
+    const countIn = document.getElementById('midi-count-in');
+    if (countIn) countIn.addEventListener('change', () => { countInOn = countIn.checked; });
+
+    // Start on the first movement that has music.
+    const first = (midiSong.movements || []).findIndex((m) => m.file);
+    movementIdx = Math.max(0, first);
+
+    if (!window.MidiPlayer) {
+      setMidiStatus('the MIDI player did not load — reload the page');
+      selectMovement(movementIdx);
+      return;
+    }
+    MidiPlayer.create({
+      soundfont: midiSong.soundfont,
+      voices: midiSong.voices || [],
+      onStatus: setMidiStatus,
+    }).then((p) => {
+      midi = p;
+      midi.setRate(parseFloat(speedInput.value) || 1);
+      midi.onEnded(() => {
+        playActive = false;
+        playBtn.textContent = 'play piece';
+      });
+      selectMovement(movementIdx);
+    }).catch((err) => {
+      console.error('MIDI player failed to start:', err);
+      setMidiStatus('the MIDI player could not start: ' + (err && err.message ? err.message : err));
+      selectMovement(movementIdx);
+    });
+  }
 
   // Load song data and initialize
   fetch('songs.json')
@@ -377,6 +617,8 @@ function init(slug) {
         audioElement.preservesPitch = true;
         audioElement.mozPreservesPitch = true;
         audioElement.webkitPreservesPitch = true;
+      } else if (song.midi) {
+        setupMidi(song);
       }
 
       // Speed slider min
@@ -398,14 +640,9 @@ function init(slug) {
         dronePanel.classList.add('active');
       }
 
-      // Build loop elements from JSON
-      (song.loops || []).forEach((loop) => {
-        const start = Array.isArray(loop) ? loop[0] : loop.start;
-        const end = Array.isArray(loop) ? loop[1] : loop.end;
-        const label = Array.isArray(loop) ? null : loop.label;
-        const scoreSrc = Array.isArray(loop) ? null : loop.score;
-        createLoopElement(start, end, label, scoreSrc);
-      });
+      // Build loop elements from JSON. A MIDI song's loops belong to its
+      // movements and were laid out when the movement was picked.
+      if (!isMidiMode) buildLoops(song.loops);
 
       // Show the first loop's score by default
       const firstScore = loops.find(l => l.scoreSrc);
