@@ -9,7 +9,7 @@ for the MIDI, then names the tracks the way the page expects and writes a
 measure map beside the file:
 
     midi/rv531/i-allegro.mid     the standard MIDI file (type 1, six tracks)
-    midi/rv531/i-allegro.json    { ppq, bpm, measures: [{ n, tick, time, beats }], end, tracks }
+    midi/rv531/i-allegro.json    { ppq, bpm, measures: [{ n, tick, time, beats }], end, tracks, missing? }
 
 The map is what turns a measure number into a position: the page loops and
 seeks by bar, and the readout counts bars, so the boundaries are written down
@@ -30,8 +30,11 @@ Checks, and the build fails on any of them:
 Requires: lilypond on PATH, and the mido package (pip install mido).
 
 Run from the repo root:
-    python3 tools/midi/build_midi.py              # every movement with music
+    python3 tools/midi/build_midi.py              # every movement with all six parts
     python3 tools/midi/build_midi.py i-allegro    # one movement
+    python3 tools/midi/build_midi.py --partial i-allegro
+                                                  # with the parts that exist so far;
+                                                  # the map lists the missing ones
 """
 import json, re, subprocess, sys, tempfile
 from fractions import Fraction
@@ -62,12 +65,16 @@ PARTS = [
     ('Continuo', 'Basso continuo', 'contrabass', 'bass',    0.15),
 ]
 
-# Movement id (the file name and the id in songs.json) and the LilyPond
-# variable prefix its parts share: iAllegroSoloOne, iAllegroViolinI, …
+# Movement id (the file name and the id in songs.json), the LilyPond variable
+# prefix its parts share (iAllegroSoloOne, iAllegroViolinI, …) and the tempo
+# the file is written at, which the page's speed slider scales. The parts
+# print no tempo beyond Matmati's "Allegro (moderato) ♩ = (84–96)" for I and
+# "Largo ♪ = 60" for II; III has none, and ♩ = 112 is a practice speed for a
+# 3/4 Allegro, not an edition's.
 MOVEMENTS = [
-    ('i-allegro',   'iAllegro'),
-    ('ii-largo',    'iiLargo'),
-    ('iii-allegro', 'iiiAllegro'),
+    ('i-allegro',   'iAllegro',   '\\tempo 4 = 88'),
+    ('ii-largo',    'iiLargo',    '\\tempo 8 = 60'),
+    ('iii-allegro', 'iiiAllegro', '\\tempo 4 = 112'),
 ]
 
 
@@ -107,9 +114,9 @@ def partial_of(setup):
     return Fraction(0)
 
 
-def staff(part, setup, measures):
+def staff(part, setup, measures, tempo=''):
     suffix, name, instrument, clef, pan = part
-    body = '\n'.join('      ' + l for l in setup + measures)
+    body = '\n'.join('      ' + l for l in ([tempo] if tempo else []) + setup + measures)
     return f'''    \\new Staff \\with {{
       instrumentName = "{name}"
       midiInstrument = "{instrument}"
@@ -120,8 +127,9 @@ def staff(part, setup, measures):
     }}'''
 
 
-def movement_ly(parts):
-    staves = '\n'.join(staff(part, setup, measures) for part, (setup, measures) in parts)
+def movement_ly(parts, tempo):
+    staves = '\n'.join(staff(part, setup, measures, tempo if i == 0 else '')
+                       for i, (part, (setup, measures)) in enumerate(parts))
     return f'''\\version "2.24.0"
 \\paper {{ print-page-number = ##f }}
 \\header {{ tagline = "" }}
@@ -186,7 +194,7 @@ def measure_map(setup, measures, mid):
     }
 
 
-def finish_midi(midi_path, out_path, parts, info):
+def finish_midi(midi_path, out_path, parts, info, missing):
     """Name the tracks (LilyPond only stamps the instrument), check nothing
     sounds past the end, and record which channel each part took."""
     mid = mido.MidiFile(midi_path)
@@ -237,33 +245,46 @@ def finish_midi(midi_path, out_path, parts, info):
                      f'(tick {last_off} > {info["end"]["tick"]})')
         tracks.append({'name': name, 'channel': channels.pop()})
     info['tracks'] = tracks
+    if missing:
+        info['missing'] = missing
     out_path.parent.mkdir(parents=True, exist_ok=True)
     mid.save(out_path)
 
 
-def build(movement_id, prefix, source, tmp):
+def build(movement_id, prefix, tempo, source, tmp, partial=False):
     parts = []
     counts = {}
+    missing = []
     for part in PARTS:
         b = block(source, prefix + part[0])
         if b is None:
-            print(f'{movement_id}: no block {prefix + part[0]} yet — skipped')
-            return False
+            if not partial:
+                print(f'{movement_id}: no block {prefix + part[0]} yet — skipped')
+                return False
+            missing.append(part[1])
+            continue
         parts.append((part, b))
         counts[part[1]] = len(b[1])
+    if not parts:
+        print(f'{movement_id}: no blocks yet — skipped')
+        return False
+    if missing:
+        print(f'{movement_id}: partial build without {", ".join(missing)}')
     if len(set(counts.values())) != 1:
         sys.exit(f'{movement_id}: the parts have different bar counts: {counts}')
     bars = next(iter(counts.values()))
 
-    result = run_lilypond(movement_ly(parts), tmp, movement_id)
+    result = run_lilypond(movement_ly(parts, tempo), tmp, movement_id)
     if not result:
         sys.exit(f'{movement_id}: lilypond failed')
     midi_path, pdf_path = result
 
     setup, measures = parts[0][1]
     info = measure_map(setup, measures, mido.MidiFile(midi_path))
+    unit, bpm = re.match(r'\\tempo\s+(\d+)\s*=\s*(\d+)', tempo).groups()
+    info['tempoText'] = f"{ {'2': '𝅗𝅥', '4': '♩', '8': '♪'}[unit] } = {bpm}".replace(' = ', ' = ')
     out_mid = OUT_DIR / f'{movement_id}.mid'
-    finish_midi(midi_path, out_mid, parts, info)
+    finish_midi(midi_path, out_mid, parts, info, missing)
     (OUT_DIR / f'{movement_id}.json').write_text(json.dumps(info, indent=1) + '\n')
 
     RENDER_DIR.mkdir(parents=True, exist_ok=True)
@@ -278,13 +299,15 @@ def main(argv):
     if not SOURCE.exists():
         sys.exit(f'no source at {SOURCE}')
     source = SOURCE.read_text()
-    wanted = set(argv) or {m for m, _ in MOVEMENTS}
-    unknown = wanted - {m for m, _ in MOVEMENTS}
+    partial = '--partial' in argv
+    argv = [a for a in argv if a != '--partial']
+    wanted = set(argv) or {m for m, _, _ in MOVEMENTS}
+    unknown = wanted - {m for m, _, _ in MOVEMENTS}
     if unknown:
         sys.exit(f'unknown movement(s): {sorted(unknown)}')
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
-        built = [build(m, p, source, tmp) for m, p in MOVEMENTS if m in wanted]
+        built = [build(m, p, t, source, tmp, partial) for m, p, t in MOVEMENTS if m in wanted]
     if not any(built):
         sys.exit('nothing built')
 

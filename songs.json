@@ -185,7 +185,7 @@
     "vivaldi-rv531": {
       "title": "Vivaldi — Concerto for 2 Cellos in G minor, RV 531",
       "drone": "G",
-      "footer": "A MIDI rendering, not a recording: six parts from the IMSLP editions (credited here as each movement is transcribed), played through <b>Fluid (R3)</b> by Frank Wen (MIT licence), cut down to its violin, viola, cello and contrabass, by <b>spessasynth_lib</b> (Apache-2.0). Switch a solo part off to play it yourself; the loops are bar numbers from the parts, inclusive.",
+      "footer": "A MIDI rendering, not a recording. So far only <b>solo cello 2</b> of movement I is in it, read from Jawher Matmati's part on IMSLP (#32858, CC BY-NC 3.0); the other five parts follow from the Orfeo Mandozzi urtext (CC BY 3.0). Played through <b>Fluid (R3)</b> by Frank Wen (MIT licence), cut down to its violin, viola, cello and contrabass, by <b>spessasynth_lib</b> (Apache-2.0). Switch a solo part off to play it yourself; the loops are bar numbers from the parts, inclusive.",
       "midi": {
         "soundfont": "midi/strings.sf3",
         "voices": [
@@ -194,7 +194,17 @@
           { "id": "orchestra", "label": "orchestra",    "tracks": ["Violin I", "Violin II", "Viola", "Basso continuo"] }
         ],
         "movements": [
-          { "id": "i-allegro",   "name": "I. Allegro" },
+          { "id": "i-allegro",   "name": "I. Allegro", "file": "midi/rv531/i-allegro.mid",
+            "loops": [
+              { "start": 1,  "end": 10, "label": "opening, solo 2 enters at 2" },
+              { "start": 11, "end": 27, "label": "trills, pedal G" },
+              { "start": 29, "end": 33 },
+              { "start": 36, "end": 45 },
+              { "start": 47, "end": 49 },
+              { "start": 51, "end": 64, "label": "to the tutti" },
+              { "start": 65, "end": 83 },
+              { "start": 85, "end": 98, "label": "to the end" }
+            ] },
           { "id": "ii-largo",    "name": "II. Largo" },
           { "id": "iii-allegro", "name": "III. Allegro" }
         ]

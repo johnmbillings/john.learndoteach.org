@@ -514,7 +514,11 @@ function init(slug) {
     midi.load(m.file).then(() => {
       if (midiMovement() !== m) return;
       const map = midi.map;
-      if (state) state.textContent = `${map.meter}, ♩ = ${map.bpm}, mm ${midi.firstMeasure()}–${midi.lastMeasure()}`;
+      let text = `${map.meter}, ${map.tempoText || `♩ = ${map.bpm}`}, mm ${midi.firstMeasure()}–${midi.lastMeasure()}`;
+      // A partial build: the voices whose tracks aren't in the file yet.
+      const missing = (midiSong.voices || []).filter((v) => (v.tracks || []).every((t) => (map.missing || []).includes(t)));
+      if (missing.length) text += ` — ${missing.map((v) => v.label || v.id).join(' and ')} not transcribed yet`;
+      if (state) state.textContent = text;
       updateTimeDisplay();
     }).catch((err) => {
       console.error('movement failed to load:', err);

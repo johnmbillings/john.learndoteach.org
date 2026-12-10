@@ -75,17 +75,65 @@ IMSLP file `N` is at `https://imslp.org/wiki/Special:ImagefromIndex/N`.
 | 295032 | full score | Orfeo Mandozzi (urtext, 2013) | CC BY 3.0 | *(to be filled in as movements are encoded)* |
 | 295033–295034 | solo cello 1, solo cello 2 | Mandozzi | CC BY 3.0 | |
 | 295035–295038 | violins I, II, violas, cellos/basses | Mandozzi | CC BY 3.0 | |
-| 32856–32858 | score, solo parts | Jawher Matmati | CC BY-NC 3.0 | cross-check only |
+| 32858 | solo cello 2 | Jawher Matmati (Finale, 2008) | CC BY-NC 3.0 | **Solo Cello 2, all three movements** (the first file to hand; to be checked against Mandozzi's #295034 when it arrives) |
+| 32856, 32857 | score, solo cello 1 | Matmati | CC BY-NC 3.0 | cross-check |
 
 Not used: the 1949 Ricordi score (#1003210, Malipiero), which IMSLP flags as
 not public domain in the US.
 
 The music is Vivaldi's and public domain. The editions above are each
-editor's work under the licences shown; the MIDI files here are derived from
-the Mandozzi edition and are therefore CC BY 3.0, credited to Orfeo Mandozzi
-on the page.
+editor's work under the licences shown. As long as a track is read from a
+Matmati part, the MIDI file it is in is a derivative of that part and carries
+its **CC BY-NC 3.0** (non-commercial) licence; once every track comes from
+the Mandozzi urtext the files are CC BY 3.0. The page credits whichever
+applies.
+
+### Reading a part
+
+The Matmati parts are vector PDFs set in Finale's Maestro font, so
+`tools/midi/read_finale_pdf.py` reads them without OCR: every notehead,
+clef, accidental, rest, flag, dot and trill is a glyph with a position, and
+the stems, beams, bar lines and staff lines are strokes it merges back into
+bars. It prints a ready LilyPond block and, on stderr, every bar whose
+durations don't add up, every system whose printed measure number disagrees
+with the count, and anything else it had to decide (a second voice, a note
+in parentheses, a tie). Solo Cello 2 came out with every bar summing and
+every measure number agreeing; the block was then engraved again by LilyPond
+with the part's own system breaks and compared with the part strip by strip
+(all 45 systems).
+
+```
+python3 tools/midi/read_finale_pdf.py IMSLP32858-...-Vivaldi-RV531solo2.pdf iAllegroSoloTwo 1-3 4/4 "label"
+```
+
+Tempos: the builder writes ♩ = 88 for I (Matmati prints ♩ = 84–96),
+♪ = 60 for II (as printed) and ♩ = 112 for III (nothing printed; a practice
+speed). The speed slider scales them.
+
+### Where things stand
+
+Movement I is a **partial build**: only Solo Cello 2 is in
+`midi/rv531/i-allegro.mid` (the map's `missing` lists the other five tracks,
+and the page says so). Movements II and III have their Solo Cello 2 blocks in
+the source but are not built yet. Everything else waits on the Mandozzi files
+(#295032–#295038) and Matmati's solo 1 (#32857) and score (#32856). The seeded
+loops for I are phrases of the solo 2 part (its rests mark the seams); the
+solo entrances and tutti returns will be re-seeded from the score.
 
 ## Measures in doubt
 
-*(Listed per movement as they are encoded: bars where the sources disagree
-or the reading is uncertain.)*
+Solo Cello 2 (from Matmati; one source so far, so "in doubt" here means
+"decided by me", not "the sources disagree"):
+
+* I, m 54: the part prints an F4 in parentheses above the F3 on beat 3, an
+  optional octave; left out.
+* I, mm 12, 14, 16; II, mm 2, 5, 7, 13–16; III, m 72: trills are marked in
+  the source and not played (no ornaments beyond the written notes).
+* II: the small grace notes (mm 2, 5, 14, 15, 16) are the part's and are
+  played as LilyPond grace notes, taking their time from the note before.
+  Matmati's part has 16 bars for the Largo.
+* III, mm 23–25: the part writes two voices, G2 (lower) under the upper
+  line's first eighth; encoded as a double stop `<g, g>8` on the downbeat.
+* III, m 39: three printed triplets of dotted-eighth, sixteenth, eighth.
+* III, m 123: the part puts a natural in parentheses on the E after the
+  E♭ of m 122, a courtesy accidental; read as E natural.
