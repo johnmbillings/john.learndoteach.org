@@ -15,6 +15,18 @@ for (const [slug, song] of Object.entries(data.songs || {})) {
   if (song.audio && !isRemote(song.audio) && !existsSync(song.audio)) {
     missing.push(`${slug}: ${song.audio}`);
   }
+  // A MIDI song: its SoundFont, and each movement's file with the measure
+  // map the builder writes beside it.
+  if (song.midi) {
+    if (song.midi.soundfont && !existsSync(song.midi.soundfont)) {
+      missing.push(`${slug}: ${song.midi.soundfont}`);
+    }
+    for (const m of song.midi.movements || []) {
+      if (!m.file) continue;
+      const map = m.file.replace(/\.midi?$/, '') + '.json';
+      for (const f of [m.file, map]) if (!existsSync(f)) missing.push(`${slug}: ${f}`);
+    }
+  }
 }
 
 if (missing.length) {

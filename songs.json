@@ -5,14 +5,15 @@
       "title": "display name (required)",
       "videoId": "YouTube id — use this OR \"audio\"",
       "audio": "audio file URL — use this OR \"videoId\"",
-      "loops": "[{ start, end, label?, score? }] — times as M:SS or M:SS.s",
+      "loops": "[{ start, end, label?, score? }] — times as M:SS or M:SS.s (for a midi song: bar numbers, inclusive, inside each movement)",
       "fineTune": "true to show 0.1s nudge buttons on loop times",
       "scales": "{ root: note, items: [{ mode, label? }] } to show scale-playback buttons; mode is e.g. ionian/dorian/aeolian",
       "drone": "note name to enable a drone, e.g. \"A♭\" or \"Eb3\" (octave optional, defaults to 3); omit or null = off",
       "beat": "{ bpm, offset, beatsPerBar?, from?, to?, anchors? } — a beat grid for the synced metronome; offset is the time of any downbeat, from/to trim where it clicks, anchors are downbeat times for a tempo that wanders (tools/detect_beats.py finds all of them)",
       "speedMin": "minimum value for the speed slider",
       "footer": "HTML note shown below the controls",
-      "lyrics": "preformatted lyrics text"
+      "lyrics": "preformatted lyrics text",
+      "midi": "{ soundfont, voices: [{ id, label, tracks }], movements: [{ id, name, file?, loops? }] } — a MIDI piece played by midi.js instead of a video or audio file; use this OR \"videoId\" OR \"audio\""
     }
   },
   "concerts": {},
@@ -180,6 +181,34 @@
         { "start": "2:05", "end": "2:45",   "label": "verse 3 — Take my love, take it down" },
         { "start": "2:45", "end": "3:19",   "label": "chorus and outro — And if you see my reflection" }
       ]
+    },
+    "vivaldi-rv531": {
+      "title": "Vivaldi — Concerto for 2 Cellos in G minor, RV 531",
+      "drone": "G",
+      "footer": "A MIDI rendering, not a recording. So far only <b>solo cello 2</b> of movement I is in it, read from Jawher Matmati's part on IMSLP (#32858, CC BY-NC 3.0); the other five parts follow from the Orfeo Mandozzi urtext (CC BY 3.0). Played through <b>Fluid (R3)</b> by Frank Wen (MIT licence), cut down to its violin, viola, cello and contrabass, by <b>spessasynth_lib</b> (Apache-2.0). Switch a solo part off to play it yourself; the loops are bar numbers from the parts, inclusive.",
+      "midi": {
+        "soundfont": "midi/strings.sf3",
+        "voices": [
+          { "id": "solo-1",    "label": "solo cello 1", "tracks": ["Solo Cello 1"] },
+          { "id": "solo-2",    "label": "solo cello 2", "tracks": ["Solo Cello 2"] },
+          { "id": "orchestra", "label": "orchestra",    "tracks": ["Violin I", "Violin II", "Viola", "Basso continuo"] }
+        ],
+        "movements": [
+          { "id": "i-allegro",   "name": "I. Allegro", "file": "midi/rv531/i-allegro.mid",
+            "loops": [
+              { "start": 1,  "end": 10, "label": "opening, solo 2 enters at 2" },
+              { "start": 11, "end": 27, "label": "trills, pedal G" },
+              { "start": 29, "end": 33 },
+              { "start": 36, "end": 45 },
+              { "start": 47, "end": 49 },
+              { "start": 51, "end": 64, "label": "to the tutti" },
+              { "start": 65, "end": 83 },
+              { "start": 85, "end": 98, "label": "to the end" }
+            ] },
+          { "id": "ii-largo",    "name": "II. Largo" },
+          { "id": "iii-allegro", "name": "III. Allegro" }
+        ]
+      }
     }
   }
 }

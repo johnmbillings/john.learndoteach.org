@@ -49,6 +49,7 @@ It appears automatically on the home page and at `song.html?s=my-song`.
 | `title` | Display name (required). |
 | `videoId` | YouTube id. Use this **or** `audio`. |
 | `audio` | Audio file URL. Use this **or** `videoId`. |
+| `midi` | `{ soundfont, voices, movements }` — a MIDI piece instead of a video or audio file (below). Use this **or** `videoId` **or** `audio`. |
 | `loops` | Array of `{ start, end, label?, score? }`. Times are `M:SS` or `M:SS.s`. `label` shows above the loop; `score` is an image shown while that loop plays. |
 | `fineTune` | `true` adds ±0.1s nudge buttons to loop times. |
 | `scales` | Object `{ root, items }` that shows scale-playback buttons. `root` is a note name; each item is `{ mode, label? }` where `mode` is `ionian`/`major`/`dorian`/`phrygian`/`lydian`/`mixolydian`/`aeolian`/`minor`/`natural minor`/`locrian`. `label` overrides the button text. Example: `{ "root": "A♭", "items": [{ "mode": "aeolian", "label": "A♭ Aeolian (7♭)" }, { "mode": "dorian" }] }`. |
@@ -195,6 +196,40 @@ can't be run from a remote Claude session. If YouTube answers 403, add
 `--cookies-from-browser safari` (or chrome, firefox, edge). The numbers are a
 first draft, like `detect_loops.py`'s: the page's tap/set/± buttons finish
 the job.
+
+## The MIDI practice page
+
+A song with a `midi` field is played by `midi.js` rather than YouTube: a
+standard MIDI file per movement, rendered in the browser from a SoundFont, with
+each part on its own channel. Same page, same loops, same speed slider — but
+the loops are **bar numbers** (inclusive: `1` to `12` plays bars 1 through 12),
+the readout counts `m 12 · 3`, a one-bar count-in clicks before the piece or a
+loop starts, and each **voice** has a switch so a solo part can be turned off
+and played yourself while the rest keep going. The speed slider changes tempo,
+not pitch.
+
+```json
+"vivaldi-rv531": {
+  "title": "Vivaldi — Concerto for 2 Cellos in G minor, RV 531",
+  "midi": {
+    "soundfont": "midi/strings.sf3",
+    "voices": [
+      { "id": "solo-1", "label": "solo cello 1", "tracks": ["Solo Cello 1"] },
+      { "id": "orchestra", "label": "orchestra", "tracks": ["Violin I", "Violin II", "Viola", "Basso continuo"] }
+    ],
+    "movements": [
+      { "id": "i-allegro", "name": "I. Allegro", "file": "midi/rv531/i-allegro.mid",
+        "loops": [ { "start": 1, "end": 12, "label": "tutti" } ] },
+      { "id": "ii-largo", "name": "II. Largo" }
+    ]
+  }
+}
+```
+
+A voice names the MIDI tracks it covers; a movement without a `file` is listed
+and says it isn't transcribed yet. The files, the measure map beside each one,
+the LilyPond source they are built from and the SoundFont are described in
+`tools/midi/README.md`; the player library is vendored in `vendor/spessasynth/`.
 
 ## The shifting page
 
@@ -493,7 +528,8 @@ in the destination if you want a custom domain.
 
 1. validates `songs.json` against `songs.schema.json` (via `ajv-cli`), and
 2. runs `node tools/check-assets.mjs` to confirm every referenced score/audio
-   file actually exists.
+   file (and a MIDI song's SoundFont, movement files and measure maps)
+   actually exists.
 
 Run the same checks locally:
 
