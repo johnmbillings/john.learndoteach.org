@@ -317,9 +317,9 @@ function legT(name){const l=LIVE&&LIVE.legs&&LIVE.legs[name];const pick=(k,sched
 function delays(T){return {d1:Math.round((T.dep1-SCHED.DL2607.dep)/60000),a1:Math.round((T.arr1-SCHED.DL2607.arr)/60000),d2:Math.round((T.dep2-SCHED.DL3803.dep)/60000),a2:Math.round((T.arr2-SCHED.DL3803.arr)/60000)};}
 const TZ={MSP:'America/Chicago',SLC:'America/Denver',SBA:'America/Los_Angeles'};
 const KS='brandi-countdown-settings', KX='brandi-countdown-secrets';
-let S={delay1:0,delay2:0,buffer:10,uber:'16:00',drive:35,sec:25};
-try{Object.assign(S,JSON.parse(localStorage.getItem(KS)||'{}'));}catch(e){}
-S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,120);if(!/^\d\d:\d\d$/.test(S.uber||''))S.uber='16:00';S.drive=clamp(+S.drive||35,0,180);S.sec=clamp(+S.sec||25,0,120);
+let S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:35,sec:25,v:2};
+try{const sv=JSON.parse(localStorage.getItem(KS)||'{}');if(!(sv.v>=2)){delete sv.uber;sv.v=2;}Object.assign(S,sv);}catch(e){}
+S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,120);if(!/^\d\d:\d\d$/.test(S.uber||''))S.uber='15:00';S.drive=clamp(+S.drive||35,0,180);S.sec=clamp(+S.sec||25,0,120);
 const saveS=()=>{try{localStorage.setItem(KS,JSON.stringify(S));}catch(e){}};
 function times(){
   const a=legT('DL2607'),b=legT('DL3803');const d1=S.delay1*60000,d2=S.delay2*60000;
@@ -344,7 +344,7 @@ function sceneOf(now,T,ph){
     if(now<T.airport)return 'uber';
     if(now<T.secEnd)return 'security';
     const end=T.dep1-40*m;
-    if(now<end){const mid=T.secEnd+(end-T.secEnd)/2;return now<mid?'snack':'lounge';}
+    if(now<end){const mid=Math.max(T.secEnd+(end-T.secEnd)/2,end-25*m);return now<mid?'snack':'lounge';}
   }
   if(ph==='layover'&&now>=T.arr1+15*m&&now<T.dep2-35*m)return now<T.arr1+25*m?'snack':'lounge';
   return ph;
@@ -391,7 +391,7 @@ const in1=$('#in1'),in2=$('#in2'),inB=$('#inB'),inU=$('#inU'),inD=$('#inD'),inS=
 in1.value=S.delay1;in2.value=S.delay2;inB.value=S.buffer;inU.value=S.uber;inD.value=S.drive;inS.value=S.sec;
 function onSet(){S.delay1=clamp(+in1.value||0,0,900);S.delay2=clamp(+in2.value||0,0,900);S.buffer=clamp(+inB.value||0,0,120);if(/^\d\d:\d\d$/.test(inU.value))S.uber=inU.value;S.drive=clamp(+inD.value||0,0,180);S.sec=clamp(+inS.value||0,0,120);saveS();renderStatic();}
 [in1,in2,inB,inU,inD,inS].forEach(i=>i.addEventListener('input',onSet));
-$('#resetAll').addEventListener('click',()=>{S={delay1:0,delay2:0,buffer:10,uber:'16:00',drive:35,sec:25};in1.value=0;in2.value=0;inB.value=10;inU.value='16:00';inD.value=35;inS.value=25;saveS();renderStatic();toast('Extra minutes cleared. Live times only.');});
+$('#resetAll').addEventListener('click',()=>{S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:35,sec:25,v:2};in1.value=0;in2.value=0;inB.value=10;inU.value='15:00';inD.value=35;inS.value=25;saveS();renderStatic();toast('Extra minutes cleared. Live times only.');});
 $('#resetSecrets').addEventListener('click',()=>{found=new Set();try{localStorage.removeItem(KX);}catch(e){}renderSecrets();toast('Secrets forgotten. Fresh start.');});
 let preview=null,previewBase=0,previewReal=0;
 prevSel.addEventListener('change',()=>{
@@ -727,8 +727,8 @@ const CAPS={
   flight1:['Wheels up. Minneapolis is already behind you.','Ginger ale, no ice. The ritual.','Somewhere over South Dakota. Or Nebraska. It is dark. Nobody knows.','Two hours forty-five to Salt Lake. Brandi is getting closer at 500 miles an hour.','The Rockies are down there somewhere, pretending to be clouds.'],
   layover:['Salt Lake City. 70 minutes. Walk like you mean it.','SLC is one very long terminal. Just keep going.','Pretzel? There is time for a pretzel. Barely.','Time zone number two. Your watch is lying to you now.','Final leg boards 35 minutes before departure. Gate is on the board.'],
   flight2:['Final leg. Seat 3D. First Class, because the last leg matters.','The E175 is small. Brandi is close. Both true.','Nap if you want. The plane knows the way.','Below you: Nevada, then the Sierras, then the lights of the coast.','Last text of the night: landing soon.'],
-  work:['Reading studies. Thinking about one person.','Monitor one: a brain MRI. Monitor two: a chest CT. Monitor three: Brandi, Brandi, Brandi.','Dictating: no acute findings, period. Cannot wait to see Brandi, period. Delete that last one.','The reading list is not moving. The clock is barely moving. The Uber is at 4:00.','Every study today: unremarkable. Tonight: remarkable.','Impression: one radiologist, acutely distracted. Recommend Santa Barbara.'],
-  uber:['Uber at 4:00. The driver has a 4.9. You have a Brandi.','Back seat, window cracked, thinking about a very different kind of bed. A bed. With Brandi in it.','Traffic is fine. Traffic is irrelevant.','Terminal 1, Delta, departures level. Say it with confidence.','Suitcase in the trunk. Heart already in Santa Barbara.'],
+  work:['Reading studies. Thinking about one person.','Monitor one: a brain MRI. Monitor two: a chest CT. Monitor three: Brandi, Brandi, Brandi.','Dictating: no acute findings, period. Cannot wait to see Brandi, period. Delete that last one.','The reading list is not moving. The clock is barely moving. The Uber is at 3:00. A 6 AM start buys you an hour.','Every study today: unremarkable. Tonight: remarkable.','Impression: one radiologist, acutely distracted. Recommend Santa Barbara.'],
+  uber:['Uber at 3:00. Special dispensation. The driver has a 4.9. You have a Brandi.','Back seat, window cracked, thinking about a very different kind of bed. A bed. With Brandi in it.','Traffic is fine. Traffic is irrelevant.','Terminal 1, Delta, departures level. Say it with confidence.','Suitcase in the trunk. Heart already in Santa Barbara.'],
   security:['TSA pat-down. Hey! Brandi\u2019s hands only!','Belt off, shoes off, laptop out. Dignity mostly intact.','The agent did not laugh. The agent has heard worse.','Through. Rebuild yourself at the bench. Then: Sky Club.'],
   snack:['Sky Club snack bar. Hummus, cheese cubes, the eternal soup.','One plate. Then a second plate. Nobody is counting.','The cookies are fine. Take two. One is for the plane.','Sparkling water from the fancy tap. Living well.','Scouting the restrooms for later. Research.','Platinum Medallion. 273,000 miles. Earned every cheese cube.'],
   lounge:['Sky Club. Specifically the bathroom. Specifically this stall.','Refreshing the countdown from the toilet. Growth.','The snacks are out there. The Wi-Fi is in here.','Someone is waiting for this stall. They can wait.','Check the phone battery. Charge it before boarding, not after.','Free drinks, quiet seats, and this. Mostly this.','Fifteen more minutes of scrolling, tops. Then the gate.'],
