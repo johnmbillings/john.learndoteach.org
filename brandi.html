@@ -823,7 +823,7 @@ const CAPS={
   uber:['Uber at 3:00. Special dispensation. The driver has a 4.99. Brandi has a 5.0.','Back seat, window cracked, thinking about a duet. Cello and piano. Brandi takes the melody.','The driver has the radio on. In your head it is the two of you, and the piano is a little out of tune, and it is perfect.','Traffic is fine. Traffic is irrelevant.','Terminal 1, Delta, departures level. Say it with confidence.','Suitcase in the trunk. Heart already in Santa Barbara.'],
   security:['TSA pat-down. Hey! Brandi\u2019s hands only!','Belt off, shoes off, laptop out. Dignity mostly intact.','The agent did not laugh. The agent has heard worse.','Through. Rebuild yourself at the bench. Then: Sky Club.'],
   snack:['Sky Club snack bar. Hummus, cheese cubes, the eternal soup.','One plate. Then a second plate. Nobody is counting.','The cookies are fine. Take two. One is for the plane.','Sparkling water from the fancy tap. Living well.','Scouting the restrooms for later. Research.','Platinum Medallion. 273,000 miles. Earned every cheese cube.'],
-  lounge:['Sky Club. Specifically the bathroom. Specifically this stall.','Word is the Delta One lounge flushes with sparkling water. This stall has the bottle to prove it.','San Pellegrino in the tank. Fizz on the flush. Keep it classy.','Refreshing the countdown from the toilet. Growth.','The snacks are out there. The Wi-Fi is in here.','Someone is waiting for this stall. They can wait.','Check the phone battery. Charge it before boarding, not after.','Free drinks, quiet seats, and this. Mostly this.','Fifteen more minutes of scrolling, tops. Then the gate.'],
+  lounge:['Sky Club. Specifically the bathroom. Specifically this stall.','Rumor among us peasants: the Delta One lounge flushes with sparkling water. This stall flushes with tap. Grateful.','One day, sparkling. Today, Sky Club. Still better than the concourse.','Refreshing the countdown from the toilet. Growth.','The snacks are out there. The Wi-Fi is in here.','Someone is waiting for this stall. They can wait.','Check the phone battery. Charge it before boarding, not after.','Free drinks, quiet seats, and this. Mostly this.','Fifteen more minutes of scrolling, tops. Then the gate.'],
   landed:['Landed in Santa Barbara. Walk fast. Do not run. Fine, run.','SBA is small. The curb is right there.','Deep breath. Fix hair. Go.'],
   reunion:['You made it. Hi, Brandi.','Countdown complete. Everything else can wait.','Welcome to Santa Barbara, John.']
 };
@@ -988,14 +988,9 @@ function drawStage(t,dt,now,T,ph){
     ctx.beginPath();ctx.moveTo(tx-24,G-24);ctx.quadraticCurveTo(tx-28,G-2,tx-10,G);ctx.lineTo(tx+14,G);ctx.quadraticCurveTo(tx+30,G-2,tx+24,G-24);ctx.stroke();
     ctx.beginPath();ctx.ellipse(tx,G-26,30,9,0,0,PI*2);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.arc(tx+72,G-74,10,0,PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(tx+82,G-74);ctx.lineTo(tx+82,G-46);ctx.stroke();ctx.restore();
-    // Delta One touch: the flush is sparkling water. Bottle on the tank, plaque, fizz rising out of the bowl.
-    ctx.save();ctx.fillStyle='#2f8f5b';ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.roundRect?ctx.roundRect(tx-42,G-112,12,28,3):ctx.rect(tx-42,G-112,12,28);ctx.fill();ctx.stroke();ctx.fillRect(tx-39,G-120,6,9);ctx.fillStyle=C.gold;ctx.fillRect(tx-40,G-122,8,3);
-    ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(tx-41,G-104,10,8);ctx.fillStyle='#b4232a';ctx.beginPath();ctx.arc(tx-36,G-100,2.2,0,PI*2);ctx.fill();
-    ctx.fillStyle='rgba(0,0,0,.45)';ctx.strokeStyle=C.gold;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect?ctx.roundRect(tx-114,G-150,116,30,6):ctx.rect(tx-114,G-150,116,30);ctx.fill();ctx.stroke();
-    ctx.fillStyle=C.gold;ctx.font='700 9px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('DELTA ONE',tx-56,G-138);ctx.fillStyle=C.ink;ctx.font='700 8px Nunito, sans-serif';ctx.fillText('SPARKLING WATER FLUSH',tx-56,G-127);ctx.textAlign='left';
-    for(let i=0;i<9;i++){const u=((t*0.5)+i*0.11)%1;const bx=tx-22+(i*7.3)%46+Math.sin(u*9+i)*3,by=G-30-u*52;ctx.globalAlpha=(1-u)*0.8;ctx.strokeStyle='rgba(180,230,255,.9)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(bx,by,1.5+((i*5)%3),0,PI*2);ctx.stroke();}
-    ctx.restore();
+    // Sky Club stall, tap-water flush. The Delta One sparkling-water flush is a rumor us peasants hear, so it lives on the wall as graffiti.
+    ctx.save();ctx.translate(tx-62,G-140);ctx.rotate(-0.06);ctx.fillStyle='rgba(255,207,92,.75)';ctx.font='700 15px Caveat, cursive';ctx.textAlign='center';
+    ctx.fillText('rumor: Delta One flushes',0,0);ctx.fillText('with sparkling water',0,16);ctx.font='700 12px Caveat, cursive';ctx.fillStyle='rgba(170,167,204,.8)';ctx.fillText('(this one: tap. grateful.)',0,31);ctx.restore();
     const which=subAnim(ph,t,dt,['scroll','scroll','chuckle','scroll','glance'],[8,8,2,8,2.5]);
     A.sit(t,p);p.ua=[0.78,0.62];p.fa=[2.5+0.1*Math.sin(t*7),2.38];p.head=0.5;p.mouth='flat';
     if(which==='chuckle'){p.mouth='big';p.head=0.25+0.08*Math.sin(t*12);p.y=-1.5*Math.abs(Math.sin(t*12));}
