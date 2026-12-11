@@ -263,6 +263,7 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
         <option value="gate">At the gate, MSP</option>
         <option value="snack1">Sky Club snack bar, MSP</option>
         <option value="lounge1">Sky Club bathroom, MSP</option>
+        <option value="togate">Walking to the gate</option>
         <option value="boarding">Boarding</option>
         <option value="flight1">Flight 1: MSP to SLC</option>
         <option value="layover">Layover in SLC</option>
@@ -324,14 +325,14 @@ function legT(name){const l=LIVE&&LIVE.legs&&LIVE.legs[name];const pick=(k,sched
 function delays(T){return {d1:Math.round((T.dep1-SCHED.DL2607.dep)/60000),a1:Math.round((T.arr1-SCHED.DL2607.arr)/60000),d2:Math.round((T.dep2-SCHED.DL3803.dep)/60000),a2:Math.round((T.arr2-SCHED.DL3803.arr)/60000)};}
 const TZ={MSP:'America/Chicago',SLC:'America/Denver',SBA:'America/Los_Angeles'};
 const KS='brandi-countdown-settings', KX='brandi-countdown-secrets';
-let S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:40,sec:8,loo:'16:19',v:5};
-try{const sv=JSON.parse(localStorage.getItem(KS)||'{}');if(!(sv.v>=2)){delete sv.uber;}if(!(sv.v>=3)){delete sv.drive;}if(!(sv.v>=4)){delete sv.drive;delete sv.sec;}if(!(sv.v>=5)){delete sv.loo;sv.v=5;}Object.assign(S,sv);}catch(e){}
-S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,120);if(!/^\d\d:\d\d$/.test(S.uber||''))S.uber='15:00';if(!/^\d\d:\d\d$/.test(S.loo||''))S.loo='16:19';S.drive=clamp(+S.drive||40,0,180);S.sec=clamp(+S.sec||8,0,120);
+let S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:40,sec:8,loo:'16:19',walk:'17:05',v:6};
+try{const sv=JSON.parse(localStorage.getItem(KS)||'{}');if(!(sv.v>=2)){delete sv.uber;}if(!(sv.v>=3)){delete sv.drive;}if(!(sv.v>=4)){delete sv.drive;delete sv.sec;}if(!(sv.v>=5)){delete sv.loo;sv.v=5;}if(!(sv.v>=6)){delete sv.walk;sv.v=6;}Object.assign(S,sv);}catch(e){}
+S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,120);if(!/^\d\d:\d\d$/.test(S.uber||''))S.uber='15:00';if(!/^\d\d:\d\d$/.test(S.loo||''))S.loo='16:19';if(!/^\d\d:\d\d$/.test(S.walk||''))S.walk='17:05';S.drive=clamp(+S.drive||40,0,180);S.sec=clamp(+S.sec||8,0,120);
 const saveS=()=>{try{localStorage.setItem(KS,JSON.stringify(S));}catch(e){}};
 function times(){
   const a=legT('DL2607'),b=legT('DL3803');const d1=S.delay1*60000,d2=S.delay2*60000;
-  const hm=S.uber.split(':').map(Number);const uberAt=Date.UTC(2026,11,11,hm[0]+6,hm[1]);const airport=uberAt+S.drive*60000;const secEnd=airport+S.sec*60000;const lm=S.loo.split(':').map(Number);const looAt=Date.UTC(2026,11,11,lm[0]+6,lm[1]);
-  return {a,b,uberAt,airport,secEnd,looAt,dep1:a.dep+d1,arr1:a.arr+d1,boardClose1:a.dep+d1-15*60000,dep2:b.dep+d2,arr2:b.arr+d2,boardClose2:b.dep+d2-15*60000,target:b.arr+d2+S.buffer*60000};
+  const hm=S.uber.split(':').map(Number);const uberAt=Date.UTC(2026,11,11,hm[0]+6,hm[1]);const airport=uberAt+S.drive*60000;const secEnd=airport+S.sec*60000;const lm=S.loo.split(':').map(Number);const looAt=Date.UTC(2026,11,11,lm[0]+6,lm[1]);const wm=S.walk.split(':').map(Number);const walkAt=Date.UTC(2026,11,11,wm[0]+6,wm[1]);
+  return {a,b,uberAt,airport,secEnd,looAt,walkAt,dep1:a.dep+d1,arr1:a.arr+d1,boardClose1:a.dep+d1-15*60000,dep2:b.dep+d2,arr2:b.arr+d2,boardClose2:b.dep+d2-15*60000,target:b.arr+d2+S.buffer*60000};
 }
 function phaseOf(now,T){
   if(now>=T.target)return 'reunion';
@@ -351,12 +352,12 @@ function sceneOf(now,T,ph){
     if(now<T.airport)return 'uber';
     if(now<T.secEnd)return 'security';
     const end=T.dep1-40*m;
-    if(now<end){return (now>=T.looAt&&now<T.looAt+25*m)?'lounge':'snack';}
+    if(now<end){if(now>=T.walkAt)return now<T.walkAt+12*m?'togate':ph;return (now>=T.looAt&&now<T.looAt+25*m)?'lounge':'snack';}
   }
   if(ph==='layover'&&now>=T.arr1+15*m&&now<T.dep2-35*m)return now<T.arr1+25*m?'snack':'lounge';
   return ph;
 }
-const PHASE_TITLE={work:'At work. Body at the desk, mind elsewhere.',uber:'In the Uber. Daydreaming.',security:'TSA. Hands off.',snack:'Sky Club snack bar. Round one.',lounge:'Sky Club. The bathroom, specifically.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',flight1:'In the air to Salt Lake City',layover:'Layover in Salt Lake City',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
+const PHASE_TITLE={work:'At work. Body at the desk, mind elsewhere.',uber:'In the Uber. Daydreaming.',security:'TSA. Hands off.',snack:'Sky Club snack bar. Round one.',lounge:'Sky Club. The bathroom, specifically.',togate:'Walking to F13. Already somewhere else.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',flight1:'In the air to Salt Lake City',layover:'Layover in Salt Lake City',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
 const fmtT=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date(ms));
 const fmtTS=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:tz}).format(new Date(ms));
 const dur=ms=>{const m=Math.round(ms/60000);return (m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m';};
@@ -404,7 +405,7 @@ let preview=null,previewBase=0,previewReal=0;
 prevSel.addEventListener('change',()=>{
   const T=times();const v=prevSel.value;preview=v||null;
   const mid=(a,b)=>a+(b-a)/2;
-  const base={work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,home:T.dep1-5*3600000,gate:T.dep1-150*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-12*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
+  const base={work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,togate:T.walkAt+3*60000,home:T.dep1-5*3600000,gate:T.dep1-150*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-12*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
   previewBase=base||0;previewReal=Date.now();$('#badge').classList.toggle('on',!!preview);lastPhase=null;
 });
 function nowMs(){return preview?previewBase+(Date.now()-previewReal):Date.now();}
@@ -844,6 +845,10 @@ function miniDogs(x,y,t){const FL=y+36;ctx.save();ctx.strokeStyle='rgba(255,255,
   const j=mfig(),b=mfig(C.coral,true);A.walk(t,j,0.5,6);A.walk(t+0.5,b,0.5,6);j.x=x-30;b.x=x-56;j.y=y+10+(j.y||0)*0.5;b.y=y+10+(b.y||0)*0.5;j.ua[0]=0.9;j.fa[0]=1.1;b.ua[0]=0.9;b.fa[0]=1.1;j.mouth='smile';b.mouth='smile';
   const rj=drawFigure(j),rb=drawFigure(b);mdog(x+14,FL,t,'molly',0);mdog(x+42,FL,t,'twig',1.5);
   ctx.save();ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(rj.handF[0],rj.handF[1]);ctx.quadraticCurveTo(x,FL-18,x+22,FL-13);ctx.moveTo(rb.handF[0],rb.handF[1]);ctx.quadraticCurveTo(x+10,FL-24,x+48,FL-13);ctx.stroke();ctx.restore();mheart(x-43,y-28,t,4);}
+function miniEmbrace(x,y,t){const FL=y+36;ctx.save();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-70,FL);ctx.lineTo(x+70,FL);ctx.stroke();ctx.restore();
+  const sw=0.05*Math.sin(t*1.1);const j=mfig(),b=mfig(C.coral,true,-1);for(const q of[j,b]){A.hug(t,q);q.lean=0.24;q.ua=[1.6,1.35];q.fa=[2.2,2.0];q.mouth='smile';q.rot=sw;}
+  j.head=0.05;j.y=y+10;j.x=x-15;b.s=0.45;b.y=y+36-52*0.45;b.x=x+13;b.head=0.3;drawFigure(j);drawFigure(b);
+  for(let k=0;k<3;k++){const u=((t*0.35+k/3)%1);ctx.save();ctx.globalAlpha=1-u;mheart(x+(k-1)*14+Math.sin(t*2+k)*3,y-24-u*34,t+k,4+k);ctx.restore();}}
 function miniMaui(x,y,t){const FL=y+36;ctx.save();ctx.fillStyle=C.gold;ctx.beginPath();ctx.arc(x-66,y-26,7,0,PI*2);ctx.fill();
   ctx.strokeStyle='rgba(115,200,255,.7)';ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<=18;k++){const wx=x-90+k*10;const wy=FL-8+Math.sin(k*0.9+t*3)*3;k?ctx.lineTo(wx,wy):ctx.moveTo(wx,wy);}ctx.stroke();ctx.fillStyle='rgba(115,200,255,.18)';ctx.lineTo(x+90,FL+6);ctx.lineTo(x-90,FL+6);ctx.fill();
   const wu=(t*0.18)%1;const wx=x-70+wu*40;ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(wx,FL-8,16,5,0,PI,PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(wx+16,FL-9);ctx.quadraticCurveTo(wx+26,FL-24,wx+30,FL-16);ctx.quadraticCurveTo(wx+24,FL-14,wx+22,FL-9);ctx.fill();
@@ -916,6 +921,7 @@ const CAPS={
   flight2:['Final leg. Seat 3D. First Class, because the last leg matters.','Movie on the screen. Brandi on the mind. The movie is losing.','Next trip: skis for you, a snowboard for her, hot chocolate for both.','Twig and Molly on the same sidewalk. The dogs. The hike. The gym. The campfire. All of it, with her.','The E175 is small. Brandi is close. Both true.','Nap if you want. The plane knows the way.','Below you: Nevada, then the Sierras, then the lights of the coast.','Last text of the night: landing soon.'],
   work:['Reading studies. Thinking about one person.','Monitor one: a brain MRI. Monitor two: a chest CT. Monitor three: Brandi, Brandi, Brandi.','Dictating: no acute findings, period. Cannot wait to see Brandi, period. Delete that last one.','The reading list is not moving. The clock is barely moving. The Uber is at 3:00. A 6 AM start buys you an hour.','Every study today: unremarkable. Tonight: remarkable.','Impression: one radiologist, acutely distracted. Recommend Santa Barbara.'],
   uber:['Uber at 3:00. Special dispensation. The driver has a 4.99. Brandi has a 5.0.','Back seat, window cracked, thinking about a duet. Cello and piano. Brandi takes the melody.','The driver has the radio on. In your head it is the two of you, and the piano is a little out of tune, and it is perfect.','Traffic is fine. Traffic is irrelevant.','Terminal 1, Delta, departures level. Say it with confidence.','Suitcase in the trunk. Heart already in Santa Barbara.'],
+  togate:['Walking to F13. The concourse is long. The daydream is longer.','In your head: the hug. The long one. The one where neither of you lets go first.','Holding her tight. No words needed. Five hours from now, for real.','Suitcase rolling, feet moving, mind already in Santa Barbara.','Gate F13 is ahead. Brandi is ahead of that.'],
   security:['TSA pat-down. Hey! Brandi\u2019s hands only!','Belt off, shoes off, laptop out. Dignity mostly intact.','The agent did not laugh. The agent has heard worse.','Through. Rebuild yourself at the bench. Then: Sky Club.'],
   snack:['Sky Club snack bar. Hummus, cheese cubes, the eternal soup.','One plate. Then a second plate. Nobody is counting.','The cookies are fine. Take two. One is for the plane.','Sparkling water from the fancy tap. Living well.','Scouting the restrooms for later. Research.','Platinum Medallion. 273,000 miles. Earned every cheese cube.'],
   lounge:['Sky Club. Specifically the bathroom. Specifically this stall.','Rumor among us peasants: the Delta One lounge flushes with sparkling water. This stall flushes with tap. Grateful.','One day, sparkling. Today, Sky Club. Still better than the concourse.','Eyes closed. Salsa night. Brandi leads, obviously. You keep up.','Quick-quick-slow. Quick-quick-slow. The stall has decent acoustics.','Refreshing the countdown from the toilet. Growth.','The snacks are out there. The Wi-Fi is in here.','Someone is waiting for this stall. They can wait.','Check the phone battery. Charge it before boarding, not after.','Free drinks, quiet seats, and this. Mostly this.','Fifteen more minutes of scrolling, tops. Then the gate.'],
@@ -987,6 +993,20 @@ function drawStage(t,dt,now,T,ph){
     if(dream)thought(Math.max(110,kx-170),112,190,106,kx-56*cs,G-128*cs,t,(x,y)=>miniDuet(x,y,t),G-124*cs+4);
     p=null;
   }
+  else if(ph==='togate'){
+    ground(G);
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=2;ctx.fillStyle='rgba(115,200,255,.06)';const per=230,off=(t*48)%per;
+    for(let k=-1;k<Math.ceil(W/per)+1;k++){const x0=k*per-off;ctx.beginPath();ctx.roundRect?ctx.roundRect(x0+20,G-150,120,70,6):ctx.rect(x0+20,G-150,120,70);ctx.fill();ctx.stroke();
+      const n=((Math.floor(t*48/per)+k)%4+4)%4;ctx.fillStyle='rgba(0,0,0,.45)';ctx.strokeStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.moveTo(x0+170,0);ctx.lineTo(x0+170,24);ctx.stroke();ctx.beginPath();ctx.roundRect?ctx.roundRect(x0+150,24,40,22,4):ctx.rect(x0+150,24,40,22);ctx.fill();ctx.stroke();
+      ctx.fillStyle=n===3?C.gold:'rgba(255,255,255,.7)';ctx.font='700 12px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('F'+(10+n),x0+170,40);ctx.textAlign='start';ctx.fillStyle='rgba(115,200,255,.06)';ctx.strokeStyle='rgba(255,255,255,.14)';}
+    ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,G-8);ctx.lineTo(W,G-8);ctx.stroke();for(let x0=-off;x0<W;x0+=46){ctx.beginPath();ctx.moveTo(x0,G-8);ctx.lineTo(x0-6,G);ctx.stroke();}
+    ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='700 9px Nunito, sans-serif';ctx.fillText('moving walkway · please hold the handrail · or a hand',12,G+14);ctx.restore();
+    A.walk(t,p,0.65,8,0.12);p.x=Math.min(cx-70,W*0.3);
+    for(let i=0;i<2;i++){const gx=W-80-i*120;if(gx<p.x+110)continue;const g=pose();A.walk(t+i*1.7,g,0.6,7,0.1);g.x=gx;g.y=G-52+g.y;g.color=C.grey;g.mouth='flat';drawFigure(g);}
+p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
+    thought(Math.max(110,p.x-150),112,180,104,p.x-28,G-98,t,(x,y)=>miniEmbrace(x,y,t),G-104);
+    heartTimer+=dt;if(heartTimer>1.5){heartTimer=0;heartAt(p.x+14,G-112);}
+  }
   else if(ph==='security'){
     ground(G);
     ctx.save();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=3;ctx.fillStyle='rgba(255,255,255,.08)';
@@ -1046,7 +1066,7 @@ function drawStage(t,dt,now,T,ph){
       p.ua=[0.6,-1.05];p.fa=[1.3,-1.3];p.head=-0.2;p.eyes='closed';p.mouth='smile';drawFigure(b);
       const di=Math.floor(subCycle.t/8)%3+3*(Math.floor(t/24)%3);const dream=DREAMS[di%DREAMS.length];
       thought(Math.max(110,fx_-150),112,180,104,fx_-80,G-100,t,(x,y)=>dream(x,y,t),G-104);
-      if(heartTimer+dt>1.2){heartAt(fx_-28,G-100);}
+      heartTimer+=dt;if(heartTimer>1.2){heartTimer=0;heartAt(fx_-28,G-100);}
     }
     else if(which==='text'){p.ua[0]=0.8;p.fa[0]=2.5;p.head=0.45;p.phone=true;p.sparkPhone=true;p.mouth='smile';}
     else if(which==='daydream'){p.head=-0.25;p.eyes='closed';p.mouth='smile';thought(Math.max(110,fx_-150),112,180,104,fx_-22,G-96,t,(x,y)=>{const k=Math.floor(t/8)%3;if(k===0)miniHugKiss(x,y,t);else if(k===1)miniHands(x,y,t);else miniBed(x,y,t);});}
