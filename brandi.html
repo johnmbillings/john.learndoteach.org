@@ -705,6 +705,7 @@ function thought(x,y,w,h,fx,fy,t,inner,floor){
   y=clamp(y,top+h/2,fl-h/2);const k=Math.min(1,Math.min(w/176,h/84));
   ctx.save();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.fillStyle='rgba(255,255,255,.07)';ctx.lineWidth=2;
   for(let i=0;i<3;i++){const u=(i+1)/4;ctx.beginPath();ctx.arc(fx+(x-fx)*u*0.75,fy+(y+h/2-fy)*u*0.75,3+i*2.5,0,PI*2);ctx.fill();ctx.stroke();}
+  ctx.save();ctx.fillStyle='#141846';ctx.beginPath();ctx.ellipse(x,y,w/2,h/2,0,0,PI*2);ctx.fill();for(let i=0;i<9;i++){const a=i/9*PI*2;ctx.beginPath();ctx.arc(x+Math.cos(a)*w/2*0.92,y+Math.sin(a)*h/2*0.92,9+3*Math.sin(t*2+i),0,PI*2);ctx.fill();}ctx.restore();
   ctx.beginPath();ctx.ellipse(x,y,w/2,h/2,0,0,PI*2);ctx.fill();ctx.stroke();
   for(let i=0;i<9;i++){const a=i/9*PI*2;ctx.beginPath();ctx.arc(x+Math.cos(a)*w/2*0.92,y+Math.sin(a)*h/2*0.92,9+3*Math.sin(t*2+i),0,PI*2);ctx.fill();ctx.stroke();}
   ctx.beginPath();ctx.ellipse(x,y,w/2,h/2,0,0,PI*2);ctx.clip();ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);inner(x,y,w,h);ctx.restore();
@@ -713,6 +714,33 @@ function miniHugKiss(x,y,t){const kiss=(t%6)>3;const j=pose(),b=pose();j.s=0.5;b
   A.hug(t,j);A.hug(t+1,b);j.lean=0.22;b.lean=0.22;if(kiss){j.lean=0.3;b.lean=0.3;j.mouth='o';b.mouth='o';j.head=0.05;b.head=0.05;}
   j.x=x-17;j.y=y+22;b.x=x+17;b.y=y+22;drawFigure(j);drawFigure(b);
   ctx.save();ctx.fillStyle=C.coral;const k=0.9+0.15*Math.sin(t*5);heartPath(ctx,x,y-26-(kiss?6:0),(kiss?9:7)*k);ctx.fill();if(kiss){heartPath(ctx,x-16,y-36,4);ctx.fill();heartPath(ctx,x+16,y-38,4);ctx.fill();}ctx.restore();}
+function miniDuet(x,y,t){
+  // John on cello (left), Brandi at an upright piano (right), both facing right.
+  ctx.save();ctx.lineCap='round';x-=12;
+  // benches
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;for(const bx of[x-44,x+22]){ctx.beginPath();ctx.moveTo(bx-9,y+17);ctx.lineTo(bx+5,y+17);ctx.moveTo(bx-7,y+17);ctx.lineTo(bx-7,y+29);ctx.moveTo(bx+3,y+17);ctx.lineTo(bx+3,y+29);ctx.stroke();}
+  // piano: upright case, keyboard shelf, keys
+  ctx.fillStyle='rgba(255,255,255,.14)';ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(x+40,y-18,30,48,3):ctx.rect(x+40,y-18,30,48);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+40,y-10);ctx.lineTo(x+70,y-10);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(x+27,y+1,14,6);ctx.fillStyle='#1a1e4d';for(let k=0;k<5;k++){if(k!==2)ctx.fillRect(x+28.5+k*2.6,y+1,1.2,3.5);}
+  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.moveTo(x+27,y+7);ctx.lineTo(x+41,y+7);ctx.moveTo(x+28,y+7);ctx.lineTo(x+28,y+29);ctx.stroke();
+  // cello body and neck (behind John's arms)
+  ctx.save();ctx.translate(x-32,y+10);ctx.rotate(-0.18);ctx.fillStyle='rgba(255,207,92,.28)';ctx.strokeStyle=C.gold;ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.ellipse(0,6,9.5,12.5,0,0,PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(0,-8,7,8,0,0,PI*2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(0,-34);ctx.stroke();ctx.beginPath();ctx.arc(0.5,-35,2.2,0,PI*2);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.beginPath();for(const o of[-1.5,-0.5,0.5,1.5]){ctx.moveTo(o,-32);ctx.lineTo(o,12);}ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,16);ctx.lineTo(0,21);ctx.stroke();ctx.restore();
+  // figures
+  const j=pose(),b=pose();j.s=0.5;b.s=0.5;b.color=C.coral;b.hair=true;
+  A.sit(t,j);j.x=x-44;j.y=y+16;j.ua=[1.05,0.95];j.fa=[1.35+0.22*Math.sin(t*4),-0.55];j.head=0.08*Math.sin(t*2);j.mouth='smile';j.eyes=(t%5)<2.5?'closed':'open';
+  A.sit(t,b);b.x=x+22;b.y=y+16;b.ua=[1.15,1.05];b.fa=[1.75+0.18*Math.sin(t*8),1.85+0.18*Math.cos(t*8)];b.head=0.06*Math.sin(t*4+1);b.mouth='big';
+  const rj=drawFigure(j);drawFigure(b);
+  // bow from John's front hand, sliding across the strings
+  const bo=Math.sin(t*4)*7;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(rj.handF[0]-11+bo*0.6,rj.handF[1]-6-bo*0.6);ctx.lineTo(rj.handF[0]+9+bo*0.6,rj.handF[1]+7-bo*0.6);ctx.stroke();
+  // notes drifting up
+  ctx.font='700 10px Nunito, sans-serif';ctx.textAlign='center';for(let i=0;i<4;i++){const u=((t*0.35)+i*0.25)%1;const nx=x+(i%2?30:-20)+Math.sin(u*6+i)*6,ny=y-10-u*34;ctx.globalAlpha=(1-u)*0.9;ctx.fillStyle=i%2?C.coral:C.gold;ctx.fillText(i%3?'\u266a':'\u266b',nx,ny);}
+  ctx.globalAlpha=1;ctx.fillStyle=C.coral;heartPath(ctx,x-5,y-36,5+Math.sin(t*3));ctx.fill();ctx.restore();}
 function miniBed(x,y,t){ctx.save();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.fillStyle='rgba(255,255,255,.12)';ctx.lineWidth=2;
   ctx.beginPath();ctx.roundRect?ctx.roundRect(x-54,y-30,8,52,3):ctx.rect(x-54,y-30,8,52);ctx.fill();ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-46,y+2,100,20,4):ctx.rect(x-46,y+2,100,20);ctx.fill();ctx.stroke();
@@ -759,7 +787,7 @@ const CAPS={
   layover:['Salt Lake City. 70 minutes. Walk like you mean it.','SLC is one very long terminal. Just keep going.','Pretzel? There is time for a pretzel. Barely.','Time zone number two. Your watch is lying to you now.','Final leg boards 35 minutes before departure. Gate is on the board.'],
   flight2:['Final leg. Seat 3D. First Class, because the last leg matters.','The E175 is small. Brandi is close. Both true.','Nap if you want. The plane knows the way.','Below you: Nevada, then the Sierras, then the lights of the coast.','Last text of the night: landing soon.'],
   work:['Reading studies. Thinking about one person.','Monitor one: a brain MRI. Monitor two: a chest CT. Monitor three: Brandi, Brandi, Brandi.','Dictating: no acute findings, period. Cannot wait to see Brandi, period. Delete that last one.','The reading list is not moving. The clock is barely moving. The Uber is at 3:00. A 6 AM start buys you an hour.','Every study today: unremarkable. Tonight: remarkable.','Impression: one radiologist, acutely distracted. Recommend Santa Barbara.'],
-  uber:['Uber at 3:00. Special dispensation. The driver has a 4.99. Brandi has a 5.0.','Back seat, window cracked, thinking about a very different kind of bed. A bed. With Brandi in it.','Traffic is fine. Traffic is irrelevant.','Terminal 1, Delta, departures level. Say it with confidence.','Suitcase in the trunk. Heart already in Santa Barbara.'],
+  uber:['Uber at 3:00. Special dispensation. The driver has a 4.99. Brandi has a 5.0.','Back seat, window cracked, thinking about a duet. Cello and piano. Brandi takes the melody.','The driver has the radio on. In your head it is the two of you, and the piano is a little out of tune, and it is perfect.','Traffic is fine. Traffic is irrelevant.','Terminal 1, Delta, departures level. Say it with confidence.','Suitcase in the trunk. Heart already in Santa Barbara.'],
   security:['TSA pat-down. Hey! Brandi\u2019s hands only!','Belt off, shoes off, laptop out. Dignity mostly intact.','The agent did not laugh. The agent has heard worse.','Through. Rebuild yourself at the bench. Then: Sky Club.'],
   snack:['Sky Club snack bar. Hummus, cheese cubes, the eternal soup.','One plate. Then a second plate. Nobody is counting.','The cookies are fine. Take two. One is for the plane.','Sparkling water from the fancy tap. Living well.','Scouting the restrooms for later. Research.','Platinum Medallion. 273,000 miles. Earned every cheese cube.'],
   lounge:['Sky Club. Specifically the bathroom. Specifically this stall.','Refreshing the countdown from the toilet. Growth.','The snacks are out there. The Wi-Fi is in here.','Someone is waiting for this stall. They can wait.','Check the phone battery. Charge it before boarding, not after.','Free drinks, quiet seats, and this. Mostly this.','Fifteen more minutes of scrolling, tops. Then the gate.'],
@@ -819,15 +847,16 @@ function drawStage(t,dt,now,T,ph){
     ctx.save();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=3;ctx.setLineDash([26,22]);ctx.lineDashOffset=off;ctx.beginPath();ctx.moveTo(0,G+16);ctx.lineTo(W,G+16);ctx.stroke();ctx.setLineDash([]);
     ctx.strokeStyle='rgba(255,255,255,.2)';for(let i=-1;i<4;i++){const x=i*300-off*0.6%W+W;ctx.beginPath();ctx.moveTo(x,G);ctx.lineTo(x,G-150);ctx.lineTo(x+18,G-150);ctx.stroke();ctx.fillStyle=C.gold;ctx.beginPath();ctx.arc(x+20,G-150,4,0,PI*2);ctx.fill();}
     const sx=((W*1.6)-(t*60)%(W*2.2))+W*0.1;ctx.fillStyle='rgba(115,200,255,.18)';ctx.strokeStyle=C.sky;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(sx-44,G-170,88,26,4):ctx.rect(sx-44,G-170,88,26);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(115,200,255,.5)';ctx.beginPath();ctx.moveTo(sx,G-144);ctx.lineTo(sx,G-128);ctx.stroke();ctx.fillStyle=C.ink;ctx.font='700 11px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('MSP  \u2708  AIRPORT',sx,G-152);ctx.textAlign='left';ctx.restore();
-    const kx=cx-10;const j=pose();A.sit(t,j);j.s=0.85;j.x=kx-56;j.y=G-58;j.head=0.1;j.ua=[0.6,0.5];j.fa=[1.6,1.5];const d=pose();A.sit(t,d);d.s=0.85;d.color=C.grey;d.x=kx+52;d.y=G-58;d.ua=[1.3,1.2];d.fa=[1.5,1.4];d.mouth='flat';
+    const kx=cx-10;const cs=W<560?0.72:1;ctx.save();ctx.translate(kx,G);ctx.scale(cs,cs);ctx.translate(-kx,-G);
+    const j=pose();A.sit(t,j);j.s=0.85;j.x=kx-56;j.y=G-58;j.head=0.1;j.ua=[0.6,0.5];j.fa=[1.6,1.5];const d=pose();A.sit(t,d);d.s=0.85;d.color=C.grey;d.x=kx+52;d.y=G-58;d.ua=[1.3,1.2];d.fa=[1.5,1.4];d.mouth='flat';
     const dream=(t%14)>5;if(dream){j.head=-0.25;j.eyes='closed';j.mouth='smile';}
     drawFigure(d);drawFigure(j);
     ctx.save();ctx.fillStyle='rgba(20,24,70,.97)';ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(kx-150,G-72,300,52,10):ctx.rect(kx-150,G-72,300,52);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.moveTo(kx-110,G-72);ctx.lineTo(kx-80,G-124);ctx.lineTo(kx+86,G-124);ctx.lineTo(kx+122,G-72);ctx.stroke();ctx.beginPath();ctx.moveTo(kx+2,G-124);ctx.lineTo(kx+2,G-72);ctx.stroke();
     ctx.fillStyle=C.gold;ctx.fillRect(kx+146,G-62,6,10);ctx.fillStyle=C.coral;ctx.fillRect(kx-152,G-62,6,10);
     for(const wx of[kx-92,kx+92]){ctx.fillStyle='#0a0c1a';ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.arc(wx,G-18,19,0,PI*2);ctx.fill();ctx.stroke();ctx.save();ctx.translate(wx,G-18);ctx.rotate(t*9);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;for(let k=0;k<4;k++){ctx.rotate(PI/4);ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(14,0);ctx.stroke();}ctx.restore();}
-    ctx.fillStyle=C.ink;ctx.font='700 10px Nunito, sans-serif';ctx.fillText('UBER',kx-30,G-28);ctx.restore();
-    if(dream)thought(Math.max(110,kx-170),112,190,106,kx-56,G-128,t,(x,y)=>miniBed(x,y,t),G-120);
+    ctx.fillStyle=C.ink;ctx.font='700 10px Nunito, sans-serif';ctx.fillText('UBER',kx-30,G-28);ctx.restore();ctx.restore();
+    if(dream)thought(Math.max(110,kx-170),112,190,106,kx-56*cs,G-128*cs,t,(x,y)=>miniDuet(x,y,t),G-124*cs+4);
     p=null;
   }
   else if(ph==='security'){
