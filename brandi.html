@@ -581,8 +581,14 @@ function drawSky(t,dt,ph){
 }
 function heartPath(c,x,y,s){c.beginPath();c.moveTo(x,y+s*.35);c.bezierCurveTo(x-s*.5,y-s*.05,x-s*.5,y-s*.5,x-s*.1,y-s*.45);c.bezierCurveTo(x,y-s*.42,x,y-s*.35,x,y-s*.3);c.bezierCurveTo(x,y-s*.35,x,y-s*.42,x+s*.1,y-s*.45);c.bezierCurveTo(x+s*.5,y-s*.5,x+s*.5,y-s*.05,x,y+s*.35);c.closePath();}
 function burst(x,y,n,cols){for(let i=0;i<n;i++){const a=Math.random()*PI*2,v=80+Math.random()*220;fw.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,r:1.5+Math.random()*2.2,c:cols[i%cols.length],life:0,max:1.4+Math.random()*1.2});}}
-addEventListener('click',e=>{
-  const t=e.target;if(!(t===document.body||t===sky||t.tagName==='MAIN'||t.classList.contains('hdr')))return;
+// Pointer events rather than click: iOS Safari does not deliver click for taps on plain
+// text, and once the page is scrolled the moon sits behind the cards. Hit-test by
+// position for any tap that is not on a control or the stage.
+let pdown=null;
+addEventListener('pointerdown',e=>{pdown={x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
+addEventListener('pointerup',e=>{
+  const d=pdown;pdown=null;if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||performance.now()-d.t>700)return;
+  const t=e.target;if(t&&t.closest&&t.closest('button,a,input,select,summary,label,details,#stage,#title'))return;
   const x=e.clientX,y=e.clientY;
   if(Math.hypot(x-moon.x,y-moon.y)<moon.r+14){moon.wink=.7;moon.clicks++;if(moon.clicks%3===0){moon.heart=!moon.heart;toast(moon.heart?'The moon is on your side tonight.':'Back to a regular moon. Still on your side.');}secret('moon','The moon winked. It knows.');return;}
   for(const s of shoot){if(Math.hypot(x-s.x,y-s.y)<34){s.life=s.max;burst(s.x,s.y,40,[C.ink,C.gold,C.coral]);secret('star','Caught one. Wish granted.');return;}}
