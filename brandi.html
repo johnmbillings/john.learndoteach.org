@@ -405,7 +405,7 @@ let preview=null,previewBase=0,previewReal=0;
 prevSel.addEventListener('change',()=>{
   const T=times();const v=prevSel.value;preview=v||null;
   const mid=(a,b)=>a+(b-a)/2;
-  const base={work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,togate:T.walkAt+3*60000,home:T.dep1-5*3600000,gate:T.dep1-150*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-12*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
+  const base={work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,togate:T.walkAt+3*60000,home:T.dep1-5*3600000,gate:T.walkAt+15*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-12*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
   previewBase=base||0;previewReal=Date.now();$('#badge').classList.toggle('on',!!preview);lastPhase=null;
 });
 function nowMs(){return preview?previewBase+(Date.now()-previewReal):Date.now();}
@@ -892,6 +892,13 @@ function speech(x,y,txt,tailX,tailY,col){ctx.save();ctx.font='700 13px Nunito, s
   ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-14,w,28,10):ctx.rect(x-w/2,y-14,w,28);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(tailX-6,y+13);ctx.lineTo(tailX,tailY);ctx.lineTo(tailX+6,y+13);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.fillText(txt,x,y+5);ctx.restore();}
 let hearts=[];
+function paging(t,G,p,dt){const cyc=t%26;const lines=[[3,8,'Paging all daydreamers to Gate F13.'],[8,12,'F stands for Fever.'],[12,18,'I got the Brandi Fever.']];const L=lines.find(l=>cyc>=l[0]&&cyc<l[1]);if(!L)return;
+  ctx.save();ctx.font='700 13px Nunito, sans-serif';const txt=L[2];const w=ctx.measureText(txt).width+22;const sx=Math.max(12,Math.min(W*0.33,W-40-w)),sy=Math.max(capBottom()+6,8);ctx.fillStyle='rgba(255,255,255,.55)';ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(sx-8,sy+6);ctx.lineTo(sx-8,sy+16);ctx.lineTo(sx-3,sy+16);ctx.lineTo(sx+4,sy+22);ctx.lineTo(sx+4,sy);ctx.lineTo(sx-3,sy+6);ctx.closePath();ctx.fill();
+  const k=Math.floor(t*6)%3;for(let i=0;i<=k;i++){ctx.beginPath();ctx.arc(sx+4,sy+11,7+i*5,-0.9,0.9);ctx.stroke();}
+  const bx=Math.min(W-10-w,sx+28),by=sy;ctx.fillStyle='rgba(14,17,48,.92)';ctx.strokeStyle=L[0]>=12?C.coral:C.gold;ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,w,28,10):ctx.rect(bx,by,w,28);ctx.fill();ctx.stroke();ctx.fillStyle=C.ink;ctx.fillText(txt,bx+11,by+19);ctx.restore();
+  if(L[0]>=12){p.eyes='wide';p.mouth='big';p.head=-0.1;heartTimer+=dt;if(heartTimer>0.4){heartTimer=0;heartAt(p.x+(Math.random()-.5)*30,G-120);}}else if(L[0]>=8){p.head=-0.15;p.eyes='open';}}
 function heartAt(x,y,big){hearts.push({x,y,vy:-(30+Math.random()*30),vx:(Math.random()-.5)*30,s:big?14:7+Math.random()*6,life:0,max:1.6});}
 function drawHearts(dt){for(const h of hearts){h.life+=dt;h.x+=h.vx*dt;h.y+=h.vy*dt;ctx.save();ctx.globalAlpha=clamp(1-h.life/h.max,0,1);ctx.fillStyle=C.coral;heartPath(ctx,h.x,h.y,h.s);ctx.fill();ctx.restore();}hearts=hearts.filter(h=>h.life<h.max);}
 function ground(G){ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,G+.5);ctx.lineTo(W,G+.5);ctx.stroke();}
@@ -914,7 +921,7 @@ function greyFig(x,G,t,i){const p=pose();A.shuffle(t+i*1.3,p);p.x=x;p.y=G;p.colo
 
 const CAPS={
   home:['Still at home. Technically. Mentally already at the gate.','Packing. Unpacking. Repacking. The classic.','Boarding closes at 5:55 PM. You will not be late. You will be two hours early.','Phone charger. Check for the phone charger.','MSP wants you there two hours early tonight. Holiday crowds. Go.'],
-  gate:['At MSP. Checking the gate screen for the fourteenth time.','Seat 22D. Aisle. Quick exit at SLC. Good choice.','Jumping jacks are a normal thing to do at a gate.','Three hours to Salt Lake. Then 70 minutes of speed walking. Then two hours to Brandi.','Free Wi-Fi on this flight. Tell her you are on your way.'],
+  gate:['Paging all daydreamers to Gate F13. F stands for Fever.','Brandi Fever. No cure. Not looking for one.','At MSP. Checking the gate screen for the fourteenth time.','Seat 22D. Aisle. Quick exit at SLC. Good choice.','Jumping jacks are a normal thing to do at a gate.','Three hours to Salt Lake. Then 70 minutes of speed walking. Then two hours to Brandi.','Free Wi-Fi on this flight. Tell her you are on your way.'],
   boarding:['Boarding. Shuffle, pause, shuffle, pause.','Someone is putting a backpack in the overhead bin sideways. Stay calm.','22D. Aisle. Elbow room is a human right.'],
   flight1:['Wheels up. Minneapolis is already behind you.','Watching a movie. Not really watching it though.','Empty seat next to you. In your head: Brandi in it, window seat, planning the next trip.','Paris. Cooking. A pillow fight you will lose on purpose.','Maui: whales in the morning, surf in the afternoon.','Campfire by the ocean, stars, her head on your shoulder. That one is the plan.','Ginger ale, no ice. The ritual.','Somewhere over South Dakota. Or Nebraska. It is dark. Nobody knows.','Two hours forty-five to Salt Lake. Brandi is getting closer at 500 miles an hour.','The Rockies are down there somewhere, pretending to be clouds.'],
   layover:['Salt Lake City. 70 minutes. Walk like you mean it.','SLC is one very long terminal. Just keep going.','Pretzel? There is time for a pretzel. Barely.','Time zone number two. Your watch is lying to you now.','Final leg boards 35 minutes before departure. Gate is on the board.'],
@@ -1005,7 +1012,7 @@ function drawStage(t,dt,now,T,ph){
     for(let i=0;i<2;i++){const gx=W-80-i*120;if(gx<p.x+110)continue;const g=pose();A.walk(t+i*1.7,g,0.6,7,0.1);g.x=gx;g.y=G-52+g.y;g.color=C.grey;g.mouth='flat';drawFigure(g);}
 p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
     thought(Math.max(110,p.x-150),112,180,104,p.x-28,G-98,t,(x,y)=>miniEmbrace(x,y,t),G-104);
-    heartTimer+=dt;if(heartTimer>1.5){heartTimer=0;heartAt(p.x+14,G-112);}
+    heartTimer+=dt;if(heartTimer>1.5){heartTimer=0;heartAt(p.x+14,G-112);}paging(t,G,p,dt);
   }
   else if(ph==='security'){
     ground(G);
@@ -1041,7 +1048,7 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
       const which=subAnim(ph,t,dt,list,[7,3,2.5,3,2.5,7]);
       if(which==='pace'){const span=W-320,u=(t*50%(span*2));const fwd=u<span;p.x=100+(fwd?u:span*2-u);p.flip=fwd?1:-1;A.walk(t,p);props={suitcase:true};}
       else{p.x=cx-30;({watch:A.watch,jacks:A.jacks,idle:A.idle,wave:A.wave,slump:A.slump})[which](t,p);props={suitcaseAt:p.x+40};}
-      p.y=G-52+p.y;
+      p.y=G-52+p.y;paging(t,G,p,dt);
     }
   }
   else if(ph==='flight1'||ph==='flight2'){
