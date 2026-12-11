@@ -324,14 +324,14 @@ function legT(name){const l=LIVE&&LIVE.legs&&LIVE.legs[name];const pick=(k,sched
 function delays(T){return {d1:Math.round((T.dep1-SCHED.DL2607.dep)/60000),a1:Math.round((T.arr1-SCHED.DL2607.arr)/60000),d2:Math.round((T.dep2-SCHED.DL3803.dep)/60000),a2:Math.round((T.arr2-SCHED.DL3803.arr)/60000)};}
 const TZ={MSP:'America/Chicago',SLC:'America/Denver',SBA:'America/Los_Angeles'};
 const KS='brandi-countdown-settings', KX='brandi-countdown-secrets';
-let S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:40,sec:8,v:4};
-try{const sv=JSON.parse(localStorage.getItem(KS)||'{}');if(!(sv.v>=2)){delete sv.uber;}if(!(sv.v>=3)){delete sv.drive;}if(!(sv.v>=4)){delete sv.drive;delete sv.sec;sv.v=4;}Object.assign(S,sv);}catch(e){}
-S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,120);if(!/^\d\d:\d\d$/.test(S.uber||''))S.uber='15:00';S.drive=clamp(+S.drive||40,0,180);S.sec=clamp(+S.sec||8,0,120);
+let S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:40,sec:8,loo:'16:19',v:5};
+try{const sv=JSON.parse(localStorage.getItem(KS)||'{}');if(!(sv.v>=2)){delete sv.uber;}if(!(sv.v>=3)){delete sv.drive;}if(!(sv.v>=4)){delete sv.drive;delete sv.sec;}if(!(sv.v>=5)){delete sv.loo;sv.v=5;}Object.assign(S,sv);}catch(e){}
+S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,120);if(!/^\d\d:\d\d$/.test(S.uber||''))S.uber='15:00';if(!/^\d\d:\d\d$/.test(S.loo||''))S.loo='16:19';S.drive=clamp(+S.drive||40,0,180);S.sec=clamp(+S.sec||8,0,120);
 const saveS=()=>{try{localStorage.setItem(KS,JSON.stringify(S));}catch(e){}};
 function times(){
   const a=legT('DL2607'),b=legT('DL3803');const d1=S.delay1*60000,d2=S.delay2*60000;
-  const hm=S.uber.split(':').map(Number);const uberAt=Date.UTC(2026,11,11,hm[0]+6,hm[1]);const airport=uberAt+S.drive*60000;const secEnd=airport+S.sec*60000;
-  return {a,b,uberAt,airport,secEnd,dep1:a.dep+d1,arr1:a.arr+d1,boardClose1:a.dep+d1-15*60000,dep2:b.dep+d2,arr2:b.arr+d2,boardClose2:b.dep+d2-15*60000,target:b.arr+d2+S.buffer*60000};
+  const hm=S.uber.split(':').map(Number);const uberAt=Date.UTC(2026,11,11,hm[0]+6,hm[1]);const airport=uberAt+S.drive*60000;const secEnd=airport+S.sec*60000;const lm=S.loo.split(':').map(Number);const looAt=Date.UTC(2026,11,11,lm[0]+6,lm[1]);
+  return {a,b,uberAt,airport,secEnd,looAt,dep1:a.dep+d1,arr1:a.arr+d1,boardClose1:a.dep+d1-15*60000,dep2:b.dep+d2,arr2:b.arr+d2,boardClose2:b.dep+d2-15*60000,target:b.arr+d2+S.buffer*60000};
 }
 function phaseOf(now,T){
   if(now>=T.target)return 'reunion';
@@ -351,7 +351,7 @@ function sceneOf(now,T,ph){
     if(now<T.airport)return 'uber';
     if(now<T.secEnd)return 'security';
     const end=T.dep1-40*m;
-    if(now<end){const mid=Math.max(T.secEnd+(end-T.secEnd)/2,end-25*m);return now<mid?'snack':'lounge';}
+    if(now<end){return (now>=T.looAt&&now<T.looAt+25*m)?'lounge':'snack';}
   }
   if(ph==='layover'&&now>=T.arr1+15*m&&now<T.dep2-35*m)return now<T.arr1+25*m?'snack':'lounge';
   return ph;
@@ -404,7 +404,7 @@ let preview=null,previewBase=0,previewReal=0;
 prevSel.addEventListener('change',()=>{
   const T=times();const v=prevSel.value;preview=v||null;
   const mid=(a,b)=>a+(b-a)/2;
-  const base={work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,home:T.dep1-5*3600000,gate:T.dep1-150*60000,snack1:T.dep1-95*60000,lounge1:T.dep1-60*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-12*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
+  const base={work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,home:T.dep1-5*3600000,gate:T.dep1-150*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-12*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
   previewBase=base||0;previewReal=Date.now();$('#badge').classList.toggle('on',!!preview);lastPhase=null;
 });
 function nowMs(){return preview?previewBase+(Date.now()-previewReal):Date.now();}
