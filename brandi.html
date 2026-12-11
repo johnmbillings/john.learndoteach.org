@@ -594,8 +594,8 @@ function drawSky(t,dt,ph){
     sctx.beginPath();sctx.arc(0,4,10,.15*PI,.85*PI);sctx.stroke();}
   sctx.restore();if(moon.wink>0)moon.wink-=dt;
   /* shooting stars */
-  if(!reduced){nextShoot-=dt;if(nextShoot<=0){nextShoot=14+Math.random()*22;const fromLeft=Math.random()<.5;shoot.push({x:fromLeft?-20:SW+20,y:40+Math.random()*SH*.5,vx:(fromLeft?1:-1)*(380+Math.random()*200),vy:160+Math.random()*120,life:0,max:1.6+Math.random()*.8});}}
-  for(const s of shoot){s.life+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;const k=1-s.life/s.max;sctx.strokeStyle='rgba(255,255,255,'+(.9*k)+')';sctx.lineWidth=2.2;sctx.lineCap='round';sctx.beginPath();sctx.moveTo(s.x,s.y);sctx.lineTo(s.x-s.vx*.12,s.y-s.vy*.12);sctx.stroke();sctx.fillStyle='#fff';sctx.beginPath();sctx.arc(s.x,s.y,2.4,0,PI*2);sctx.fill();}
+  if(!reduced){nextShoot-=dt;if(nextShoot<=0){nextShoot=9+Math.random()*14;const fromLeft=Math.random()<.5;const spd=(190+Math.random()*90)/Math.max(1,900/SW);shoot.push({x:fromLeft?-20:SW+20,y:40+Math.random()*SH*.45,vx:(fromLeft?1:-1)*spd,vy:spd*0.42,life:0,max:Math.min(4.5,(SW+60)/spd)});}}
+  for(const s of shoot){s.life+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;const k=1-s.life/s.max;sctx.strokeStyle='rgba(255,255,255,'+(.9*k)+')';sctx.lineWidth=2.2;sctx.lineCap='round';sctx.beginPath();sctx.moveTo(s.x,s.y);sctx.lineTo(s.x-s.vx*.22,s.y-s.vy*.22);sctx.stroke();sctx.fillStyle='#fff';sctx.beginPath();sctx.arc(s.x,s.y,3.2,0,PI*2);sctx.fill();}
   shoot=shoot.filter(s=>s.life<s.max);
   /* fireworks */
   for(const p of fw){p.life+=dt;p.vy+=160*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;sctx.globalAlpha=clamp(1-p.life/p.max,0,1);sctx.fillStyle=p.c;sctx.beginPath();sctx.arc(p.x,p.y,p.r,0,PI*2);sctx.fill();}
@@ -616,7 +616,7 @@ addEventListener('pointerup',e=>{
   if(t===document.body||t===sky||t.tagName==='MAIN'||t.classList.contains('hdr')){konPush('b');konPush('a');}
   const x=e.clientX,y=e.clientY;
   if(Math.hypot(x-moon.x,y-moon.y)<moon.r+14){moon.wink=.7;moon.clicks++;if(moon.clicks%3===0){moon.heart=!moon.heart;toast(moon.heart?'The moon is on your side tonight.':'Back to a regular moon. Still on your side.');}secret('moon','The moon winked. It knows.');return;}
-  for(const s of shoot){if(Math.hypot(x-s.x,y-s.y)<34){s.life=s.max;burst(s.x,s.y,40,[C.ink,C.gold,C.coral]);secret('star','Caught one. Wish granted.');return;}}
+  for(const s of shoot){const tx=s.x-s.vx*.11,ty=s.y-s.vy*.11;if(Math.hypot(d.x-s.x,d.y-s.y)<64||Math.hypot(d.x-tx,d.y-ty)<64){s.life=s.max;burst(s.x,s.y,40,[C.ink,C.gold,C.coral]);secret('star','Caught one. Wish granted.');return;}}
 });
 
 /* ---------- FX overlay: heart rain, confetti ---------- */
