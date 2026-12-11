@@ -319,9 +319,9 @@ function legT(name){const l=LIVE&&LIVE.legs&&LIVE.legs[name];const pick=(k,sched
 function delays(T){return {d1:Math.round((T.dep1-SCHED.DL2607.dep)/60000),a1:Math.round((T.arr1-SCHED.DL2607.arr)/60000),d2:Math.round((T.dep2-SCHED.DL3803.dep)/60000),a2:Math.round((T.arr2-SCHED.DL3803.arr)/60000)};}
 const TZ={MSP:'America/Chicago',SLC:'America/Denver',SBA:'America/Los_Angeles'};
 const KS='brandi-countdown-settings', KX='brandi-countdown-secrets';
-let S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:47,sec:25,v:3};
-try{const sv=JSON.parse(localStorage.getItem(KS)||'{}');if(!(sv.v>=2)){delete sv.uber;}if(!(sv.v>=3)){delete sv.drive;sv.v=3;}Object.assign(S,sv);}catch(e){}
-S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,120);if(!/^\d\d:\d\d$/.test(S.uber||''))S.uber='15:00';S.drive=clamp(+S.drive||47,0,180);S.sec=clamp(+S.sec||25,0,120);
+let S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:40,sec:8,v:4};
+try{const sv=JSON.parse(localStorage.getItem(KS)||'{}');if(!(sv.v>=2)){delete sv.uber;}if(!(sv.v>=3)){delete sv.drive;}if(!(sv.v>=4)){delete sv.drive;delete sv.sec;sv.v=4;}Object.assign(S,sv);}catch(e){}
+S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,120);if(!/^\d\d:\d\d$/.test(S.uber||''))S.uber='15:00';S.drive=clamp(+S.drive||40,0,180);S.sec=clamp(+S.sec||8,0,120);
 const saveS=()=>{try{localStorage.setItem(KS,JSON.stringify(S));}catch(e){}};
 function times(){
   const a=legT('DL2607'),b=legT('DL3803');const d1=S.delay1*60000,d2=S.delay2*60000;
@@ -393,7 +393,7 @@ const in1=$('#in1'),in2=$('#in2'),inB=$('#inB'),inU=$('#inU'),inD=$('#inD'),inS=
 in1.value=S.delay1;in2.value=S.delay2;inB.value=S.buffer;inU.value=S.uber;inD.value=S.drive;inS.value=S.sec;
 function onSet(){S.delay1=clamp(+in1.value||0,0,900);S.delay2=clamp(+in2.value||0,0,900);S.buffer=clamp(+inB.value||0,0,120);if(/^\d\d:\d\d$/.test(inU.value))S.uber=inU.value;S.drive=clamp(+inD.value||0,0,180);S.sec=clamp(+inS.value||0,0,120);saveS();renderStatic();}
 [in1,in2,inB,inU,inD,inS].forEach(i=>i.addEventListener('input',onSet));
-$('#resetAll').addEventListener('click',()=>{S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:47,sec:25,v:3};in1.value=0;in2.value=0;inB.value=10;inU.value='15:00';inD.value=47;inS.value=25;saveS();renderStatic();toast('Extra minutes cleared. Live times only.');});
+$('#resetAll').addEventListener('click',()=>{S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:40,sec:8,v:4};in1.value=0;in2.value=0;inB.value=10;inU.value='15:00';inD.value=40;inS.value=8;saveS();renderStatic();toast('Extra minutes cleared. Live times only.');});
 $('#resetSecrets').addEventListener('click',()=>{found=new Set();try{localStorage.removeItem(KX);}catch(e){}renderSecrets();toast('Secrets forgotten. Fresh start.');});
 let preview=null,previewBase=0,previewReal=0;
 prevSel.addEventListener('change',()=>{
