@@ -38,6 +38,8 @@ body{
 main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:28px 16px 60px;display:flex;flex-direction:column;gap:18px;pointer-events:none}
 main > *{pointer-events:auto}
 .hdr{pointer-events:none;padding-right:110px}
+#title{pointer-events:auto;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#clockJ{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .hdr .eyebrow,.hdr h1,.hdr .phase{pointer-events:auto;display:inline-block}
 .hdr .eyebrow{display:block}
 .eyebrow{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 6px}
@@ -227,7 +229,7 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
   </section>
 
   <section class="clocks">
-    <div class="clock"><div class="who">John</div><div class="t" id="cJ">--:--</div><div class="w" id="cJw">Minneapolis</div></div>
+    <div class="clock" id="clockJ"><div class="who">John</div><div class="t" id="cJ">--:--</div><div class="w" id="cJw">Minneapolis</div></div>
     <div class="clock b"><div class="who">Brandi</div><div class="t" id="cB">--:--</div><div class="w">Santa Barbara</div></div>
   </section>
 
@@ -355,7 +357,7 @@ const fmtTS=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-d
 const dur=ms=>{const m=Math.round(ms/60000);return (m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m';};
 
 /* ---------- Secrets ---------- */
-const SECRETS={fig:'the stick figure is ticklish',moon:'the moon is a good listener',brandi:'type her name (or tap the title five times)',john:'type his name',plane:'the plane on the map likes attention',units:'the numbers can be counted in other ways (tap them, keep tapping)',konami:'1980s gamers know the code',star:'catch a falling star',sba:'Santa Barbara has things to say (tap it on the map)',wish:'11:11'};
+const SECRETS={fig:'the stick figure is ticklish',moon:'the moon is a good listener',brandi:'type her name (or tap the title five times)',john:'type his name (or tap his clock five times)',plane:'the plane on the map likes attention',units:'the numbers can be counted in other ways (tap them, keep tapping)',konami:'1980s gamers know the code (or press and hold the title)',star:'catch a falling star',sba:'Santa Barbara has things to say (tap it on the map)',wish:'11:11'};
 let found=new Set();
 try{found=new Set(JSON.parse(localStorage.getItem(KX)||'[]'));}catch(e){}
 function secret(id,msg){
@@ -607,8 +609,11 @@ function burst(x,y,n,cols){for(let i=0;i<n;i++){const a=Math.random()*PI*2,v=80+
 let pdown=null;
 addEventListener('pointerdown',e=>{pdown={x:e.clientX,y:e.clientY,t:performance.now()};},{passive:true});
 addEventListener('pointerup',e=>{
-  const d=pdown;pdown=null;if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||performance.now()-d.t>700)return;
-  const t=e.target;if(t&&t.closest&&t.closest('button,a,input,select,summary,label,details,#stage,#title'))return;
+  const d=pdown;pdown=null;if(!d)return;const t=e.target;const onCtl=t&&t.closest&&t.closest('button,a,input,select,summary,label,details,#stage,#title,#clockJ');
+  const dx=e.clientX-d.x,dy=e.clientY-d.y,dist=Math.hypot(dx,dy);
+  if(dist>40&&!onCtl&&(t===document.body||t===sky||t.tagName==='MAIN'||t.classList.contains('hdr'))){konPush(Math.abs(dx)>Math.abs(dy)?(dx>0?'ArrowRight':'ArrowLeft'):(dy>0?'ArrowDown':'ArrowUp'));return;}
+  if(dist>12||performance.now()-d.t>700||onCtl)return;
+  if(t===document.body||t===sky||t.tagName==='MAIN'||t.classList.contains('hdr')){konPush('b');konPush('a');}
   const x=e.clientX,y=e.clientY;
   if(Math.hypot(x-moon.x,y-moon.y)<moon.r+14){moon.wink=.7;moon.clicks++;if(moon.clicks%3===0){moon.heart=!moon.heart;toast(moon.heart?'The moon is on your side tonight.':'Back to a regular moon. Still on your side.');}secret('moon','The moon winked. It knows.');return;}
   for(const s of shoot){if(Math.hypot(x-s.x,y-s.y)<34){s.life=s.max;burst(s.x,s.y,40,[C.ink,C.gold,C.coral]);secret('star','Caught one. Wish granted.');return;}}
@@ -968,16 +973,25 @@ function drawStage(t,dt,now,T,ph){
 /* ---------- Keyboard secrets ---------- */
 let keys='',kon=[],titleTaps=0,titleTapT=0;
 const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+function johnEgg(){trick={name:'flex',start:performance.now()/1000};secret('john','Flex acknowledged.');sayCap('John. Yes. That is you. Nice flex.',3);}
+function konamiEgg(){kon=[];discoUntil=performance.now()+12000;document.body.classList.add('disco');setTimeout(()=>document.body.classList.remove('disco'),12000);confetti(80);secret('konami','Disco mode. Twelve seconds. Use them well.');}
+function konPush(k){kon.push(k);if(kon.length>10)kon.shift();if(kon.join(',')===KONAMI.join(',')){konamiEgg();}}
+// Touch version of the code: press and hold the title.
+{const el=$('#title');let hold=null,hx=0,hy=0;const stop=()=>{if(hold){clearTimeout(hold);hold=null;}};
+ el.addEventListener('pointerdown',e=>{stop();hx=e.clientX;hy=e.clientY;hold=setTimeout(()=>{hold=null;konamiEgg();},1200);});
+ el.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hx,e.clientY-hy)>10)stop();});
+ ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,stop));
+ el.addEventListener('contextmenu',e=>e.preventDefault());}
 function brandiEgg(){heartRain(90);secret('brandi','B R A N D I. Spelled right, every time.');sayCap('Brandi. Just saying it is nice.',3);}
 addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
-  kon.push(e.key);if(kon.length>10)kon.shift();
-  if(kon.join(',')===KONAMI.join(',')){kon=[];discoUntil=performance.now()+12000;document.body.classList.add('disco');setTimeout(()=>document.body.classList.remove('disco'),12000);confetti(80);secret('konami','Disco mode. Twelve seconds. Use them well.');}
+  konPush(e.key);
   if(e.key.length===1){keys=(keys+e.key.toLowerCase()).slice(-12);
     if(keys.endsWith('brandi')){keys='';brandiEgg();}
-    else if(keys.endsWith('john')){keys='';trick={name:'flex',start:performance.now()/1000};secret('john','Flex acknowledged.');sayCap('John. Yes. That is you. Nice flex.',3);}}
+    else if(keys.endsWith('john')){keys='';johnEgg();}}
 });
 $('#title').addEventListener('click',()=>{const n=performance.now();if(n-titleTapT>1500)titleTaps=0;titleTapT=n;titleTaps++;if(titleTaps>=5){titleTaps=0;brandiEgg();}});
+let jTaps=0,jTapT=0;$('#clockJ').addEventListener('click',()=>{const n=performance.now();if(n-jTapT>1500)jTaps=0;jTapT=n;jTaps++;if(jTaps>=5){jTaps=0;johnEgg();}});
 
 /* ---------- Main loop ---------- */
 let last=performance.now(),t0=last;const firedEvents=new Set();
