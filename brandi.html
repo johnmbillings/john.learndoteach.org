@@ -245,9 +245,11 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
         <option value="">Live (real time)</option>
         <option value="home">Still at home</option>
         <option value="gate">At the gate, MSP</option>
+        <option value="lounge1">Sky Club bathroom, MSP</option>
         <option value="boarding">Boarding</option>
         <option value="flight1">Flight 1: MSP to SLC</option>
         <option value="layover">Layover in SLC</option>
+        <option value="lounge2">Sky Club bathroom, SLC</option>
         <option value="flight2">Flight 2: SLC to SBA</option>
         <option value="landed">Landed in SBA</option>
         <option value="reunion">The reunion</option>
@@ -322,7 +324,13 @@ function phaseOf(now,T){
   if(now>=T.dep1-3*3600000)return 'gate';
   return 'home';
 }
-const PHASE_TITLE={home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',flight1:'In the air to Salt Lake City',layover:'Layover in Salt Lake City',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
+/* Delta Sky Club windows: MSP about 110 to 40 minutes before departure (arrive 2h early, boarding at 35 min); SLC from 15 minutes after landing until boarding. Both move with live times. */
+function sceneOf(now,T,ph){
+  if(ph==='gate'&&now>=T.dep1-110*60000&&now<T.dep1-40*60000)return 'lounge';
+  if(ph==='layover'&&now>=T.arr1+15*60000&&now<T.dep2-35*60000)return 'lounge';
+  return ph;
+}
+const PHASE_TITLE={lounge:'Sky Club. The bathroom, specifically.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',flight1:'In the air to Salt Lake City',layover:'Layover in Salt Lake City',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
 const fmtT=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date(ms));
 const fmtTS=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:tz}).format(new Date(ms));
 const dur=ms=>{const m=Math.round(ms/60000);return (m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m';};
@@ -370,7 +378,7 @@ let preview=null,previewBase=0,previewReal=0;
 prevSel.addEventListener('change',()=>{
   const T=times();const v=prevSel.value;preview=v||null;
   const mid=(a,b)=>a+(b-a)/2;
-  const base={home:T.dep1-5*3600000,gate:T.dep1-90*60000,boarding:T.dep1-12*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
+  const base={home:T.dep1-5*3600000,gate:T.dep1-150*60000,lounge1:T.dep1-75*60000,lounge2:T.arr1+20*60000,boarding:T.dep1-12*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
   previewBase=base||0;previewReal=Date.now();$('#badge').classList.toggle('on',!!preview);lastPhase=null;
 });
 function nowMs(){return preview?previewBase+(Date.now()-previewReal):Date.now();}
@@ -624,6 +632,7 @@ function drawFigure(p){
   ctx.stroke();ctx.restore();
   k=seg(sx,sy,p.ua[0],LEN.ua);const handF=seg(k[0],k[1],p.fa[0],LEN.fa);
   if(p.cup){ctx.fillStyle=C.sky;ctx.fillRect(handF[0]-4,handF[1]-9,9,11);}
+  if(p.phone){ctx.save();ctx.translate(handF[0]+2,handF[1]-6);ctx.rotate(-0.35);ctx.fillStyle='#15172e';ctx.strokeStyle=C.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect?ctx.roundRect(-7,-11,14,22,3):ctx.rect(-7,-11,14,22);ctx.fill();ctx.stroke();ctx.shadowColor=C.sky;ctx.shadowBlur=14;ctx.fillStyle='#cfe9ff';ctx.fillRect(-5,-9,10,18);ctx.shadowBlur=0;ctx.fillStyle=C.coral;heartPath(ctx,0,-2,6);ctx.fill();ctx.restore();}
   ctx.restore();
   const tw=(l)=>{const lx=l[0]*p.flip*p.s,ly=l[1]*p.s;return [p.x+lx*Math.cos(p.rot)-ly*Math.sin(p.rot),p.y+lx*Math.sin(p.rot)+ly*Math.cos(p.rot)];};
   return {handF:tw(handF),handB:tw(handB),head:tw([hx,hy])};
@@ -661,6 +670,7 @@ const CAPS={
   flight1:['Wheels up. Minneapolis is already behind you.','Ginger ale, no ice. The ritual.','Somewhere over South Dakota. Or Nebraska. It is dark. Nobody knows.','Two hours forty-five to Salt Lake. Brandi is getting closer at 500 miles an hour.','The Rockies are down there somewhere, pretending to be clouds.'],
   layover:['Salt Lake City. 70 minutes. Walk like you mean it.','SLC is one very long terminal. Just keep going.','Pretzel? There is time for a pretzel. Barely.','Time zone number two. Your watch is lying to you now.','Final leg boards 35 minutes before departure. Gate is on the board.'],
   flight2:['Final leg. Seat 3D. First Class, because the last leg matters.','The E175 is small. Brandi is close. Both true.','Nap if you want. The plane knows the way.','Below you: Nevada, then the Sierras, then the lights of the coast.','Last text of the night: landing soon.'],
+  lounge:['Sky Club. Specifically the bathroom. Specifically this stall.','Refreshing the countdown from the toilet. Growth.','The snacks are out there. The Wi-Fi is in here.','Someone is waiting for this stall. They can wait.','Check the phone battery. Charge it before boarding, not after.','Free drinks, quiet seats, and this. Mostly this.','Fifteen more minutes of scrolling, tops. Then the gate.'],
   landed:['Landed in Santa Barbara. Walk fast. Do not run. Fine, run.','SBA is small. The curb is right there.','Deep breath. Fix hair. Go.'],
   reunion:['You made it. Hi, Brandi.','Countdown complete. Everything else can wait.','Welcome to Santa Barbara, John.']
 };
@@ -736,6 +746,27 @@ function drawStage(t,dt,now,T,ph){
     p.x=W*0.42;if(which==='walk'){A.walk(t,p,0.65,8,0.15);props={suitcase:true};}else{A[which](t,p);props={suitcaseAt:p.x-24,handle:'B'};}
     p.y=G-52+p.y;
   }
+  else if(ph==='lounge'){
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=1;for(let x=20;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,G);ctx.stroke();}for(let y=0;y<G;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}ctx.restore();
+    ground(G);
+    ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';ctx.strokeStyle=C.coral;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(W-226,14,196,48,8):ctx.rect(W-226,14,196,48);ctx.fill();ctx.stroke();
+    ctx.fillStyle=C.coral;ctx.font='700 16px Fredoka, sans-serif';ctx.fillText('DELTA SKY CLUB',W-214,35);ctx.fillStyle=C.muted;ctx.font='700 11px Nunito, sans-serif';ctx.fillText('RESTROOMS  \u2192  STALL 2',W-214,53);ctx.restore();
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=3;ctx.strokeRect(W-112,G-152,72,152);ctx.beginPath();ctx.moveTo(W-112,G-152);ctx.lineTo(W-112,G);ctx.stroke();
+    ctx.fillStyle=C.coral;ctx.fillRect(W-100,G-92,30,12);ctx.fillStyle=C.night;ctx.font='700 8px Nunito, sans-serif';ctx.fillText('IN USE',W-97,G-83);ctx.restore();
+    const tx=cx-40;
+    ctx.save();ctx.fillStyle='rgba(255,255,255,.12)';ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=3;
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(tx-48,G-84,24,58,4):ctx.rect(tx-48,G-84,24,58);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(tx-38,G-72);ctx.lineTo(tx-28,G-72);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(tx-24,G-24);ctx.quadraticCurveTo(tx-28,G-2,tx-10,G);ctx.lineTo(tx+14,G);ctx.quadraticCurveTo(tx+30,G-2,tx+24,G-24);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(tx,G-26,30,9,0,0,PI*2);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(tx+72,G-74,10,0,PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(tx+82,G-74);ctx.lineTo(tx+82,G-46);ctx.stroke();ctx.restore();
+    const which=subAnim(ph,t,dt,['scroll','scroll','chuckle','scroll','glance'],[8,8,2,8,2.5]);
+    A.sit(t,p);p.ua=[0.78,0.62];p.fa=[2.5+0.1*Math.sin(t*7),2.38];p.head=0.5;p.mouth='flat';
+    if(which==='chuckle'){p.mouth='big';p.head=0.25+0.08*Math.sin(t*12);p.y=-1.5*Math.abs(Math.sin(t*12));}
+    if(which==='glance'){p.head=-0.1;p.eyes='wide';}
+    p.x=tx+6;p.y=G-26+(p.y||0);p.phone=true;
+    if(t%4<0.15)p.eyes='closed';
+  }
   else if(ph==='landed'){
     ground(G);const off=(t*160)%W;
     for(let i=-1;i<4;i++)palm(i*300-off+W,G,90+((i+5)%3)*18);
@@ -789,13 +820,13 @@ $('#title').addEventListener('click',()=>{const n=performance.now();if(n-titleTa
 let last=performance.now(),t0=last;
 function frame(nowP){
   const dtRaw=Math.min(0.1,(nowP-last)/1000);last=nowP;const dt=reduced?dtRaw*0.4:dtRaw;const t=(nowP-t0)/1000*(reduced?0.4:1);
-  const T=times();const now=nowMs();const ph=phaseOf(now,T);
-  if(lastPhase!==null&&ph!==lastPhase&&!preview){toast(PHASE_TITLE[ph],ph==='reunion'?'pink':'');}
+  const T=times();const now=nowMs();const ph=phaseOf(now,T);const sc=sceneOf(now,T,ph);
+  if(lastPhase!==null&&sc!==lastPhase&&!preview){toast(PHASE_TITLE[sc],sc==='reunion'?'pink':'');}
   if(ph!=='reunion')reunionFired=false;
-  lastPhase=ph;
-  $('#phaseLine').innerHTML='Phase: <b>'+PHASE_TITLE[ph]+'</b>'+(preview?' <span style="color:var(--gold)">(preview)</span>':'');
+  lastPhase=sc;
+  $('#phaseLine').innerHTML='Phase: <b>'+PHASE_TITLE[sc]+'</b>'+(preview?' <span style="color:var(--gold)">(preview)</span>':'');
   renderCount(now,T);renderClocks(now,T);renderLegs(now,T,ph);renderPlane(now,T);
-  renderFresh();updateCap(dt,ph,T);drawSky(t,dt,ph);drawStage(t,dt,now,T,ph);drawFx(dt);
+  renderFresh();updateCap(dt,sc,T);drawSky(t,dt,sc);drawStage(t,dt,now,T,sc);drawFx(dt);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
