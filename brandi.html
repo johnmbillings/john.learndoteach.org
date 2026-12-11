@@ -849,6 +849,14 @@ function miniEmbrace(x,y,t){const FL=y+36;ctx.save();ctx.strokeStyle='rgba(255,2
   const sw=0.05*Math.sin(t*1.1);const j=mfig(),b=mfig(C.coral,true,-1);for(const q of[j,b]){A.hug(t,q);q.lean=0.24;q.ua=[1.6,1.35];q.fa=[2.2,2.0];q.mouth='smile';q.rot=sw;}
   j.head=0.05;j.y=y+10;j.x=x-15;b.s=0.45;b.y=y+36-52*0.45;b.x=x+13;b.head=0.3;drawFigure(j);drawFigure(b);
   for(let k=0;k<3;k++){const u=((t*0.35+k/3)%1);ctx.save();ctx.globalAlpha=1-u;mheart(x+(k-1)*14+Math.sin(t*2+k)*3,y-24-u*34,t+k,4+k);ctx.restore();}}
+function miniDate(x,y,t){const FL=y+36;ctx.save();ctx.lineCap='round';ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-80,FL);ctx.lineTo(x+80,FL);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-22,y+8,44,5,2):ctx.rect(x-22,y+8,44,5);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x,y+13);ctx.lineTo(x,FL);ctx.moveTo(x-10,FL);ctx.lineTo(x+10,FL);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,y+8);ctx.lineTo(x,y-4);ctx.stroke();const fl=1+0.25*Math.sin(t*13);ctx.fillStyle=C.gold;ctx.beginPath();ctx.ellipse(x,y-8,2.2*fl,4*fl,0,0,PI*2);ctx.fill();ctx.fillStyle='rgba(255,220,120,.12)';ctx.beginPath();ctx.arc(x,y-6,14,0,PI*2);ctx.fill();
+  for(const gx of[x-12,x+12]){ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx,y+8);ctx.lineTo(gx,y+1);ctx.moveTo(gx-3,y+8);ctx.lineTo(gx+3,y+8);ctx.stroke();ctx.fillStyle='rgba(255,111,145,.6)';ctx.beginPath();ctx.moveTo(gx-4,y+1);ctx.lineTo(gx+4,y+1);ctx.lineTo(gx+3,y-6);ctx.lineTo(gx-3,y-6);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(gx-4,y+1);ctx.lineTo(gx-4,y-7);ctx.lineTo(gx+4,y-7);ctx.lineTo(gx+4,y+1);ctx.stroke();}
+  const toast=(t%9)<2.2;if(toast){ctx.fillStyle=C.gold;ctx.font='700 8px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('clink',x,y-20);}
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;for(const cx_ of[x-44,x+44]){ctx.beginPath();ctx.moveTo(cx_-6,y+23);ctx.lineTo(cx_+6,y+23);ctx.moveTo(cx_-5,y+23);ctx.lineTo(cx_-5,FL);ctx.moveTo(cx_+5,y+23);ctx.lineTo(cx_+5,FL);ctx.stroke();}ctx.restore();
+  const j=mfig(),b=mfig(C.coral,true,-1);for(const q of[j,b]){A.sit(t,q);q.y=y+23;q.mouth='smile';q.lean=0.08;q.head=0.08;if(toast){q.ua[0]=-0.4;q.fa[0]=-1.6;}else{q.ua[0]=0.5;q.fa[0]=1.2;}}
+  j.x=x-38;b.x=x+38;j.eyes=(t%4<0.2)?'closed':'open';drawFigure(j);drawFigure(b);mheart(x,y-30,t,toast?6:4);}
 function miniMaui(x,y,t){const FL=y+36;ctx.save();ctx.fillStyle=C.gold;ctx.beginPath();ctx.arc(x-66,y-26,7,0,PI*2);ctx.fill();
   ctx.strokeStyle='rgba(115,200,255,.7)';ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<=18;k++){const wx=x-90+k*10;const wy=FL-8+Math.sin(k*0.9+t*3)*3;k?ctx.lineTo(wx,wy):ctx.moveTo(wx,wy);}ctx.stroke();ctx.fillStyle='rgba(115,200,255,.18)';ctx.lineTo(x+90,FL+6);ctx.lineTo(x-90,FL+6);ctx.fill();
   const wu=(t*0.18)%1;const wx=x-70+wu*40;ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(wx,FL-8,16,5,0,PI,PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(wx+16,FL-9);ctx.quadraticCurveTo(wx+26,FL-24,wx+30,FL-16);ctx.quadraticCurveTo(wx+24,FL-14,wx+22,FL-9);ctx.fill();
@@ -921,7 +929,7 @@ function greyFig(x,G,t,i){const p=pose();A.shuffle(t+i*1.3,p);p.x=x;p.y=G;p.colo
 
 const CAPS={
   home:['Still at home. Technically. Mentally already at the gate.','Packing. Unpacking. Repacking. The classic.','Boarding closes at 5:55 PM. You will not be late. You will be two hours early.','Phone charger. Check for the phone charger.','MSP wants you there two hours early tonight. Holiday crowds. Go.'],
-  gate:['Paging all daydreamers to Gate F13. F stands for Fever.','Brandi Fever. No cure. Not looking for one.','At MSP. Checking the gate screen for the fourteenth time.','Seat 22D. Aisle. Quick exit at SLC. Good choice.','Jumping jacks are a normal thing to do at a gate.','Three hours to Salt Lake. Then {LAY} of speed walking. Then two hours to Brandi.','Free Wi-Fi on this flight. Tell her you are on your way.'],
+  gate:['You know what rhymes with gate? Date.','Gate F13. Date: tonight. Late, but great.','Paging all daydreamers to Gate F13. F stands for Fever.','Brandi Fever. No cure. Not looking for one.','At MSP. Checking the gate screen for the fourteenth time.','Seat 22D. Aisle. Quick exit at SLC. Good choice.','Jumping jacks are a normal thing to do at a gate.','Three hours to Salt Lake. Then {LAY} of speed walking. Then two hours to Brandi.','Free Wi-Fi on this flight. Tell her you are on your way.'],
   boarding:['Boarding. Shuffle, pause, shuffle, pause.','Someone is putting a backpack in the overhead bin sideways. Stay calm.','22D. Aisle. Elbow room is a human right.'],
   flight1:['Wheels up. Minneapolis is already behind you.','Watching a movie. Not really watching it though.','Empty seat next to you. In your head: Brandi in it, window seat, planning the next trip.','Paris. Cooking. A pillow fight you will lose on purpose.','Maui: whales in the morning, surf in the afternoon.','Campfire by the ocean, stars, her head on your shoulder. That one is the plan.','Ginger ale, no ice. The ritual.','Somewhere over South Dakota. Or Nebraska. It is dark. Nobody knows.','Two hours forty-five to Salt Lake. Brandi is getting closer at 500 miles an hour.','The Rockies are down there somewhere, pretending to be clouds.'],
   layover:['Salt Lake City. {LAY}. Walk like you mean it.','SLC is one very long terminal. Just keep going.','Pretzel? There is time for a pretzel. Barely.','Time zone number two. Your watch is lying to you now.','Final leg boards 35 minutes before departure. Gate is on the board.'],
@@ -1038,18 +1046,20 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
   }
   else if(ph==='gate'||ph==='boarding'){
     ground(G);
-    board(W-190,14,[['DL2607  SLC  '+fmtT(T.dep1,TZ.MSP),C.gold],[T.a.cancelled?'CANCELLED':DD.d1>=5?'DELAYED +'+DD.d1+' MIN':'ON TIME',T.a.cancelled||DD.d1>=5?C.coral:C.sky],['GATE '+(T.a.og||'TBD')+'  SEAT 22D  '+fmtT(T.dep1-35*60000,TZ.MSP),C.muted]]);
+    board(W-190,14,[['DL2607  SLC  '+fmtT(T.dep1,TZ.MSP),C.gold],[T.a.cancelled?'CANCELLED':DD.d1>=5?'DELAYED +'+DD.d1+' MIN':'ON TIME',T.a.cancelled||DD.d1>=5?C.coral:C.sky],(t%20)<3?['DATE '+(T.a.og||'TBD')+'  \u2665  '+fmtT(T.dep1-35*60000,TZ.MSP),C.coral]:['GATE '+(T.a.og||'TBD')+'  SEAT 22D  '+fmtT(T.dep1-35*60000,TZ.MSP),C.muted]]);
     ctx.save();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=3;for(let i=0;i<3;i++){const x=W-70-i*44;ctx.beginPath();ctx.moveTo(x,G);ctx.lineTo(x,G-26);ctx.lineTo(x+26,G-26);ctx.lineTo(x+26,G);ctx.moveTo(x,G-26);ctx.lineTo(x,G-50);ctx.lineTo(x+26,G-50);ctx.lineTo(x+26,G-26);ctx.stroke();}ctx.restore();
     if(ph==='boarding'){
       ctx.save();ctx.strokeStyle=C.gold;ctx.lineWidth=3;ctx.strokeRect(W-70,G-120,50,120);ctx.fillStyle=C.gold;ctx.font='700 11px Nunito, sans-serif';ctx.fillText('GATE',W-66,G-128);ctx.restore();
       for(let i=0;i<3;i++)greyFig(W-120-i*46,G,t,i);
       p.x=W-120-3*46;A.shuffle(t,p);p.y=G-52+p.y;props={suitcaseAt:p.x-22,handle:'B'};
     }else{
-      const list=delayed?['pace','slump','watch','jacks','slump','wave']:['pace','watch','jacks','idle','wave','pace'];
-      const which=subAnim(ph,t,dt,list,[7,3,2.5,3,2.5,7]);
+      const list=delayed?['pace','slump','watch','date','jacks','slump','wave']:['pace','watch','date','jacks','idle','wave','date','pace'];
+      const which=subAnim(ph,t,dt,list,delayed?[7,3,2.5,16,3,2.5,7]:[7,2.5,16,3,2.5,2.5,16,7]);
       if(which==='pace'){const span=W-320,u=(t*50%(span*2));const fwd=u<span;p.x=100+(fwd?u:span*2-u);p.flip=fwd?1:-1;A.walk(t,p);props={suitcase:true};}
+      else if(which==='date'){const sx=W-70-2*44;seat(sx-10,G,false,'');A.sit(t,p);p.x=sx-10;p.y=G-26;p.flip=-1;p.eyes='closed';p.mouth='smile';p.head=-0.1;props={suitcaseAt:sx+30};
+        thought(Math.max(110,sx-180),124,180,104,sx-40,G-100,t,(x,y)=>miniDate(x,y,t),G-104);heartTimer+=dt;if(heartTimer>1.4){heartTimer=0;heartAt(sx-20,G-108);}}
       else{p.x=cx-30;({watch:A.watch,jacks:A.jacks,idle:A.idle,wave:A.wave,slump:A.slump})[which](t,p);props={suitcaseAt:p.x+40};}
-      p.y=G-52+p.y;paging(t,G,p,dt);
+      if(which!=='date')p.y=G-52+p.y;paging(t,G,p,dt);
     }
   }
   else if(ph==='flight1'||ph==='flight2'){
