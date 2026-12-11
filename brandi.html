@@ -481,6 +481,26 @@ refreshLive(false);
 setInterval(()=>refreshLive(false),5*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastFetchAt>60000)refreshLive(false);});
 
+/* ---------- self-update: GitHub Pages and Safari cache this file for 10 min; reload when a newer copy lands ---------- */
+let selfTag=null;const SELF_CHECK_MS=5*60000;
+function selfReload(why){const k='brandi-reloaded-for';if(sessionStorage.getItem(k)===why)return;sessionStorage.setItem(k,why);toast('A newer version of this page just landed. Reloading.');setTimeout(()=>location.reload(),1500);}
+async function checkSelf(){
+  if(location.protocol==='file:'||document.hidden)return;
+  try{
+    const u=location.pathname+'?v='+Date.now();
+    if(selfTag===null){
+      const r=await fetch(u,{cache:'no-store'});if(!r.ok)return;const txt=await r.text();selfTag=r.headers.get('etag')||r.headers.get('last-modified')||'x';
+      const doc=new DOMParser().parseFromString(txt,'text/html');const mine=[...document.scripts].filter(x=>!x.src),theirs=[...doc.scripts].filter(x=>!x.src);
+      if(mine.length!==theirs.length||mine.some((x,i)=>x.textContent!==theirs[i].textContent))selfReload(selfTag);
+      return;
+    }
+    const r=await fetch(u,{method:'HEAD',cache:'no-store'});if(!r.ok)return;const e=r.headers.get('etag')||r.headers.get('last-modified')||'x';
+    if(e!==selfTag){selfTag=e;selfReload(e);}
+  }catch(e){}
+}
+setTimeout(checkSelf,4000);setInterval(checkSelf,SELF_CHECK_MS);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkSelf,1500);});
+
 /* ---------- Countdown + status ---------- */
 let altMode=-1,countClicks=0,lastPhase=null,lastMin=null,lastWishKey='';
 const MILES=[180,120,60,30,15,10,5,1];
