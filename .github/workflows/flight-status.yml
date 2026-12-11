@@ -4,14 +4,16 @@ name: flight-status
 # minutes and publishes it as status.json on the orphan branch
 # "flight-status", which brandi.html reads from raw.githubusercontent.com.
 # Writing to a side branch keeps main's history clean and does not trigger a
-# Pages deploy. The cron is limited to Dec 11-12 (UTC); the publish step also
+# Pages deploy. The cron runs every 5 minutes; the publish step
 # stops after the trip window, so leftover runs are harmless no-ops.
 # Scheduled workflows only run from the default branch, so this must be on
 # main before the trip. GitHub's scheduler can lag by several minutes.
 
 on:
   schedule:
-    - cron: '*/5 * 11,12 12 *'
+    # Every 5 minutes; the first step exits once the trip is over (2026-12-12 07:30Z).
+    # Delete this workflow after the trip.
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
