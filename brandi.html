@@ -132,6 +132,7 @@ button.btn:hover{background:rgba(255,255,255,.14)}
 button.btn.pri{background:var(--gold);color:#2a1e00;border-color:var(--gold)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .row.classy{margin:-6px 4px 14px;justify-content:space-between}
+.row.classy[hidden]{display:none}
 .classyNote{font-size:13px;color:var(--muted)}
 #classyBtn.on{background:rgba(255,207,92,.18);border-color:var(--gold);color:var(--gold)}
 footer{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px;gap:12px;flex-wrap:wrap}
@@ -194,7 +195,7 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
     <canvas id="stage" aria-label="Animated stick figure acting out the trip"></canvas>
     <div class="caption"><span id="cap">Loading the little guy...</span></div>
   </section>
-  <div class="row classy"><button class="btn" id="classyBtn" type="button">Keep it classy, sound on</button><span class="classyNote" id="classyNote">Bach, Cello Suite No. 1, Prelude. The one everyone knows.</span></div>
+  <div class="row classy" id="classyRow" hidden><button class="btn" id="classyBtn" type="button">Keep it classy, sound on</button><span class="classyNote" id="classyNote">Bach, Cello Suite No. 1, Prelude. For the stall, specifically.</span></div>
 
   <section class="card route">
     <h2>MSP to SBA, the long way round</h2>
@@ -511,7 +512,7 @@ const classyBtn=$('#classyBtn'),classyNote=$('#classyNote');
 function classyToggle(){classyInit();if(!ac){classyNote.textContent='No audio in this browser.';return;}
   classyOn=!classyOn;classyBtn.classList.toggle('on',classyOn);
   if(classyOn){ac.resume();const now=ac.currentTime+0.15;const e=CLASSY[classyIdx];classyBase=now-e[0]*SIX;classyTick();classyTimer=setInterval(classyTick,250);classyBtn.textContent='Classy. Tap to hush.';classyNote.textContent='Bach, Cello Suite No. 1, Prelude. If it is silent, flip the ring/silent switch.';}
-  else{clearInterval(classyTimer);classyTimer=null;ac.suspend();classyBtn.textContent='Keep it classy, sound on';classyNote.textContent='Paused. Bach can wait.';}}
+  else{clearInterval(classyTimer);classyTimer=null;ac.suspend();classyBtn.textContent='Keep it classy, sound on';classyNote.textContent='Paused. Bach can wait.';if(classyRow.hidden)classyNote.textContent='Bach, Cello Suite No. 1, Prelude. For the stall, specifically.';}}
 classyBtn.addEventListener('click',classyToggle);
 document.addEventListener('visibilitychange',()=>{if(ac&&classyOn&&!document.hidden){const e=CLASSY[classyIdx];if(classyBase+e[0]*SIX<ac.currentTime)classyBase=ac.currentTime+0.1-e[0]*SIX;}});
 
@@ -1063,6 +1064,7 @@ function frame(nowP){
   if(!preview){[[T.uberAt-10*60000,'Uber in 10 minutes. Sign out of the workstation.'],[T.uberAt,'Uber is here. Go.']].forEach(e=>{const k='ev'+e[0];if(now>=e[0]&&now<e[0]+60000&&!firedEvents.has(k)){firedEvents.add(k);toast(e[1]);}});}
   if(ph!=='reunion')reunionFired=false;
   lastPhase=sc;
+  const classyRow=$('#classyRow');if(classyRow.hidden!==(sc!=='lounge')){classyRow.hidden=(sc!=='lounge');if(classyRow.hidden&&classyOn)classyToggle();}
   $('#phaseLine').innerHTML='Phase: <b>'+PHASE_TITLE[sc]+'</b>'+(preview?' <span style="color:var(--gold)">(preview)</span>':'');
   renderCount(now,T);renderClocks(now,T);renderLegs(now,T,ph);renderPlane(now,T);
   renderFresh();updateCap(dt,sc,T);drawSky(t,dt,sc);drawStage(t,dt,now,T,sc);drawFx(dt);
