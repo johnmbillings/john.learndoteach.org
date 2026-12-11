@@ -1,0 +1,52 @@
+name: flight-status
+
+# Polls live status for the Dec 11, 2026 MSP > SLC > SBA trip every five
+# minutes and publishes it as status.json on the orphan branch
+# "flight-status", which brandi.html reads from raw.githubusercontent.com.
+# Writing to a side branch keeps main's history clean and does not trigger a
+# Pages deploy. The cron is limited to Dec 11-12 (UTC); the publish step also
+# stops after the trip window, so leftover runs are harmless no-ops.
+# Scheduled workflows only run from the default branch, so this must be on
+# main before the trip. GitHub's scheduler can lag by several minutes.
+
+on:
+  schedule:
+    - cron: '*/5 * 11,12 12 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flight-status
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Fetch status and publish to the flight-status branch
+        run: |
+          set -eu
+          if [ "$(date -u +%s)" -gt 1797060600 ]; then
+            echo "Trip window is over (after 2026-12-12T07:30Z); nothing to do."
+            exit 0
+          fi
+          cp tools/flight-status/poll.py /tmp/poll.py
+          git config user.name "flight-status bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin flight-status >/dev/null; then
+            git fetch origin flight-status
+            git checkout -B flight-status FETCH_HEAD
+          else
+            git checkout --orphan flight-status
+            git rm -rf --quiet .
+          fi
+          python3 -I /tmp/poll.py status.json > /tmp/new.json
+          cat /tmp/new.json
+          mv /tmp/new.json status.json
+          git add status.json
+          git commit -m "Flight status $(date -u +%FT%TZ)" >/dev/null
+          git push origin flight-status
