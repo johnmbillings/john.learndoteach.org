@@ -133,6 +133,7 @@ button.btn.pri{background:var(--gold);color:#2a1e00;border-color:var(--gold)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .row.classy{margin:-6px 4px 14px;justify-content:space-between}
 .row.classy[hidden]{display:none}
+.recap{padding:14px 16px;pointer-events:auto;border-color:rgba(255,207,92,.45)}.recap[hidden]{display:none}.recapTop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}.recapTop b{color:var(--gold)}.recapTop span{font-size:12px;color:var(--muted);white-space:nowrap}.recapNote{margin:6px 0 10px;font-size:14px;line-height:1.4}.recapBtns{gap:8px}.recapBtns .btn{padding:7px 12px;font-size:13px}.rcExit{margin-left:auto;opacity:.75}
 .spot{margin:-6px 4px 14px;display:flex;flex-direction:column;gap:6px}.spot[hidden]{display:none}.spot iframe{width:100%;height:80px;border:0;border-radius:12px}.spot .spotNote{font-size:12px;color:var(--muted)}.spot .spotNote a{color:#1DB954;font-weight:700}
 .classyNote{font-size:13px;color:var(--muted)}
 #classyBtn.on{background:rgba(255,207,92,.18);border-color:var(--gold);color:var(--gold)}
@@ -192,11 +193,16 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
     <p class="lnote" id="lnote"></p>
   </section>
 
+  <div class="card recap" id="recapBar" hidden>
+    <div class="recapTop"><b id="recapTitle">The trip, replayed</b><span id="recapStep"></span></div>
+    <p class="recapNote" id="recapNote"></p>
+    <div class="row recapBtns"><button class="btn" id="rcPrev" type="button">&larr; Back</button><button class="btn" id="rcPause" type="button">Pause</button><button class="btn" id="rcNext" type="button">Next &rarr;</button><button class="btn rcExit" id="rcExit" type="button">Exit recap</button></div>
+  </div>
   <section class="card stage" id="stageWrap">
     <canvas id="stage" aria-label="Animated stick figure acting out the trip"></canvas>
     <div class="caption"><span id="cap">Loading the little guy...</span></div>
   </section>
-  <div class="row classy" id="classyRow" hidden><button class="btn" id="classyBtn" type="button">Keep it classy, sound on</button><span class="classyNote" id="classyNote">Bach, Cello Suite No. 1, Prelude. For the stall, specifically.</span></div>
+  <div class="row classy" id="classyRow" hidden><button class="btn" id="classyBtn" type="button">Sound on</button><span class="classyNote" id="classyNote"></span></div>
 
   <div class="spot" id="spotRow" hidden><div class="spotNote">The song that started the playlist. Tap play to listen along, full track if you are signed into Spotify. <a class="spotPl" href="#" target="_blank" rel="noopener" hidden>Open the playlist built around it in Spotify</a>.</div></div>
 
@@ -257,6 +263,7 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
     <div class="warn" id="warn"></div>
     <p class="links"><a href="https://www.delta.com/flight-status" target="_blank" rel="noopener">Delta flight status</a><a href="https://www.flightaware.com/live/flight/DAL2607" target="_blank" rel="noopener">Track DL 2607</a><a href="https://www.flightaware.com/live/flight/SKW3803" target="_blank" rel="noopener">Track DL 3803 (SkyWest)</a></p>
     <div class="grid">
+      <button class="btn" id="recapBtn" type="button" style="margin-bottom:10px">Replay the whole trip (recap for Brandi)</button>
       <label class="f">Preview a phase<select id="prev">
         <option value="">Live (real time)</option>
         <option value="work">At work, daydreaming</option>
@@ -410,12 +417,41 @@ function onSet(){S.delay1=clamp(+in1.value||0,0,900);S.delay2=clamp(+in2.value||
 $('#resetAll').addEventListener('click',()=>{S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:40,sec:8,v:4};in1.value=0;in2.value=0;inB.value=10;inU.value='15:00';inD.value=40;inS.value=8;saveS();renderStatic();toast('Extra minutes cleared. Live times only.');});
 $('#resetSecrets').addEventListener('click',()=>{found=new Set();try{localStorage.removeItem(KX);}catch(e){}renderSecrets();toast('Secrets forgotten. Fresh start.');});
 let preview=null,previewBase=0,previewReal=0;
-prevSel.addEventListener('change',()=>{
-  const T=times();const v=prevSel.value;preview=v||null;
+function prevBase(v,T){
   const mid=(a,b)=>a+(b-a)/2;
-  const base={work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,togate:T.walkAt+3*60000,home:T.dep1-5*3600000,gate:T.walkAt+15*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-33*60000,seated:T.dep1-20*60000,madeit:T.dep2-10*60000,movie:T.movieAt+5*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
-  previewBase=base||0;previewReal=Date.now();$('#badge').classList.toggle('on',!!preview);lastPhase=null;
-});
+  return {work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,togate:T.walkAt+3*60000,home:T.dep1-5*3600000,gate:T.walkAt+15*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-33*60000,seated:T.dep1-20*60000,madeit:T.dep2-10*60000,movie:T.movieAt+5*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200,cruise1:T.dep1+28*60000,approach1:T.arr1-6*60000,sprint:T.dep2-30*60000,descent2:T.arr2-5*60000}[v];}
+prevSel.addEventListener('change',()=>{const T=times();const v=prevSel.value;preview=v||null;previewBase=prevBase(v,T)||0;previewReal=Date.now();$('#badge').classList.toggle('on',!!preview);lastPhase=null;});
+// ---------- Recap mode: the whole day replayed in order, for Brandi ----------
+const RECAP=[
+  ['work','Friday, 2 PM. Body at the desk. Mind already in Santa Barbara.'],
+  ['uber','3 PM. Signed out, Uber ordered, suitcase at the door. Daydreaming in the back seat the whole ride.'],
+  ['security','3:40 PM. TSA at MSP. Hands off. Shoes on, somehow.'],
+  ['snack1','Sky Club snack bar. Round one. Fuel for a long night.'],
+  ['lounge1','The Sky Club bathroom. There is a Sound on button. Tap it.'],
+  ['togate','5:05 PM. Walking to gate F13, daydreaming of holding you tight. The PA had opinions about F.'],
+  ['gate','At the gate, watching the board. Gate rhymes with date. Noted.'],
+  ['boarding','Boarding DL 2607 to Salt Lake City. Seat 22D. No upgrade on the seat.'],
+  ['seated','In 22D while everyone else boards. The heart got the upgrade instead.'],
+  ['movie','6:48 PM. Movie night, synced: you on your couch, John in 22D, forearm countdowns and all.'],
+  ['cruise1','In the air to Salt Lake. You on the aisle beside him, obviously. Imagining you are here with me.'],
+  ['approach1','Are we there yet? Not yet. Approaching SLC. Then landing gear down.'],
+  ['sprint','Salt Lake City. Running to A2 as fast as he can, the run across the room playing in his head the whole way.'],
+  ['madeit','Made it. Seat 3D. Thank goodness for first class. Lungs filing a formal complaint.'],
+  ['flight2','Final leg to Santa Barbara. Headphones in. The Mission Inn photo in the thought bubble, hearts and all.'],
+  ['descent2','Final descent. Plane descending, heart ascending.'],
+  ['landed','Landed in Santa Barbara. Fireworks for the last few minutes. Walk fast. Fine, run.'],
+  ['reunion','Together.']];
+let recap=false,recapIdx=0,recapPaused=false,recapTimer=null,recapAt=0;const RECAP_SECS=14;
+const recapBar=$('#recapBar');
+function recapShow(i){recapIdx=(i+RECAP.length)%RECAP.length;const T=times();const [v,note]=RECAP[recapIdx];preview=v;previewBase=prevBase(v,T)||0;previewReal=Date.now();recapAt=Date.now();lastPhase=null;
+  $('#recapStep').textContent='scene '+(recapIdx+1)+' of '+RECAP.length;$('#recapNote').textContent=note;$('#badge').classList.remove('on');}
+function recapStart(){recap=true;recapPaused=false;recapBar.hidden=false;$('#title').innerHTML='What you missed, <span class="b">Brandi</span>';$('#rcPause').textContent='Pause';recapShow(0);document.getElementById('stageWrap').scrollIntoView({block:'center'});}
+function recapStop(){recap=false;recapBar.hidden=true;preview=null;prevSel.value='';$('#badge').classList.remove('on');lastPhase=null;$('#title').innerHTML='Countdown to <span class="b">Brandi</span>';}
+$('#rcPrev').addEventListener('click',()=>recapShow(recapIdx-1));$('#rcNext').addEventListener('click',()=>recapShow(recapIdx+1));
+$('#rcPause').addEventListener('click',()=>{recapPaused=!recapPaused;$('#rcPause').textContent=recapPaused?'Play':'Pause';recapAt=Date.now();});
+$('#rcExit').addEventListener('click',()=>{recapStop();history.replaceState(null,'',location.pathname);});
+$('#recapBtn')?.addEventListener('click',recapStart);
+if(/[?&]recap/.test(location.search)||location.hash==='#recap')setTimeout(recapStart,400);
 function nowMs(){return preview?previewBase+(Date.now()-previewReal):Date.now();}
 
 /* ---------- Static renders: legs, warnings ---------- */
@@ -520,8 +556,8 @@ function classyTick(){if(!classyOn||!ac)return;const ahead=ac.currentTime+1.0;
 const classyBtn=$('#classyBtn'),classyNote=$('#classyNote');
 function classyToggle(){classyInit();if(!ac){classyNote.textContent='No audio in this browser.';return;}
   classyOn=!classyOn;classyBtn.classList.toggle('on',classyOn);
-  if(classyOn){ac.resume();const now=ac.currentTime+0.15;const e=CLASSY[classyIdx];classyBase=now-e[0]*SIX;classyTick();classyTimer=setInterval(classyTick,250);classyBtn.textContent='Classy. Tap to hush.';classyNote.textContent='Bach, Cello Suite No. 1, Prelude. If it is silent, flip the ring/silent switch.';}
-  else{clearInterval(classyTimer);classyTimer=null;ac.suspend();classyBtn.textContent='Keep it classy, sound on';classyNote.textContent='Paused. Bach can wait.';if(classyRow.hidden)classyNote.textContent='Bach, Cello Suite No. 1, Prelude. For the stall, specifically.';}}
+  if(classyOn){ac.resume();const now=ac.currentTime+0.15;const e=CLASSY[classyIdx];classyBase=now-e[0]*SIX;classyTick();classyTimer=setInterval(classyTick,250);classyBtn.textContent='Sound off';classyNote.textContent='Keeping it classy. (Silent? Flip the ring/silent switch.)';}
+  else{clearInterval(classyTimer);classyTimer=null;ac.suspend();classyBtn.textContent='Sound on';classyNote.textContent='';}}
 classyBtn.addEventListener('click',classyToggle);
 document.addEventListener('visibilitychange',()=>{if(ac&&classyOn&&!document.hidden){const e=CLASSY[classyIdx];if(classyBase+e[0]*SIX<ac.currentTime)classyBase=ac.currentTime+0.1-e[0]*SIX;}});
 
@@ -1413,7 +1449,8 @@ let jTaps=0,jTapT=0;$('#clockJ').addEventListener('click',()=>{const n=performan
 let last=performance.now(),t0=last;const firedEvents=new Set();
 function frame(nowP){
   const dtRaw=Math.min(0.1,(nowP-last)/1000);last=nowP;const dt=reduced?dtRaw*0.4:dtRaw;const t=(nowP-t0)/1000*(reduced?0.4:1);
-  if(preview&&Date.now()-previewReal>8*60000){preview=null;prevSel.value='';$('#badge').classList.remove('on');lastPhase=null;toast('Preview ended. Back to real time.','');}
+  if(recap){if(!recapPaused&&Date.now()-recapAt>RECAP_SECS*1000)recapShow(recapIdx+1);}
+  else if(preview&&Date.now()-previewReal>8*60000){preview=null;prevSel.value='';$('#badge').classList.remove('on');lastPhase=null;toast('Preview ended. Back to real time.','');}
   const T=times();const now=nowMs();const ph=phaseOf(now,T);const sc=sceneOf(now,T,ph);
   if(lastPhase!==null&&sc!==lastPhase&&!preview){toast(PHASE_TITLE[sc],sc==='reunion'?'pink':'');}
   if(!preview){[[T.uberAt-10*60000,'Uber in 10 minutes. Sign out of the workstation.'],[T.uberAt,'Uber is here. Go.']].forEach(e=>{const k='ev'+e[0];if(now>=e[0]&&now<e[0]+60000&&!firedEvents.has(k)){firedEvents.add(k);toast(e[1]);}});}
@@ -1421,7 +1458,7 @@ function frame(nowP){
   lastPhase=sc;
   const classyRow=$('#classyRow');if(classyRow.hidden!==(sc!=='lounge')){classyRow.hidden=(sc!=='lounge');if(classyRow.hidden&&classyOn)classyToggle();}
   const spotRow=$('#spotRow');const spotOn=SONG.on&&SONG.id&&(sc==='madeit'||sc==='flight2');if(spotOn&&spotRow.dataset.id!==SONG.id){spotRow.dataset.id=SONG.id;spotRow.querySelector('iframe')?.remove();const fr=document.createElement('iframe');fr.src='https://open.spotify.com/embed/track/'+SONG.id+'?utm_source=generator&theme=0';const pl=spotRow.querySelector('.spotPl');if(pl){pl.hidden=!SONG.playlist;if(SONG.playlist)pl.href='https://open.spotify.com/playlist/'+SONG.playlist;}fr.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';fr.loading='lazy';fr.title='Spotify player: '+SONG.title+' by '+SONG.artist;spotRow.prepend(fr);}spotRow.hidden=!spotOn;
-  $('#phaseLine').innerHTML='Phase: <b>'+PHASE_TITLE[sc]+'</b>'+(preview?' <span style="color:var(--gold)">(preview)</span>':'');
+  $('#phaseLine').innerHTML='Phase: <b>'+PHASE_TITLE[sc]+'</b>'+(recap?' <span style="color:var(--gold)">(recap)</span>':preview?' <span style="color:var(--gold)">(preview)</span>':'');
   renderCount(now,T);renderClocks(now,T);renderLegs(now,T,ph);renderPlane(now,T);
   renderFresh();updateCap(dt,sc,T);drawSky(t,dt,sc);drawStage(t,dt,now,T,sc);drawFx(dt);
   requestAnimationFrame(frame);
