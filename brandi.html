@@ -1127,7 +1127,7 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
     else if(which==='windowheart'){p.ua[0]=1.75;p.fa[0]=1.45;p.head=0.15;p.mouth='o';const u=clamp(subCycle.t/3,0,1);ctx.save();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;ctx.setLineDash([120*u,120]);heartPath(ctx,fx_+104,166,18);ctx.stroke();ctx.setLineDash([]);if(u>=1){ctx.fillStyle='rgba(255,111,145,.35)';heartPath(ctx,fx_+104,166,18);ctx.fill();}ctx.restore();}
     else A[which](t,p);
     const frac=clamp((now-(leg===1?T.dep1:T.dep2))/((leg===1?T.arr1-T.dep1:T.arr2-T.dep2)),0,1);
-    ctx.save();ctx.fillStyle=C.muted;ctx.font='700 12px Nunito, sans-serif';const leftM=Math.max(0,Math.round(((leg===1?T.arr1:T.arr2)-now)/60000));const leftS=leftM>=60?Math.floor(leftM/60)+' h '+(leftM%60)+' min':leftM+' min';ctx.textAlign='right';ctx.fillText((leg===1?'MSP to SLC':'SLC to SBA')+': '+Math.round(frac*100)+'% there \u00b7 '+leftS+' left',W-16,28);ctx.restore();
+    ctx.save();ctx.fillStyle=C.muted;ctx.font='700 12px Nunito, sans-serif';const leftM=Math.max(0,Math.round(((leg===1?T.arr1:T.arr2)-now)/60000));const leftS=leftM>=60?Math.floor(leftM/60)+' h '+(leftM%60)+' min':leftM+' min';ctx.textAlign='right';ctx.font='700 11px Nunito, sans-serif';ctx.fillText((leg===1?'MSP to SLC':'SLC to SBA')+': '+Math.round(frac*100)+'% there \u00b7 '+leftS+' left',W-14,G+22);ctx.restore();
   }
   else if(ph==='layover'){
     ground(G);const off=(t*70)%W;
