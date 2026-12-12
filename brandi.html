@@ -1111,11 +1111,13 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
     }
     else if(which==='together'){
       // Brandi in the next seat, hands joined, one shared daydream at a time
-      seat(fx_-56,G,leg===2,'');const b=pose();A.sit(t,b);b.color=C.coral;b.hair=true;b.x=fx_-56;b.y=G-26;b.flip=1;b.ua=[1.0,0.5];b.fa=[1.35,1.2];b.head=-0.15;b.eyes='closed';b.mouth='smile';
-      p.ua=[0.6,-1.05];p.fa=[1.3,-1.3];p.head=-0.2;p.eyes='closed';p.mouth='smile';drawFigure(b);
+      // ghost Brandi in the window seat beside him (same row, drawn translucent just behind), her head on his shoulder
+      const b=pose();A.sit(t,b);b.color=C.coral;b.hair=true;b.x=fx_+38;b.y=G-26+Math.sin(t*0.9)*1.2;b.flip=-1;b.s=0.86;b.lean=0.3;b.ua=[1.3,0.5];b.fa=[1.5,1.2];b.head=0.25;b.eyes='closed';b.mouth='smile';
+      p.ua=[1.35,0.3];p.fa=[1.1,1.3];p.head=0.1;p.eyes='closed';p.mouth='smile';
+      ctx.save();ctx.globalAlpha=0.5;const rb=drawFigure(b);ctx.restore();ctx.save();ctx.globalAlpha=0.14+0.04*Math.sin(t*1.3);ctx.fillStyle=C.coral;ctx.beginPath();ctx.arc(rb.head[0],rb.head[1],20,0,PI*2);ctx.fill();ctx.restore();
       const di=Math.floor(subCycle.t/8)%3+3*(Math.floor(t/24)%3);const dream=DREAMS[di%DREAMS.length];
       thought(Math.max(110,fx_-150),112,180,104,fx_-80,G-100,t,(x,y)=>dream(x,y,t),G-104);
-      heartTimer+=dt;if(heartTimer>1.2){heartTimer=0;heartAt(fx_-28,G-100);}
+      heartTimer+=dt;if(heartTimer>1.2){heartTimer=0;heartAt(fx_+14,G-104);}
     }
     else if(which==='text'){p.ua[0]=0.8;p.fa[0]=2.5;p.head=0.45;p.phone=true;p.sparkPhone=true;p.mouth='smile';}
     else if(which==='daydream'){p.head=-0.25;p.eyes='closed';p.mouth='smile';thought(Math.max(110,fx_-150),112,180,104,fx_-22,G-96,t,(x,y)=>{const k=Math.floor(t/8)%3;if(k===0)miniHugKiss(x,y,t);else if(k===1)miniHands(x,y,t);else miniBed(x,y,t);});}
