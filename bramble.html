@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Reindeer Who Flew With His Eyes Shut</title>
+<meta name="description" content="A Christmas story for grown-ups, told like one for children. With narration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0b1030;
+  --night2:#1b2156;
+  --ink:#f6f3ff;
+  --muted:#aeabd0;
+  --gold:#ffd166;
+  --coral:#ff6f91;
+  --mint:#8be9c6;
+  --snow:#f4f7ff;
+  --card:rgba(255,255,255,.055);
+  --line:rgba(255,255,255,.14);
+  --hl:rgba(255,209,102,.16);
+  --font-display:"Fredoka","Nunito","Segoe UI",system-ui,sans-serif;
+  --font-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --font-hand:"Caveat","Comic Sans MS",cursive;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(120% 70% at 50% -10%,var(--night2),var(--night) 65%);
+  color:var(--ink);
+  font-family:var(--font-body);
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:30px 18px 90px}
+
+/* cover */
+.cover{text-align:center;padding:26px 0 10px}
+.cover .eyebrow{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 10px}
+h1{font-family:var(--font-display);font-weight:700;font-size:clamp(34px,7.5vw,60px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h1 .b{color:var(--gold)}
+.cover .sub{font-size:17px;color:var(--muted);margin:0 0 6px;text-wrap:balance}
+.cover .by{font-family:var(--font-hand);font-size:24px;color:var(--coral);margin:0 0 18px}
+.cover .art{margin-top:8px}
+
+/* narration bar */
+.bar{position:sticky;top:10px;z-index:3;margin:14px 0 22px;background:rgba(14,18,56,.88);border:1px solid var(--line);border-radius:18px;padding:10px 12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer;line-height:1.1;transition:background .15s,transform .1s}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn:active{transform:scale(.97)}
+.btn.main{background:var(--gold);color:#2a1e00;border-color:transparent;padding-left:18px}
+.btn.main:hover{background:#ffdb85}
+.btn[disabled]{opacity:.45;cursor:default}
+.bar .status{font-size:14px;color:var(--muted);flex:1 1 140px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar details{width:100%}
+.bar summary{font-size:13px;color:var(--muted);cursor:pointer;font-weight:700;letter-spacing:.04em;list-style:none;display:inline-block}
+.bar summary::-webkit-details-marker{display:none}
+.bar summary::before{content:"\25B8  "}
+.bar details[open] summary::before{content:"\25BE  "}
+.opts{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:8px;font-size:14px;color:var(--muted)}
+.opts label{display:flex;align-items:center;gap:8px}
+.opts select,.opts input[type=range]{font:inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:5px 8px;max-width:min(60vw,320px)}
+.opts input[type=range]{padding:0;height:28px;width:130px;accent-color:var(--gold)}
+.nosynth{display:none;font-size:14px;color:var(--coral);width:100%}
+body.nosynth .nosynth{display:block}
+
+/* story */
+.scene{margin:0 0 54px}
+.scene h2{font-family:var(--font-display);font-weight:600;font-size:clamp(22px,4.5vw,30px);margin:0 0 4px;color:var(--ink)}
+.scene h2 small{display:block;font-family:var(--font-body);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+.scene p{font-size:clamp(17px,2.4vw,19.5px);margin:0 0 1em;border-radius:10px;padding:2px 8px;margin-left:-8px;margin-right:-8px;transition:background .3s,color .3s;cursor:pointer}
+.scene p:hover{background:rgba(255,255,255,.04)}
+.scene h2{border-radius:10px;padding:2px 8px;margin-left:-8px;margin-right:-8px;cursor:pointer}
+.reading{background:var(--hl)!important;box-shadow:inset 3px 0 0 var(--gold)}
+.scene p.said{color:var(--ink)}
+.end{text-align:center;font-family:var(--font-hand);font-size:44px;color:var(--gold);margin:30px 0 0}
+.note{font-size:14px;color:var(--muted);text-align:center;margin:40px 0 0}
+.note a{color:var(--muted)}
+
+/* art */
+.art{margin:18px 0 22px;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;position:relative}
+.art svg{display:block;width:100%;height:auto}
+.art .cap{position:absolute;left:12px;bottom:10px;font-family:var(--font-hand);font-size:20px;color:var(--gold);background:rgba(11,16,48,.75);border-radius:999px;padding:2px 12px;pointer-events:none}
+.art svg *{animation-play-state:paused}
+.art.on svg *{animation-play-state:running}
+.scene.on h2,.scene.on p{opacity:1;transform:none}
+.scene h2,.scene p{opacity:0;transform:translateY(10px);transition:opacity .7s ease,transform .7s ease,background .3s}
+.scene p:nth-of-type(n){transition-delay:calc(var(--i,0)*.06s)}
+
+/* reindeer parts */
+.leg{transform-box:fill-box;transform-origin:50% 0}
+.deer.run .l1,.deer.run .l3{animation:gallop .42s ease-in-out infinite}
+.deer.run .l2,.deer.run .l4{animation:gallop .42s ease-in-out infinite reverse}
+@keyframes gallop{0%,100%{transform:rotate(26deg)}50%{transform:rotate(-26deg)}}
+.deer.trot .l1,.deer.trot .l3{animation:gallop .6s ease-in-out infinite}
+.deer.trot .l2,.deer.trot .l4{animation:gallop .6s ease-in-out infinite reverse}
+.deer.fly .leg{transform:rotate(-70deg)}
+.deer.fly .l2,.deer.fly .l4{transform:rotate(-55deg)}
+.breathe{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(1.03)}}
+.blink{animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.eye{transform-box:fill-box;transform-origin:50% 50%}
+.steam{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:0;animation:steam 2.6s ease-out infinite}
+.steam.s2{animation-delay:.9s}.steam.s3{animation-delay:1.7s}
+@keyframes steam{0%{opacity:0;transform:translateY(6px)}30%{opacity:.7}100%{opacity:0;transform:translateY(-22px)}}
+.zz{font-family:var(--font-display);font-weight:700;fill:var(--mint);opacity:0;animation:zz 3s ease-out infinite}
+.zz.z2{animation-delay:1s}.zz.z3{animation-delay:2s}
+@keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:1}100%{opacity:0;transform:translate(26px,-60px) scale(1.3)}}
+.twinkle{transform-box:fill-box;transform-origin:50% 50%;animation:twinkle 1.8s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.star{animation:star 3s ease-in-out infinite}
+@keyframes star{50%{opacity:.25}}
+.swing{transform-box:fill-box;transform-origin:50% 0;animation:swing 4s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.heartbeat{transform-box:fill-box;transform-origin:50% 50%;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}}
+.lights .bulb{animation:bulb 2s ease-in-out infinite}
+.lights .bulb:nth-child(3n+1){animation-delay:.6s}.lights .bulb:nth-child(3n+2){animation-delay:1.2s}
+@keyframes bulb{50%{opacity:.35}}
+
+/* scene-specific */
+#runDeer{animation:runway 7s ease-in infinite}
+@keyframes runway{0%{transform:translate(-120px,0)}60%{transform:translate(520px,0)}66%{transform:translate(585px,0) rotate(-12deg)}100%{transform:translate(585px,0) rotate(-12deg)}}
+#runDeer .eyeOpen{animation:eyesGo 7s infinite}
+#runDeer .eyeShut{animation:eyesCome 7s infinite}
+@keyframes eyesGo{0%,52%{opacity:1}54%,100%{opacity:0}}
+@keyframes eyesCome{0%,52%{opacity:0}54%,100%{opacity:1}}
+#hedge{transform-box:fill-box;transform-origin:50% 100%;animation:hedge 7s infinite}
+@keyframes hedge{0%,64%{transform:none}67%{transform:scale(1.08,.92) rotate(2deg)}70%{transform:scale(.97,1.05) rotate(-2deg)}74%,100%{transform:none}}
+.leaf{opacity:0;animation:leaf 7s infinite}
+@keyframes leaf{0%,65%{opacity:0;transform:translate(0,0)}68%{opacity:1}90%{opacity:0;transform:translate(var(--dx,20px),var(--dy,-40px)) rotate(120deg)}100%{opacity:0}}
+#clip{animation:clip 7s infinite}
+@keyframes clip{0%,64%{opacity:0}66%,100%{opacity:1}}
+
+#pim{animation:pim 9s ease-out infinite}
+@keyframes pim{0%,30%{transform:translateX(130px)}40%,100%{transform:translateX(0)}}
+#jarGlow{animation:jar 1.4s ease-in-out infinite}
+@keyframes jar{50%{opacity:.35}}
+#pen{transform-box:fill-box;transform-origin:0 100%;animation:pen 2s ease-in-out infinite}
+@keyframes pen{0%,100%{transform:rotate(0)}50%{transform:rotate(-8deg) translateX(4px)}}
+
+#townA,#townB{animation:town 12s linear infinite}
+#townB{animation-delay:-6s}
+@keyframes town{0%{transform:translateX(0)}100%{transform:translateX(-800px)}}
+#sleigh{transform-box:fill-box;transform-origin:50% 50%;animation:sleigh 4s ease-in-out infinite}
+@keyframes sleigh{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(-6deg)}}
+#tear{opacity:0;animation:tear 6s ease-in infinite}
+@keyframes tear{0%,70%{opacity:0;transform:translateY(0)}75%{opacity:.9}100%{opacity:0;transform:translateY(40px)}}
+
+#door{transform-box:fill-box;transform-origin:0 50%;animation:door 9s ease-in-out infinite}
+@keyframes door{0%,55%{transform:none}65%,85%{transform:perspective(600px) rotateY(-28deg)}95%,100%{transform:none}}
+#peek{opacity:0;animation:peek 9s infinite}
+@keyframes peek{0%,60%{opacity:0}66%,84%{opacity:1}90%,100%{opacity:0}}
+
+#shuffle{animation:shuffle .9s ease-in-out infinite}
+@keyframes shuffle{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-5px,-5px) rotate(-3deg)}75%{transform:translate(5px,-5px) rotate(3deg)}}
+.glow{animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{opacity:.6}}
+
+#queue .q{animation:qbob 2s ease-in-out infinite}
+#queue > g:nth-child(2) .q{animation-delay:.3s}#queue > g:nth-child(3) .q{animation-delay:.6s}
+@keyframes qbob{50%{transform:translateY(-4px)}}
+#queue .q.in{animation:qin 8s ease-in-out infinite}
+@keyframes qin{0%,70%{transform:translateX(0)}80%,100%{transform:translateX(90px)}}
+
+#flyLine{animation:flyline 18s linear infinite}
+@keyframes flyline{0%{transform:translate(-520px,120px)}100%{transform:translate(900px,30px)}}
+.moonglow{animation:glow 5s ease-in-out infinite}
+
+@media (prefers-reduced-motion:reduce){
+  .art svg *{animation:none!important}
+  .scene h2,.scene p{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+
+<header class="cover">
+  <p class="eyebrow">A Christmas story for grown-ups</p>
+  <h1 id="title"></h1>
+  <p class="sub">Told the way you would tell it to a child, if the child were old enough for therapy jokes.</p>
+  <p class="by">Made up out loud on a December evening, 2026</p>
+  <figure class="art" id="artCover" aria-label="Bramble the reindeer standing on a snowy hill with his eyes shut">
+    <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="moon" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff8dc"/><stop offset="1" stop-color="#ffe9a8"/></radialGradient>
+        <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7ff"/><stop offset="1" stop-color="#cfd6f2"/></linearGradient>
+      </defs>
+      <g id="starsCover"></g>
+      <circle class="moonglow" cx="640" cy="90" r="60" fill="#ffe9a8" opacity=".18"/>
+      <circle cx="640" cy="90" r="38" fill="url(#moon)"/>
+      <path d="M0,300 Q200,210 420,270 T800,250 L800,360 L0,360 Z" fill="url(#hill)"/>
+      <path d="M0,330 Q300,280 800,320 L800,360 L0,360 Z" fill="#e3e8fb" opacity=".8"/>
+      <g id="coverDeer"></g>
+    </svg>
+    <figcaption class="cap">Bramble. Eyes shut. Not flying.</figcaption>
+  </figure>
+</header>
+
+<div class="bar" id="bar" role="region" aria-label="Narration">
+  <button class="btn main" id="playBtn" type="button">&#9654;&nbsp; Read it to me</button>
+  <button class="btn" id="stopBtn" type="button" disabled>Stop</button>
+  <span class="status" id="status">Tap any paragraph to start reading from there.</span>
+  <span class="nosynth">This browser cannot play the narration. The story still works the old-fashioned way.</span>
+  <details>
+    <summary>Narrator and speed</summary>
+    <div class="opts">
+      <label>Narrator <select id="modeSel"><option value="audio">Storybook narrator</option><option value="device">This device's voice</option></select></label>
+      <label id="voiceLab" hidden>Voice <select id="voiceSel"></select></label>
+      <label>Speed <input id="rate" type="range" min="0.7" max="1.3" step="0.05" value="1"> <span id="rateVal">1x</span></label>
+    </div>
+  </details>
+</div>
+
+<article id="story">
+
+<section class="scene">
+  <h2><small>One</small>Flight School</h2>
+  <p>At the very top of the world, where the snow never quite finishes falling, there is a school for reindeer who want to pull the sleigh.</p>
+  <p>Bramble was top of his class in Sleigh Theory. He could draw the airflow over a fully loaded sled from memory. He knew the wind off every rooftop in Reykjavík.</p>
+  <p>He had never once left the ground.</p>
+  <p>Bramble was afraid of heights. For a reindeer, this is a little like a fish being nervous about water. Nobody says anything. Everybody notices.</p>
+  <figure class="art" aria-label="Bramble gallops down a snowy runway, shuts his eyes, and slides into a hedge">
+    <svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+      <rect width="800" height="300" fill="#0f1540"/>
+      <g id="stars1"></g>
+      <path d="M0,230 L800,230 L800,300 L0,300 Z" fill="#e8ecfb"/>
+      <g stroke="#9aa3d8" stroke-width="4" stroke-dasharray="26 22"><path d="M0,262 L800,262"/></g>
+      <g id="hedge"><ellipse cx="690" cy="222" rx="70" ry="48" fill="#2e7d4f"/><ellipse cx="650" cy="236" rx="40" ry="30" fill="#2a6f46"/><ellipse cx="735" cy="238" rx="38" ry="28" fill="#2a6f46"/><circle cx="672" cy="210" r="4" fill="#e63946"/><circle cx="708" cy="232" r="4" fill="#e63946"/><circle cx="650" cy="218" r="3" fill="#e63946"/></g>
+      <g fill="#3d9b63"><ellipse class="leaf" style="--dx:-30px;--dy:-60px" cx="660" cy="190" rx="7" ry="4"/><ellipse class="leaf" style="--dx:20px;--dy:-70px" cx="700" cy="185" rx="7" ry="4"/><ellipse class="leaf" style="--dx:-55px;--dy:-30px" cx="640" cy="200" rx="7" ry="4"/><ellipse class="leaf" style="--dx:45px;--dy:-45px" cx="730" cy="200" rx="7" ry="4"/></g>
+      <g id="runDeer"></g>
+      <g id="clip" opacity="0"><rect x="40" y="40" width="190" height="54" rx="12" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.2)"/><text x="135" y="63" text-anchor="middle" font-family="Nunito,sans-serif" font-size="13" font-weight="700" fill="#aeabd0" letter-spacing="2">TAKE-OFF TEST</text><text x="135" y="84" text-anchor="middle" font-family="Caveat,cursive" font-size="22" fill="#ff6f91">Again next week.</text></g>
+    </svg>
+  </figure>
+</section>
+
+<section class="scene">
+  <h2><small>Two</small>The Take-Off Test</h2>
+  <p>Every Friday was the take-off test. Every Friday Bramble lined up on the runway, took a breath, galloped, and at the exact moment his hooves were meant to leave the snow, he shut his eyes.</p>
+  <p>A reindeer with his eyes shut does not fly. He simply arrives, very fast, at the far end of the runway, in a hedge.</p>
+  <p>"Again next week, Bramble," said the instructor, writing something down. It was the same something as last week.</p>
+</section>
+
+<section class="scene">
+  <h2><small>Three</small>Christmas Eve</h2>
+  <p>Then came Christmas Eve.</p>
+  <p>At the North Pole, Christmas Eve begins the way every real crisis does, with a headcount. Dasher, Dancer, Prancer, Vixen. Cupid, Donner, Blitzen. And...</p>
+  <p>Comet was found in the staff room, face down beside the eggnog bowl, snoring the gentle snore of a reindeer who has had, by his own later estimate, "a few."</p>
+  <p>He was not fit to fly. The elves tried coffee. The elves tried a cold cloth. Comet told the cold cloth he loved it, and went back to sleep.</p>
+  <p>Santa looked down the list of every reindeer he had. The list was short, and at the bottom of it, in pencil, was a name.</p>
+  <figure class="art" aria-label="Comet asleep beside a bowl of eggnog under a string of fairy lights">
+    <svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+      <rect width="800" height="300" fill="#3b2a22"/>
+      <rect y="210" width="800" height="90" fill="#6b4a36"/>
+      <g stroke="#2a1d16" stroke-width="2"><path d="M0,230 L800,230 M0,255 L800,255 M0,280 L800,280"/></g>
+      <path d="M0,40 Q200,90 400,40 T800,40" fill="none" stroke="#1f1510" stroke-width="3"/>
+      <g class="lights" fill="#ffd166">
+        <circle class="bulb" cx="60" cy="56" r="6"/><circle class="bulb" cx="140" cy="70" r="6" fill="#ff6f91"/><circle class="bulb" cx="220" cy="78" r="6" fill="#8be9c6"/><circle class="bulb" cx="300" cy="68" r="6"/><circle class="bulb" cx="380" cy="46" r="6" fill="#ff6f91"/><circle class="bulb" cx="460" cy="58" r="6" fill="#8be9c6"/><circle class="bulb" cx="540" cy="76" r="6"/><circle class="bulb" cx="620" cy="72" r="6" fill="#ff6f91"/><circle class="bulb" cx="700" cy="56" r="6" fill="#8be9c6"/><circle class="bulb" cx="770" cy="42" r="6"/>
+      </g>
+      <rect x="520" y="150" width="220" height="14" rx="4" fill="#8a6446"/><rect x="540" y="164" width="16" height="50" fill="#6e4d35"/><rect x="704" y="164" width="16" height="50" fill="#6e4d35"/>
+      <ellipse cx="630" cy="146" rx="62" ry="14" fill="#fff4d6"/><path d="M568,146 Q630,210 692,146 Z" fill="#f3ead6"/><ellipse cx="630" cy="146" rx="50" ry="9" fill="#ffe6a3"/>
+      <path d="M655,132 L690,96" stroke="#eee" stroke-width="5" stroke-linecap="round"/><ellipse cx="692" cy="94" rx="10" ry="6" fill="#eee" transform="rotate(-45 692 94)"/>
+      <g transform="translate(600,128)"><rect x="-10" y="-30" width="20" height="30" rx="4" fill="#ffe6a3" opacity=".9"/><rect x="-11" y="-32" width="22" height="6" rx="2" fill="#fff"/></g>
+      <g id="cometSleep"></g>
+      <text class="zz" x="500" y="136">z</text><text class="zz z2" x="510" y="130">z</text><text class="zz z3" x="496" y="124">Z</text>
+      <text x="40" y="285" font-family="Caveat,cursive" font-size="22" fill="#ffd166" opacity=".9">staff room, 11:40 pm</text>
+    </svg>
+  </figure>
+</section>
+
+<section class="scene">
+  <h2><small>Four</small>Brandi</h2>
+  <p>"Me?" said Bramble. "I can't. I shut my eyes. I end up in hedges. Ask anyone."</p>
+  <p>"I'm asking you," said Santa, in the voice he uses when he has already decided.</p>
+  <p>Bramble had four hours. He spent the first ten minutes hyperventilating into a stocking. Then he did the bravest thing he had ever done, which was not flying.</p>
+  <p>He made an appointment.</p>
+  <p>Brandi was the best therapist in the world. Everyone said so, including Brandi, though she said it quietly. Her office had a very small couch, and she had never once been surprised by anything a client said, which is a kind of magic all its own.</p>
+  <p>"So," said Brandi. "Tell me about the hedges."</p>
+  <figure class="art" aria-label="Bramble on a tiny couch in Brandi's office. Pim the elf arrives with a glowing jar.">
+    <svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+      <rect width="800" height="320" fill="#5a3b6e"/>
+      <rect y="240" width="800" height="80" fill="#2f2238"/>
+      <rect x="40" y="40" width="130" height="90" rx="8" fill="#1b1e4a" stroke="#3b2d50" stroke-width="6"/><g id="stars4"></g>
+      <rect x="560" y="28" width="150" height="212" rx="6" fill="#2a1f33" stroke="#1a1320" stroke-width="6"/><rect x="566" y="34" width="138" height="200" fill="#120d17"/>
+      <g id="pim">
+        <g transform="translate(640,170)">
+          <ellipse cx="0" cy="68" rx="18" ry="5" fill="rgba(0,0,0,.3)"/>
+          <rect x="-11" y="20" width="22" height="42" rx="6" fill="#2e8b57"/><rect x="-12" y="58" width="10" height="12" rx="3" fill="#8b1e2d"/><rect x="2" y="58" width="10" height="12" rx="3" fill="#8b1e2d"/>
+          <circle cx="0" cy="8" r="15" fill="#f6c9a0"/><path d="M-16,6 L0,-30 L16,6 Z" fill="#c62839"/><circle cx="0" cy="-30" r="5" fill="#fff"/>
+          <circle cx="-5" cy="7" r="2" fill="#2a1d16"/><circle cx="5" cy="7" r="2" fill="#2a1d16"/><path d="M-5,14 Q0,19 5,14" fill="none" stroke="#2a1d16" stroke-width="1.5"/>
+          <path d="M-20,8 L-20,16 M20,8 L20,16" stroke="#f6c9a0" stroke-width="3"/>
+          <g transform="translate(-34,22)"><circle id="jarGlow" cx="0" cy="0" r="22" fill="#ffd166" opacity=".55"/><rect x="-10" y="-12" width="20" height="26" rx="5" fill="rgba(255,255,255,.75)"/><rect x="-11" y="-16" width="22" height="6" rx="2" fill="#8a6446"/><circle class="twinkle" cx="-3" cy="0" r="2" fill="#fff"/><circle class="twinkle" cx="4" cy="6" r="1.6" fill="#fff" style="animation-delay:.5s"/><circle class="twinkle" cx="2" cy="-5" r="1.4" fill="#fff" style="animation-delay:1s"/></g>
+        </g>
+      </g>
+      <g transform="translate(80,0)">
+        <rect x="90" y="190" width="240" height="40" rx="12" fill="#b23a48"/><rect x="80" y="160" width="30" height="70" rx="10" fill="#9b2f3c"/><rect x="310" y="160" width="30" height="70" rx="10" fill="#9b2f3c"/><rect x="104" y="230" width="12" height="14" fill="#2a1d16"/><rect x="304" y="230" width="12" height="14" fill="#2a1d16"/>
+        <g id="couchDeer"></g>
+      </g>
+      <g transform="translate(505,120)">
+        <rect x="-30" y="60" width="60" height="50" rx="10" fill="#4a6b8a"/><rect x="-34" y="40" width="68" height="26" rx="10" fill="#5b7fa3"/>
+        <g id="brandi"></g>
+        <g id="pen"><rect x="-70" y="56" width="26" height="34" rx="3" fill="#fffbe6" transform="rotate(-12 -57 73)"/><path d="M-64,66 L-50,64 M-64,72 L-50,70 M-64,78 L-52,76" stroke="#8a8a9a" stroke-width="1.5" transform="rotate(-12 -57 73)"/></g>
+      </g>
+      <text x="40" y="300" font-family="Caveat,cursive" font-size="22" fill="#ffd166" opacity=".9">"Tell me about the hedges."</text>
+    </svg>
+  </figure>
+</section>
+
+<section class="scene">
+  <h2><small>Five</small>Twinkly Tinsel Dust</h2>
+  <p>A young elf named Pim had been listening at the door. Pim had a plan. Pim always had a plan.</p>
+  <p>"Bramble!" He burst in, out of breath, holding a little glass jar. "Twinkly tinsel dust. It's magic. One pinch and you'll have all the courage you need."</p>
+  <p>Bramble looked at the jar. It did look twinkly.</p>
+  <p>Brandi looked at the jar too, and then at Bramble, and let the silence sit for a moment, because she was very good at that.</p>
+  <p>"You could take the dust," she said. "Or we could talk about what you think is going to happen when you open your eyes."</p>
+  <p>"I'll fall," said Bramble.</p>
+  <p>"Have you ever fallen?"</p>
+  <p>"No. I've only ever landed in hedges."</p>
+  <p>"So the thing you're frightened of has never happened. And the thing you keep doing to protect yourself is the only thing that has ever hurt you."</p>
+  <p>Bramble was quiet for a long time. Pim, who felt his dust was being undersold, shook the jar a little.</p>
+  <p>"Keep the dust in your pocket," Brandi said. "You may find you never need to open it."</p>
+</section>
+
+<section class="scene">
+  <h2><small>Six</small>Eyes</h2>
+  <p>At midnight the sleigh was loaded, the harness was buckled, and Bramble was standing in Comet's place with eight very large reindeer looking at him.</p>
+  <p>"Eyes," said Santa, kindly. That was all.</p>
+  <p>The runway rushed. The hooves thundered. Bramble felt the exact moment coming, the one where he always shut his eyes, and he didn't.</p>
+  <p>The ground let go of him.</p>
+  <p>He was up. The North Pole fell away like a dropped scarf. And below him the whole world was lit: a thousand towns, the frozen lakes catching the moon, every window glittering as if someone had scattered something twinkly across the dark.</p>
+  <p>"Oh," said Bramble, into the wind. "It was never in the jar."</p>
+  <p>They did every rooftop in the world. He did not shut his eyes once. He did, briefly, cry over Reykjavík, but that was the wind.</p>
+  <figure class="art" aria-label="The sleigh flies over glittering towns. Bramble is at the back with his eyes wide open.">
+    <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg">
+      <defs><clipPath id="skyClip"><rect width="800" height="340"/></clipPath></defs>
+      <rect width="800" height="340" fill="#070b26"/>
+      <g id="stars6"></g>
+      <circle cx="120" cy="70" r="30" fill="#fff3c4"/><circle cx="132" cy="62" r="26" fill="#070b26"/>
+      <g clip-path="url(#skyClip)">
+        <g id="townA"></g><g id="townB" transform="translate(800,0)"></g>
+      </g>
+      <g id="sleigh"></g>
+      <text x="40" y="320" font-family="Caveat,cursive" font-size="22" fill="#ffd166" opacity=".9">"It was never in the jar."</text>
+    </svg>
+  </figure>
+</section>
+
+<section class="scene">
+  <h2><small>Seven</small>Comet</h2>
+  <p>They got home as the sky went grey. The elves cheered. Santa gave Bramble a nod that was worth more than a medal, and Bramble went to his stable and slept for two days.</p>
+  <p>On the third day there was a knock, and it was Comet, who looked like he had been thinking, and had not enjoyed it.</p>
+  <p>"Bramble," said Comet, to his own hooves. "I think the eggnog's got the better of me."</p>
+  <p>It had taken him a long time to say that sentence. You could tell.</p>
+</section>
+
+<section class="scene">
+  <h2><small>Eight</small>Reindeer Don't</h2>
+  <p>"You should see Brandi," said Bramble. "She's..."</p>
+  <p>"No."</p>
+  <p>"She's really..."</p>
+  <p>"I'm a reindeer," said Comet. "We don't talk about our feelings. We pull sleighs." And he went back inside and shut the door, which is also a way of talking about your feelings, if you listen.</p>
+</section>
+
+<section class="scene">
+  <h2><small>Nine</small>Two Mugs</h2>
+  <p>So Bramble kept showing up.</p>
+  <p>Every morning: two mugs of cocoa, Comet's stable door, no lecture. Some mornings Comet opened the door. Some mornings Bramble drank both cocoas on the step and went home.</p>
+  <p>Comet, for his part, had started lying awake with a new and horrible thought. The scrawny trainee had flown his route. Santa had loved it. Nobody had said the word "replaced" yet, but Comet had heard it anyway, in the gaps.</p>
+  <p>So when he did open the door, he was prickly. "Come to check on your new job, have you?"</p>
+  <p>Bramble set the cocoa down.</p>
+  <p>"There's room for both of us up there, Comet," he said. "I'd just rather fly next to you."</p>
+  <p>Comet went misty-eyed. He said it was the cold. It was not especially cold.</p>
+  <p>The next morning Comet trotted to Brandi's office on his own. Bramble walked him as far as the door, and then, because he had learned a thing or two about doors, sat on the step and waited.</p>
+  <figure class="art" aria-label="Bramble sits on a stable step with two steaming mugs. The door opens a crack and Comet peeks out.">
+    <svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+      <rect width="800" height="320" fill="#101845"/>
+      <g id="stars9"></g>
+      <rect x="380" y="40" width="420" height="240" fill="#7a4b2a"/><g stroke="#5c381e" stroke-width="3"><path d="M380,80 L800,80 M380,130 L800,130 M380,180 L800,180 M380,230 L800,230"/></g>
+      <path d="M360,44 L600,-30 L840,44 Z" fill="#f4f7ff"/>
+      <rect x="470" y="110" width="150" height="170" fill="#140d08"/>
+      <g id="door"><rect x="470" y="110" width="150" height="170" fill="#9a6336"/><path d="M470,110 L620,280 M620,110 L470,280" stroke="#6b4324" stroke-width="8"/><circle cx="598" cy="200" r="7" fill="#ffd166"/></g>
+      <g id="peek"><g id="peekDeer"></g></g>
+      <path d="M0,280 L800,280 L800,320 L0,320 Z" fill="#e8ecfb"/>
+      <rect x="440" y="266" width="210" height="16" rx="3" fill="#cfd6f2"/>
+      <g id="stepDeer"></g>
+      <g transform="translate(300,236)">
+        <rect x="0" y="0" width="30" height="34" rx="6" fill="#d94f5c"/><path d="M30,8 Q46,17 30,26" fill="none" stroke="#d94f5c" stroke-width="5"/><ellipse cx="15" cy="2" rx="13" ry="4" fill="#6b3b2a"/>
+        <path class="steam" d="M8,-6 q6,-8 0,-16"/><path class="steam s2" d="M16,-8 q6,-8 0,-16"/><path class="steam s3" d="M24,-6 q6,-8 0,-16"/>
+      </g>
+      <g transform="translate(350,236)">
+        <rect x="0" y="0" width="30" height="34" rx="6" fill="#4a90c2"/><path d="M30,8 Q46,17 30,26" fill="none" stroke="#4a90c2" stroke-width="5"/><ellipse cx="15" cy="2" rx="13" ry="4" fill="#6b3b2a"/>
+        <path class="steam s2" d="M8,-6 q6,-8 0,-16"/><path class="steam" d="M16,-8 q6,-8 0,-16"/><path class="steam s3" d="M24,-6 q6,-8 0,-16"/>
+      </g>
+      <text x="40" y="60" font-family="Caveat,cursive" font-size="22" fill="#ffd166" opacity=".9">every morning</text>
+    </svg>
+  </figure>
+</section>
+
+<section class="scene">
+  <h2><small>Ten</small>The Quiet Stable</h2>
+  <p>Brandi did not ask Comet about the eggnog, which surprised him. She asked him what the stable was like at night.</p>
+  <p>"Quiet," said Comet.</p>
+  <p>"Quiet how?"</p>
+  <p>And it all came out, slowly, the way the real thing always does. That there was nobody to tell about his day. Nobody to fly beside who would still be there in the morning. That he came home from the greatest job in the world to a room with one bed in it, and the eggnog made the room feel less empty for about an hour, and then made it feel much, much emptier.</p>
+  <p>"The eggnog isn't the problem," Brandi said. "It's the bandage. And it's a bandage that is making the cut worse."</p>
+  <p>Comet said nothing for a while. Then he said, "So what do I do?"</p>
+  <p>"The brave thing," said Brandi, "is to feel it instead of drowning it. The second brave thing is to let someone in."</p>
+  <p>Bramble, on the step outside, had heard none of this and all of it. He was already, in his nerdy and thorough way, forming a plan.</p>
+</section>
+
+<section class="scene">
+  <h2><small>Eleven</small>Oh Deer</h2>
+  <p>Her name was Haley. She was the fastest doe at the Pole, with a streak of white down her back like a tail of light, and Bramble had noticed her a season ago the way he noticed most things: carefully, from a distance, with notes.</p>
+  <p>He did not say to Comet, "I've found you someone." He just happened to mention that the hot chocolate at Oh Deer, the pub by the ice road, was supposed to be very good on Tuesdays. And he happened to mention Tuesdays to Haley, too.</p>
+  <p>So on Tuesday, Comet sat at the bar at Oh Deer with a mug of hot chocolate instead of the other thing, feeling foolish and brave in roughly equal measure.</p>
+  <p>Haley came in out of the snow. She saw him. She did not say anything clever. She sat down quietly on the next stool, which at a pub called Oh Deer you do want to check first, and after a moment she asked him how the hot chocolate was.</p>
+  <p>Comet looked at his mug. He looked at her.</p>
+  <p>"Well," he said, "why don't I get you one too, so you can try it and tell me what you think?"</p>
+  <p>It was the best sentence he had ever said. Possibly the best sentence anyone had ever said at Oh Deer.</p>
+  <p>They talked until the barman stacked the chairs around them. Outside, nose pressed to the frosty window, Bramble did a small, undignified happy shuffle in the snow, and told nobody about it for a week.</p>
+  <p>When the two of them flew together after that, the elves would point up and say, "Look. There goes Haley's Comet." They never got tired of it. Haley did, a bit.</p>
+  <figure class="art" aria-label="The Oh Deer pub at night. Through the warm window, Comet and Haley share hot chocolate. Bramble peeks in from the snow.">
+    <svg viewBox="0 0 800 340" xmlns="http://www.w3.org/2000/svg">
+      <rect width="800" height="340" fill="#0c1238"/>
+      <g id="stars11"></g>
+      <rect x="120" y="70" width="560" height="230" fill="#4a2f22"/><g stroke="#3a241a" stroke-width="3"><path d="M120,110 L680,110 M120,150 L680,150 M120,190 L680,190 M120,230 L680,230 M120,270 L680,270"/></g>
+      <path d="M100,74 L400,10 L700,74 Z" fill="#f4f7ff"/>
+      <g class="swing"><rect x="300" y="86" width="200" height="56" rx="10" fill="#1d1410" stroke="#ffd166" stroke-width="3"/><text x="400" y="126" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="34" fill="#ffd166">Oh Deer</text></g>
+      <rect x="180" y="160" width="220" height="120" rx="8" fill="#ffb347" class="glow"/><rect x="180" y="160" width="220" height="120" rx="8" fill="none" stroke="#2a1a12" stroke-width="8"/>
+      <g id="pubInside"></g>
+      <rect x="520" y="180" width="110" height="120" fill="#2a1a12"/><circle cx="610" cy="245" r="5" fill="#ffd166"/>
+      <path d="M0,300 L800,300 L800,340 L0,340 Z" fill="#e8ecfb"/>
+      <g id="shuffle"><g id="windowDeer"></g></g>
+      <text x="610" y="330" font-family="Caveat,cursive" font-size="22" fill="#ffd166" opacity=".9">Tuesdays.</text>
+    </svg>
+  </figure>
+</section>
+
+<section class="scene">
+  <h2><small>Twelve</small>The Queue</h2>
+  <p>Word travels at the North Pole. Within a month there was a queue outside Bramble's stable.</p>
+  <p>A shy elf who had loved the same toymaker for eleven Christmases. A snowman who was, understandably, nervous about commitment. A polar bear who said she was "just here to see what the fuss was about," and stayed for two hours.</p>
+  <p>Bramble had no twinkly dust and no clever lines. What he had was a clipboard, an alarming memory for detail, and a habit of noticing who looked at whom when they thought nobody was watching. It turned out this was most of it.</p>
+  <figure class="art" aria-label="A queue outside Bramble's stable: an elf, a snowman and a polar bear. Bramble holds a clipboard.">
+    <svg viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg">
+      <rect width="800" height="320" fill="#0f1540"/>
+      <g id="stars12"></g>
+      <rect x="520" y="60" width="280" height="220" fill="#7a4b2a"/><g stroke="#5c381e" stroke-width="3"><path d="M520,100 L800,100 M520,150 L800,150 M520,200 L800,200 M520,250 L800,250"/></g>
+      <path d="M500,64 L680,-20 L860,64 Z" fill="#f4f7ff"/>
+      <rect x="600" y="130" width="130" height="150" fill="#9a6336"/><path d="M600,130 L730,280 M730,130 L600,280" stroke="#6b4324" stroke-width="7"/>
+      <path d="M0,280 L800,280 L800,320 L0,320 Z" fill="#e8ecfb"/>
+      <g id="queue">
+        <g transform="translate(440,200)"><g class="q in"><rect x="-11" y="20" width="22" height="42" rx="6" fill="#c62839"/><rect x="-12" y="58" width="10" height="12" rx="3" fill="#2e8b57"/><rect x="2" y="58" width="10" height="12" rx="3" fill="#2e8b57"/><circle cx="0" cy="8" r="15" fill="#f6c9a0"/><path d="M-16,6 L0,-30 L16,6 Z" fill="#2e8b57"/><circle cx="0" cy="-30" r="5" fill="#fff"/><circle cx="-5" cy="7" r="2" fill="#2a1d16"/><circle cx="5" cy="7" r="2" fill="#2a1d16"/><path d="M-4,14 Q0,16 4,14" fill="none" stroke="#2a1d16" stroke-width="1.5"/><path d="M12,24 L26,12" stroke="#f6c9a0" stroke-width="3"/><g transform="translate(26,8)"><path d="M0,-6 C-6,-12 -14,-4 0,6 C14,-4 6,-12 0,-6 Z" fill="#ff6f91"/></g></g></g>
+        <g transform="translate(350,190)"><g class="q"><circle cx="0" cy="60" r="34" fill="#fff"/><circle cx="0" cy="12" r="26" fill="#fff"/><circle cx="0" cy="-30" r="19" fill="#fff"/><circle cx="-7" cy="-34" r="2.5" fill="#222"/><circle cx="7" cy="-34" r="2.5" fill="#222"/><path d="M0,-30 L12,-26 L0,-23 Z" fill="#ff8c42"/><path d="M-6,-20 Q0,-17 6,-20" fill="none" stroke="#222" stroke-width="1.5"/><rect x="-16" y="-62" width="32" height="8" fill="#222"/><rect x="-11" y="-80" width="22" height="20" fill="#222"/><circle cx="0" cy="6" r="2.5" fill="#222"/><circle cx="0" cy="20" r="2.5" fill="#222"/><path d="M-24,16 L-44,4" stroke="#6b4324" stroke-width="3"/><path d="M24,16 L46,8" stroke="#6b4324" stroke-width="3"/><path d="M-20,-20 Q-30,0 -22,10" fill="none" stroke="#ff6f91" stroke-width="6"/><path d="M20,-20 Q30,0 22,10" fill="none" stroke="#ff6f91" stroke-width="6"/></g></g>
+        <g transform="translate(230,200)"><g class="q"><ellipse cx="0" cy="40" rx="58" ry="40" fill="#f4f7ff"/><rect x="-46" y="60" width="18" height="24" rx="6" fill="#e4e9fb"/><rect x="-18" y="62" width="18" height="24" rx="6" fill="#e4e9fb"/><rect x="12" y="62" width="18" height="24" rx="6" fill="#e4e9fb"/><rect x="36" y="60" width="18" height="24" rx="6" fill="#e4e9fb"/><circle cx="52" cy="4" r="26" fill="#f4f7ff"/><circle cx="40" cy="-16" r="7" fill="#f4f7ff"/><circle cx="64" cy="-16" r="7" fill="#f4f7ff"/><ellipse cx="68" cy="10" rx="12" ry="9" fill="#e4e9fb"/><circle cx="76" cy="8" r="3.5" fill="#222"/><circle cx="48" cy="-2" r="3" fill="#222"/><circle cx="62" cy="-2" r="3" fill="#222"/><path d="M26,-30 Q52,-50 78,-30" fill="none" stroke="#ff6f91" stroke-width="8" stroke-linecap="round"/></g></g>
+      </g>
+      <g id="queueDeer"></g>
+      <text x="40" y="60" font-family="Caveat,cursive" font-size="22" fill="#ffd166" opacity=".9">a month later</text>
+    </svg>
+  </figure>
+</section>
+
+<section class="scene">
+  <h2><small>Thirteen</small>Bopp</h2>
+  <p>Haley had a sister.</p>
+  <p>Her name was Hale-Bopp, Bopp to everyone, and the sisters' parents had very much enjoyed naming them. Bopp knew exactly who Bramble was. She did not like him.</p>
+  <p>"The one who flew with his eyes shut," she said. "The one with the clipboard."</p>
+  <p>Bopp had a type, and the type was captain of the sleigh team: big, loud, brave in the way that is easy to see from across a room. Bramble was none of that. Bramble was homework and cocoa and therapy appointments kept on time.</p>
+  <p>But Bopp was Haley's sister, which meant she was at Oh Deer on Tuesdays, which meant she saw things.</p>
+  <p>She saw the shy elf and the toymaker holding hands under the table, both pretending not to. She saw the snowman come in with the polar bear, which nobody had predicted, including them. She saw Bramble at the end of the bar, not taking credit for any of it, just watching his people be happy, with a look on his face she did not have a word for yet.</p>
+  <p>"Oh," thought Bopp. "So that's what brave actually looks like."</p>
+  <p>She did not tell him that. She walked over and told him his sign was terrible.</p>
+</section>
+
+<section class="scene">
+  <h2><small>Fourteen</small>A Real Name</h2>
+  <p>It was a terrible sign. It said BRAMBLE'S MATCHES, which sounded like something you lit a fire with.</p>
+  <p>"You need a name," said Bopp. "A real one."</p>
+  <p>They sat up most of the night over it, which neither of them pointed out was a date. Bopp threw out a dozen. Bramble wrote them all down, because of course he did.</p>
+  <p>Then Bopp said, "Tender."</p>
+  <p>Bramble looked up.</p>
+  <p>"Like the app," she said, "but with a heart. And like... tender. The way you are with them."</p>
+  <p>He wrote it down. He underlined it. He underlined it again, which was the closest Bramble ever came to shouting.</p>
+</section>
+
+<section class="scene">
+  <h2><small>Fifteen</small>The Top of the World</h2>
+  <p>So that is how it is now, at the top of the world.</p>
+  <p>There is a little wooden sign over a stable door that says TENDER, and underneath, in smaller letters that Bopp insisted on, swipe right with your hoof.</p>
+  <p>Comet flies in his own place on the team, and when he gets home the room is not empty, because Haley is there, and two mugs are warming on the stove. He has not touched the eggnog in a year. He goes to see Brandi every other Thursday, and says it's for maintenance, and it is.</p>
+  <p>Bramble still keeps a little glass jar in his pocket. He has never opened it. He does not think he will.</p>
+  <p>And on Christmas Eve, when the sleigh goes up, four reindeer fly in a line near the back: a comet, her namesake, her sister, and a reindeer who used to be afraid of heights, with his eyes wide open.</p>
+  <p>Below them the whole world glitters. Above them, the snow never quite finishes falling.</p>
+  <figure class="art" aria-label="A wooden sign reading Tender over a stable door. Bramble and Bopp stand beneath it. Four reindeer fly across the moon.">
+    <svg viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg">
+      <rect width="800" height="360" fill="#0b1030"/>
+      <g id="stars15"></g>
+      <circle class="moonglow" cx="560" cy="80" r="70" fill="#ffe9a8" opacity=".15"/><circle cx="560" cy="80" r="42" fill="#fff3c4"/>
+      <g id="flyLine"></g>
+      <rect x="40" y="130" width="400" height="190" fill="#7a4b2a"/><g stroke="#5c381e" stroke-width="3"><path d="M40,170 L440,170 M40,220 L440,220 M40,270 L440,270"/></g>
+      <path d="M20,134 L240,40 L460,134 Z" fill="#f4f7ff"/>
+      <rect x="190" y="200" width="110" height="120" fill="#9a6336"/><path d="M190,200 L300,320 M300,200 L190,320" stroke="#6b4324" stroke-width="6"/>
+      <g class="swing"><path d="M150,118 L150,150 M330,118 L330,150" stroke="#3a241a" stroke-width="4"/><rect x="130" y="146" width="220" height="60" rx="10" fill="#1d1410" stroke="#ffd166" stroke-width="3"/><text x="226" y="180" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="30" fill="#ffd166" letter-spacing="3">TENDER</text><text x="240" y="198" text-anchor="middle" font-family="Caveat,cursive" font-size="16" fill="#ff6f91">swipe right with your hoof</text><g transform="translate(316,160)"><g class="heartbeat"><path d="M0,-6 C-7,-14 -17,-5 0,8 C17,-5 7,-14 0,-6 Z" fill="#ff6f91"/></g></g></g>
+      <path d="M0,320 L800,320 L800,360 L0,360 Z" fill="#e8ecfb"/>
+      <g id="endDeer"></g>
+      <text x="520" y="348" font-family="Caveat,cursive" font-size="22" fill="#ffd166" opacity=".9">the top of the world</text>
+    </svg>
+  </figure>
+  <p class="end" data-say="The end.">The End</p>
+</section>
+
+</article>
+
+<p class="note">The storybook narrator is a recording, so it sounds the same everywhere. "This device's voice" uses whatever your phone or computer has built in, and lets you pick from its voices.</p>
+
+</main>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- title (one place to change it) ---------- */
+var TITLE = 'The Reindeer Who Flew With His Eyes Shut';
+document.title = TITLE;
+(function(){
+  var h = document.getElementById('title');
+  var words = TITLE.split(' ');
+  // last two words get the gold
+  var head = words.slice(0, -2).join(' '), tail = words.slice(-2).join(' ');
+  h.innerHTML = '';
+  h.appendChild(document.createTextNode(head + ' '));
+  var b = document.createElement('span'); b.className = 'b'; b.textContent = tail; h.appendChild(b);
+})();
+
+/* ---------- reindeer builder ---------- */
+var NS = 'http://www.w3.org/2000/svg';
+function deer(o){
+  o = o || {};
+  var c = o.color || '#c58b55', belly = o.belly || lighten(c), dark = o.dark || '#3b2a22';
+  var s = o.scale || 1, flip = o.flip ? -1 : 1, cls = 'deer ' + (o.cls || '');
+  var eyes = o.eyes || 'open';
+  var g = [];
+  g.push('<g class="' + cls + '" transform="translate(' + (o.x||0) + ',' + (o.y||0) + ') scale(' + (s*flip) + ',' + s + ')">');
+  // legs
+  var legY = 18;
+  ['l1','l2','l3','l4'].forEach(function(n,i){
+    var lx = [-36,-20,14,30][i];
+    g.push('<rect class="leg ' + n + '" x="' + lx + '" y="' + legY + '" width="10" height="36" rx="4" fill="' + (i%2? c : darken(c)) + '"/>');
+    if (o.socks) g.push('<rect class="leg ' + n + '" x="' + lx + '" y="' + (legY+22) + '" width="10" height="14" rx="4" fill="#f4f7ff"/>');
+    g.push('<rect class="leg ' + n + '" x="' + (lx-1) + '" y="' + (legY+30) + '" width="12" height="7" rx="3" fill="' + dark + '"/>');
+  });
+  // body
+  g.push('<g class="breathe"><ellipse cx="0" cy="8" rx="48" ry="27" fill="' + c + '"/>');
+  g.push('<ellipse cx="2" cy="20" rx="34" ry="14" fill="' + belly + '" opacity=".75"/>');
+  if (o.streak) g.push('<path d="M-40,-8 Q0,-26 40,-10" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>');
+  g.push('</g>');
+  // tail
+  g.push('<circle cx="-47" cy="-2" r="7" fill="' + belly + '"/>');
+  // neck
+  g.push('<path d="M30,-6 L44,-40 L66,-40 L64,-4 Z" fill="' + c + '"/>');
+  // head
+  g.push('<ellipse cx="62" cy="-46" rx="21" ry="17" fill="' + c + '"/>');
+  g.push('<ellipse cx="82" cy="-41" rx="12" ry="9" fill="' + belly + '"/>');
+  g.push('<circle cx="91" cy="-42" r="5" fill="' + (o.nose || dark) + '"/>');
+  // ears
+  g.push('<ellipse cx="50" cy="-61" rx="5" ry="10" fill="' + c + '" transform="rotate(-25 50 -61)"/>');
+  // antlers
+  var ant = o.antlers === false ? '' :
+    '<g fill="none" stroke="' + (o.antlerColor || '#8a6446') + '" stroke-width="4" stroke-linecap="round">' +
+    '<path d="M58,-62 L52,-84 L40,-92 M52,-84 L50,-100 M52,-84 L62,-96"/>' +
+    '<path d="M68,-62 L74,-86 L88,-92 M74,-86 L72,-104 M74,-86 L62,-98"/></g>';
+  g.push(ant);
+  // eyes
+  if (eyes === 'open' || eyes === 'wide'){
+    var r = eyes === 'wide' ? 4.6 : 3.4;
+    g.push('<g class="eye blink"><circle cx="68" cy="-50" r="' + (r+1.5) + '" fill="#fff"/><circle cx="69" cy="-50" r="' + r + '" fill="' + dark + '"/><circle cx="70.5" cy="-51.5" r="1.2" fill="#fff"/></g>');
+  } else if (eyes === 'shut' || eyes === 'sleep'){
+    g.push('<path d="M63,-50 Q68,-45 74,-50" fill="none" stroke="' + dark + '" stroke-width="2.2" stroke-linecap="round"/>');
+  } else if (eyes === 'happy'){
+    g.push('<path d="M63,-49 Q68,-55 74,-49" fill="none" stroke="' + dark + '" stroke-width="2.4" stroke-linecap="round"/>');
+  }
+  if (o.blush) g.push('<circle cx="76" cy="-38" r="4" fill="#ff6f91" opacity=".5"/>');
+  if (o.glasses) g.push('<g fill="none" stroke="#2a1d16" stroke-width="2"><circle cx="68" cy="-50" r="7"/><circle cx="54" cy="-50" r="6"/><path d="M61,-50 L62,-50 M75,-50 L80,-53"/></g>');
+  if (o.smile !== false) g.push('<path d="M84,-34 Q90,-30 94,-36" fill="none" stroke="' + dark + '" stroke-width="1.8" stroke-linecap="round"/>');
+  if (o.scarf){
+    g.push('<path d="M38,-14 Q58,-4 70,-18" fill="none" stroke="' + o.scarf + '" stroke-width="9" stroke-linecap="round"/><path d="M44,-12 L36,16" stroke="' + o.scarf + '" stroke-width="8" stroke-linecap="round"/>');
+  }
+  if (o.clipboard){
+    g.push('<g transform="translate(96,-16) rotate(10)"><rect x="-10" y="-14" width="22" height="30" rx="3" fill="#fffbe6" stroke="#8a6446" stroke-width="2"/><rect x="-5" y="-17" width="12" height="6" rx="2" fill="#8a6446"/><path d="M-5,-4 L7,-4 M-5,2 L7,2 M-5,8 L4,8" stroke="#8a8a9a" stroke-width="1.5"/></g>');
+  }
+  g.push('</g>');
+  return g.join('');
+}
+function hexToRgb(h){ h = h.replace('#',''); return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)]; }
+function rgbToHex(r){ return '#' + r.map(function(v){ v = Math.max(0,Math.min(255,Math.round(v))); return (v<16?'0':'') + v.toString(16); }).join(''); }
+function lighten(h){ var r = hexToRgb(h); return rgbToHex(r.map(function(v){ return v + (255-v)*.38; })); }
+function darken(h){ var r = hexToRgb(h); return rgbToHex(r.map(function(v){ return v*.8; })); }
+
+var BRAMBLE = { color:'#c58b55', scarf:'#ff6f91' };
+var COMET   = { color:'#8d5a33', scale:1.15 };
+var HALEY   = { color:'#d9c4a8', streak:true, scale:1.02 };
+var BOPP    = { color:'#6f4a2f', socks:true, scale:1.0 };
+var BRANDI  = { color:'#b07a4e', glasses:true, scale:.95, antlerColor:'#6b4324' };
+function mix(a,b){ var o = {}; for (var k in a) o[k] = a[k]; for (var j in b) o[j] = b[j]; return o; }
+function put(id, html){ var el = document.getElementById(id); if (el) el.innerHTML = html; }
+
+function stars(id, n, w, h, maxY){
+  var el = document.getElementById(id); if (!el) return;
+  var s = '';
+  for (var i=0;i<n;i++){
+    var x = Math.random()*w, y = Math.random()*(maxY||h*.6), r = Math.random()*1.4+.5;
+    s += '<circle class="star" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#fff" opacity="' + (Math.random()*.6+.3).toFixed(2) + '" style="animation-delay:' + (Math.random()*3).toFixed(2) + 's"/>';
+  }
+  el.innerHTML = s;
+}
+
+/* cover */
+stars('starsCover', 60, 800, 360, 240);
+put('coverDeer', deer(mix(BRAMBLE,{x:380,y:210,scale:1.25,eyes:'shut',smile:false})) );
+
+/* 1. runway */
+stars('stars1', 40, 800, 300, 200);
+put('runDeer',
+  '<g transform="translate(0,188)">' +
+  deer(mix(BRAMBLE,{cls:'run',eyes:'open'})).replace('<g class="eye blink">','<g class="eye eyeOpen">') +
+  '<g class="eyeShut" opacity="0"><path d="M63,-50 Q68,-45 74,-50" fill="none" stroke="#3b2a22" stroke-width="2.2" stroke-linecap="round"/><circle cx="68" cy="-50" r="6" fill="#c58b55"/><path d="M63,-50 Q68,-45 74,-50" fill="none" stroke="#3b2a22" stroke-width="2.2" stroke-linecap="round"/></g>' +
+  '</g>');
+
+/* 3. eggnog */
+put('cometSleep',
+  '<g transform="translate(410,206) rotate(-6)">' +
+  deer(mix(COMET,{eyes:'sleep',smile:false,cls:'sleepy'})).replace(/class="leg (l\d)"/g,'class="leg $1" style="transform:rotate(80deg)"') +
+  '</g>');
+
+/* 4. office */
+stars('stars4', 10, 130, 90, 90);
+(function(){
+  // stars inside the window: shift them
+  var w = document.getElementById('stars4'); if (w) w.setAttribute('transform','translate(40,40)');
+})();
+put('couchDeer', '<g transform="translate(210,180)">' + deer(mix(BRAMBLE,{eyes:'wide',smile:false,scale:.95})).replace(/class="leg (l\d)"/g,'class="leg $1" style="transform:rotate(85deg)"') + '</g>');
+put('brandi', deer(mix(BRANDI,{x:10,y:40,scale:.8,flip:true,eyes:'open'})));
+
+/* 6. flight */
+stars('stars6', 90, 800, 340, 220);
+function town(){
+  var s = '', x = 0;
+  while (x < 800){
+    var w = 30 + Math.random()*50, h = 30 + Math.random()*90;
+    s += '<rect x="' + x + '" y="' + (340-h) + '" width="' + w + '" height="' + h + '" fill="#141a4a"/>';
+    for (var wy = 340-h+10; wy < 330; wy += 16){
+      for (var wx = x+6; wx < x+w-6; wx += 12){
+        if (Math.random() < .55) s += '<rect class="twinkle" style="animation-delay:' + (Math.random()*2).toFixed(2) + 's" x="' + wx + '" y="' + wy + '" width="5" height="7" fill="#ffd166"/>';
+      }
+    }
+    if (Math.random() < .3) s += '<path d="M' + (x+w/2-12) + ',' + (340-h) + ' L' + (x+w/2) + ',' + (340-h-22) + ' L' + (x+w/2+12) + ',' + (340-h) + ' Z" fill="#141a4a"/>';
+    x += w + 4 + Math.random()*20;
+  }
+  // snow hills behind
+  return '<path d="M0,300 Q200,250 400,290 T800,280 L800,340 L0,340 Z" fill="#1c2460"/>' + s;
+}
+put('townA', town()); put('townB', town());
+(function(){
+  var s = '<g transform="translate(40,165) scale(.57)">';
+  // reindeer line, Bramble at the back (left), with Santa's sleigh at the right
+  var cols = ['#8d5a33','#a86a3c','#7a4e2d','#9c6a44','#8d5a33','#a86a3c','#7a4e2d'];
+  for (var i=0;i<7;i++){
+    s += deer({x: 150 + i*120, y: -i*8, color: cols[i], cls:'fly', scale:.8, eyes:'open', smile:false});
+  }
+  s += deer(mix(BRAMBLE,{x:30, y:10, cls:'fly', scale:.8, eyes:'wide', blush:true}));
+  // reins
+  s += '<path d="M60,-10 L1000,-70" stroke="#ffd166" stroke-width="2" opacity=".5"/>';
+  // sleigh
+  s += '<g transform="translate(1010,-120)"><path d="M0,40 Q-10,0 30,-10 L150,-10 Q180,-10 180,20 L180,50 Q90,70 0,40 Z" fill="#c62839"/><path d="M-10,60 Q90,90 200,56" fill="none" stroke="#ffd166" stroke-width="6" stroke-linecap="round"/>' +
+       '<rect x="60" y="-60" width="90" height="56" rx="10" fill="#6b4324"/><rect x="70" y="-70" width="70" height="20" rx="6" fill="#8a6446"/>' +
+       '<circle cx="40" cy="-30" r="16" fill="#f6c9a0"/><path d="M22,-34 Q40,-70 58,-34 Z" fill="#c62839"/><circle cx="58" cy="-36" r="5" fill="#fff"/><path d="M26,-22 Q40,-6 54,-22 Q40,-14 26,-22 Z" fill="#fff"/><circle cx="35" cy="-34" r="2" fill="#222"/><circle cx="45" cy="-34" r="2" fill="#222"/></g>';
+  s += '<ellipse id="tear" cx="100" cy="-30" rx="3" ry="5" fill="#73c8ff"/>';
+  s += '</g>';
+  put('sleigh', s);
+})();
+
+/* 9. two mugs */
+stars('stars9', 40, 800, 320, 180);
+put('stepDeer', '<g transform="translate(180,232)">' + deer(mix(BRAMBLE,{eyes:'open',scale:.95})).replace(/class="leg (l[13])"/g,'class="leg $1" style="transform:rotate(75deg)"') + '</g>');
+put('peekDeer', deer(mix(COMET,{x:470,y:230,scale:.9,eyes:'open',smile:false,flip:true})));
+
+/* 11. pub */
+stars('stars11', 50, 800, 340, 150);
+(function(){
+  var s = '<clipPath id="winClip"><rect x="186" y="166" width="208" height="108" rx="6"/></clipPath><g clip-path="url(#winClip)">';
+  s += '<rect x="186" y="236" width="208" height="40" fill="#8a5a3a"/>';
+  s += deer(mix(COMET,{x:300,y:230,scale:.62,eyes:'happy',blush:true,color:'#5a3a22'}));
+  s += deer(mix(HALEY,{x:220,y:234,scale:.6,eyes:'happy',flip:true,color:'#8a6e52'}));
+  s += '<g transform="translate(262,222)"><rect x="0" y="0" width="14" height="16" rx="3" fill="#d94f5c"/><path class="steam" d="M4,-3 q4,-6 0,-12"/></g><g transform="translate(284,222)"><rect x="0" y="0" width="14" height="16" rx="3" fill="#4a90c2"/><path class="steam s2" d="M4,-3 q4,-6 0,-12"/></g>';
+  s += '</g>';
+  put('pubInside', s);
+  put('windowDeer', deer(mix(BRAMBLE,{x:112,y:250,scale:.85,eyes:'happy',blush:true})));
+})();
+
+/* 12. queue */
+stars('stars12', 40, 800, 320, 160);
+put('queueDeer', deer(mix(BRAMBLE,{x:560,y:228,scale:.9,eyes:'open',clipboard:true,flip:true})));
+
+/* 15. ending */
+stars('stars15', 80, 800, 360, 300);
+(function(){
+  var s = '';
+  var line = [mix(HALEY,{}), mix(COMET,{scale:.9}), mix(BOPP,{}), mix(BRAMBLE,{eyes:'wide'})];
+  for (var i=0;i<4;i++){
+    s += deer(mix(line[i],{x:i*95, y:-i*10, cls:'fly', scale:.42, eyes: line[i].eyes || 'open', smile:false}));
+  }
+  put('flyLine', s);
+  put('endDeer', deer(mix(BRAMBLE,{x:340,y:270,scale:.9,eyes:'happy',blush:true,flip:true})) + deer(mix(BOPP,{x:480,y:270,scale:.92,eyes:'happy',blush:true})) +
+    '<g transform="translate(410,150)"><g class="heartbeat"><path d="M0,-6 C-8,-16 -20,-6 0,10 C20,-6 8,-16 0,-6 Z" fill="#ff6f91"/></g></g>');
+})();
+
+/* ---------- reveal on scroll ---------- */
+var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
+  entries.forEach(function(e){ if (e.isIntersecting) e.target.classList.add('on'); });
+}, { rootMargin: '0px 0px -8% 0px', threshold: .08 }) : null;
+document.querySelectorAll('.scene, .art').forEach(function(el){
+  if (io) io.observe(el); else el.classList.add('on');
+});
+document.querySelectorAll('.scene').forEach(function(sc){
+  sc.querySelectorAll('p').forEach(function(p,i){ p.style.setProperty('--i', i); });
+});
+
+/* ---------- snow ---------- */
+(function(){
+  var cv = document.getElementById('snow'), ctx = cv.getContext('2d'), flakes = [], W, H, DPR;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){ DPR = Math.min(2, window.devicePixelRatio||1); W = cv.width = innerWidth*DPR; H = cv.height = innerHeight*DPR; }
+  size(); addEventListener('resize', size);
+  var N = Math.min(160, Math.floor(innerWidth/7));
+  for (var i=0;i<N;i++) flakes.push({x:Math.random(), y:Math.random(), r:Math.random()*2.2+.8, v:Math.random()*.25+.12, d:Math.random()*2*Math.PI, a:Math.random()*.5+.3});
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    for (var i=0;i<flakes.length;i++){
+      var f = flakes[i];
+      f.y += f.v*.0018; f.d += .01; f.x += Math.sin(f.d)*.0004;
+      if (f.y > 1.02){ f.y = -.02; f.x = Math.random(); }
+      ctx.globalAlpha = f.a;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(f.x*W, f.y*H, f.r*DPR, 0, 7); ctx.fill();
+    }
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* ---------- narration ---------- */
+(function(){
+  var synth = window.speechSynthesis;
+  var playBtn = document.getElementById('playBtn'), stopBtn = document.getElementById('stopBtn');
+  var status = document.getElementById('status'), voiceSel = document.getElementById('voiceSel'), voiceLab = document.getElementById('voiceLab');
+  var modeSel = document.getElementById('modeSel');
+  var rateIn = document.getElementById('rate'), rateVal = document.getElementById('rateVal');
+  var units = Array.prototype.slice.call(document.querySelectorAll('#story h2, #story p'));
+  var hasSynth = !!(synth && window.SpeechSynthesisUtterance);
+  var hasAudio = !!window.Audio;
+  if (!hasSynth && !hasAudio){
+    document.body.classList.add('nosynth');
+    playBtn.disabled = true; status.textContent = '';
+    return;
+  }
+  var idx = -1, playing = false, mode = 'audio', manifest = null;
+  var rate = parseFloat(localStorage.getItem('bramble.rate') || rateIn.value) || 1;
+  rateIn.value = rate; showRate();
+  function showRate(){ rateVal.textContent = (Math.round(rate*100)/100 + '').replace(/^(\d+\.\d)0$/,'$1') + 'x'; }
+
+  /* ---- shared UI ---- */
+  function mark(el){
+    units.forEach(function(u){ u.classList.remove('reading'); });
+    if (!el) return;
+    el.classList.add('reading');
+    var sc = el.closest('.scene'); if (sc) sc.classList.add('on');
+    var r = el.getBoundingClientRect();
+    if (r.top < 110 || r.bottom > innerHeight - 40){
+      var y = r.top + scrollY - Math.max(120, innerHeight*.35);
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  }
+  function chapterName(i){
+    var sc = units[i] && units[i].closest('.scene');
+    var h = sc && sc.querySelector('h2');
+    if (!h) return '';
+    var small = h.querySelector('small');
+    return h.textContent.replace(small ? small.textContent : '', '').trim();
+  }
+  function setUI(){
+    playBtn.innerHTML = playing ? '&#10074;&#10074;&nbsp; Pause' : (idx >= 0 && idx < units.length ? '&#9654;&nbsp; Keep reading' : '&#9654;&nbsp; Read it to me');
+    stopBtn.disabled = !(playing || idx >= 0);
+    if (playing) status.textContent = 'Reading: ' + chapterName(idx);
+    else if (idx >= 0 && idx < units.length) status.textContent = 'Paused. Tap a paragraph to read from there.';
+    else status.textContent = 'Tap any paragraph to start reading from there.';
+  }
+  function finish(){
+    playing = false; idx = -1; mark(null); setUI();
+    status.textContent = 'The end. Merry Christmas.';
+  }
+
+  /* ---- engine 1: recorded narration ---- */
+  var audio = hasAudio ? new Audio() : null, sceneNo = -1, sceneInfo = null, seekTo = null, warm = null;
+  if (audio){ audio.preload = 'auto'; }
+  function sceneOf(i){
+    for (var k=0;k<manifest.scenes.length;k++){
+      var u = manifest.scenes[k].units;
+      if (u.length && i >= u[0].i && i <= u[u.length-1].i) return k;
+    }
+    return -1;
+  }
+  function unitAt(t){
+    var u = sceneInfo.units, cur = u[0];
+    for (var k=0;k<u.length;k++){ if (t + .05 >= u[k].start) cur = u[k]; }
+    return cur;
+  }
+  function audioStart(i){
+    var k = sceneOf(i); if (k < 0) return finish();
+    sceneInfo = manifest.scenes[k];
+    var unit = null;
+    sceneInfo.units.forEach(function(u){ if (u.i === i) unit = u; });
+    seekTo = unit ? unit.start : 0;
+    audio.playbackRate = rate;
+    if (k !== sceneNo){
+      sceneNo = k;
+      audio.src = 'audio/bramble/' + sceneInfo.file;
+      audio.load();
+    } else {
+      try { audio.currentTime = seekTo; } catch(e){}
+    }
+    idx = i; mark(units[i]); setUI();
+    var pr = audio.play();
+    if (pr && pr.catch) pr.catch(function(){ /* autoplay blocked: user taps again */ playing = false; setUI(); });
+    // warm the next chapter in the cache
+    var nk = k + 1;
+    if (nk < manifest.scenes.length){ warm = new Audio(); warm.preload = 'auto'; warm.src = 'audio/bramble/' + manifest.scenes[nk].file; }
+  }
+  if (audio){
+    audio.addEventListener('loadedmetadata', function(){
+      if (seekTo !== null){ try { audio.currentTime = seekTo; } catch(e){} seekTo = null; }
+    });
+    audio.addEventListener('timeupdate', function(){
+      if (!playing || mode !== 'audio' || !sceneInfo) return;
+      var u = unitAt(audio.currentTime);
+      if (u && u.i !== idx){ idx = u.i; mark(units[idx]); setUI(); }
+    });
+    audio.addEventListener('ended', function(){
+      if (!playing || mode !== 'audio') return;
+      var last = sceneInfo.units[sceneInfo.units.length-1].i;
+      if (last + 1 >= units.length) return finish();
+      audioStart(last + 1);
+    });
+    audio.addEventListener('error', function(){
+      if (mode !== 'audio') return;
+      // recording missing or blocked: fall back to the device voice mid-sentence
+      var i = idx; audioPause();
+      if (hasSynth){ setMode('device'); start(i); }
+      else { playing = false; setUI(); status.textContent = 'The narration could not load.'; }
+    });
+  }
+  function audioPause(){ if (audio) audio.pause(); }
+
+  /* ---- engine 2: the device's own voice ---- */
+  var voices = [], voice = null, current = null, chunkQueue = [], chunkTimer = null;
+  function textOf(el){
+    if (el.dataset.say) return el.dataset.say;
+    if (el.tagName === 'H2'){
+      var small = el.querySelector('small');
+      var num = small ? small.textContent.trim() : '';
+      return 'Chapter ' + num + '. ' + el.textContent.replace(num,'').trim() + '.';
+    }
+    return el.textContent;
+  }
+  function chunks(t){
+    t = t.replace(/\s+/g,' ').trim();
+    var parts = t.match(/[^.!?]+(?:[.!?]+["”’']?|$)/g) || [t];
+    var out = [], buf = '';
+    parts.forEach(function(p){
+      p = p.trim(); if (!p) return;
+      if ((buf + ' ' + p).length < 90) buf = (buf ? buf + ' ' : '') + p; else { if (buf) out.push(buf); buf = p; }
+    });
+    if (buf) out.push(buf);
+    return out;
+  }
+  function loadVoices(){
+    if (!hasSynth) return;
+    var all = synth.getVoices() || [];
+    voices = all.filter(function(v){ return /^en[-_]/i.test(v.lang); });
+    if (!voices.length) voices = all;
+    voiceSel.innerHTML = '';
+    voices.forEach(function(v,i){
+      var o = document.createElement('option'); o.value = i;
+      o.textContent = v.name.replace(/^Microsoft |^Google /,'') + ' (' + v.lang.replace('_','-') + ')';
+      voiceSel.appendChild(o);
+    });
+    var saved = localStorage.getItem('bramble.voice'), pick = -1;
+    if (saved) voices.forEach(function(v,i){ if (v.name === saved) pick = i; });
+    if (pick < 0){
+      var prefs = [/daniel/i, /ryan/i, /thomas/i, /google uk english male/i, /arthur/i, /serena/i, /kate/i, /google uk english female/i, /samantha/i, /^en-GB/i];
+      for (var k=0;k<prefs.length && pick<0;k++){
+        voices.forEach(function(v,i){ if (pick<0 && (prefs[k].test(v.name) || prefs[k].test(v.lang))) pick = i; });
+      }
+    }
+    if (pick < 0) pick = 0;
+    voice = voices[pick] || null;
+    voiceSel.value = pick;
+  }
+  if (hasSynth){
+    loadVoices();
+    if (typeof synth.onvoiceschanged !== 'undefined') synth.onvoiceschanged = loadVoices;
+    setTimeout(loadVoices, 600);
+    setInterval(function(){ if (playing && mode === 'device' && synth.paused) synth.resume(); }, 5000);
+  }
+  function speakChunks(){
+    if (!playing) return;
+    if (!chunkQueue.length){ idx++; return speakUnit(); }
+    var text = chunkQueue.shift();
+    var u = new SpeechSynthesisUtterance(text);
+    if (voice) u.voice = voice;
+    u.lang = (voice && voice.lang) || 'en-GB';
+    u.rate = rate; u.pitch = 1;
+    current = u;
+    var done = false, watchdog;
+    function next(){ if (done) return; done = true; clearTimeout(watchdog); if (!playing || current !== u) return; chunkTimer = setTimeout(speakChunks, chunkQueue.length ? 120 : 420); }
+    u.onend = next;
+    u.onerror = function(e){ if (e && (e.error === 'interrupted' || e.error === 'canceled')) return; next(); };
+    watchdog = setTimeout(function(){ if (!done && !synth.speaking) next(); }, 1500 + text.length * 120 / rate);
+    synth.speak(u);
+  }
+  function speakUnit(){
+    if (!playing) return;
+    if (idx >= units.length) return finish();
+    mark(units[idx]); setUI();
+    chunkQueue = chunks(textOf(units[idx]));
+    speakChunks();
+  }
+  function synthStart(i){ synth.cancel(); clearTimeout(chunkTimer); idx = i; current = null; speakUnit(); }
+  function synthPause(){ if (hasSynth){ synth.cancel(); clearTimeout(chunkTimer); current = null; } }
+
+  /* ---- controls ---- */
+  function start(i){
+    playing = true;
+    if (mode === 'audio') audioStart(i); else synthStart(i);
+  }
+  function pause(){
+    playing = false; audioPause(); synthPause(); setUI();
+  }
+  function stop(){ pause(); idx = -1; mark(null); setUI(); }
+  function setMode(m){
+    if (m === 'audio' && !manifest) m = 'device';
+    if (m === 'device' && !hasSynth) m = 'audio';
+    mode = m; modeSel.value = m;
+    voiceLab.hidden = (m !== 'device');
+    localStorage.setItem('bramble.mode', m);
+  }
+  modeSel.addEventListener('change', function(){
+    var i = idx, was = playing; pause(); setMode(modeSel.value); if (was && i >= 0) start(i);
+  });
+  voiceSel.addEventListener('change', function(){
+    voice = voices[parseInt(voiceSel.value,10)] || voice;
+    if (voice) localStorage.setItem('bramble.voice', voice.name);
+    if (playing && mode === 'device'){ var i = idx; pause(); start(i); }
+  });
+  rateIn.addEventListener('input', function(){
+    rate = parseFloat(rateIn.value); showRate();
+    localStorage.setItem('bramble.rate', rate);
+    if (audio) audio.playbackRate = rate;
+  });
+  rateIn.addEventListener('change', function(){ if (playing && mode === 'device'){ var i = idx; pause(); start(i); } });
+  playBtn.addEventListener('click', function(){
+    if (playing) pause(); else start(idx >= 0 && idx < units.length ? idx : 0);
+  });
+  stopBtn.addEventListener('click', stop);
+  units.forEach(function(u,i){ u.addEventListener('click', function(){ if (playing) pause(); start(i); }); });
+  addEventListener('pagehide', function(){ if (hasSynth) synth.cancel(); });
+
+  // the recording: a manifest with a start time for every paragraph, in page order
+  function ready(){
+    var want = localStorage.getItem('bramble.mode') || 'audio';
+    setMode(want);
+    setUI();
+  }
+  if (hasAudio && window.fetch){
+    fetch('audio/bramble/narration.json', { cache: 'no-cache' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(m){
+      if (m && m.scenes && m.count === units.length) manifest = m;
+      else if (m) console.warn('narration.json does not match the page: rebuild with tools/narrate/build_narration.py');
+      ready();
+    }).catch(ready);
+  } else ready();
+  modeSel.disabled = false;
+})();
+})();
+</script>
+</body>
+</html>
