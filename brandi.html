@@ -976,7 +976,7 @@ function speech(x,y,txt,tailX,tailY,col){ctx.save();ctx.font='700 13px Nunito, s
 let hearts=[];
 function armClock(x,y,ms){const sec=Math.max(0,Math.floor(ms/1000));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;const txt=h+':'+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');ctx.save();ctx.font='700 10px Menlo, Consolas, monospace';const w=ctx.measureText(txt).width+10;ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-8,w,16,4):ctx.rect(x-w/2,y-8,w,16);ctx.fill();ctx.shadowColor='#7CFF9B';ctx.shadowBlur=10;ctx.fillStyle='#8CFFA8';ctx.textAlign='center';ctx.fillText(txt,x,y+4);ctx.restore();}
 function heartTag(x,y){ctx.save();ctx.font='700 9px Nunito, sans-serif';ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillText('SEAT  22D  \u00b7  no upgrade',x,y);ctx.fillStyle=C.coral;ctx.fillText('HEART  \u00b7  upgraded',x,y+12);ctx.restore();}
-function paging(t,G,p,dt){const cyc=t%26;const lines=[[3,8,'Paging all daydreamers to Gate F13.'],[8,12,'F stands for Fever.'],[12,18,'I got the Brandi Fever.']];const L=lines.find(l=>cyc>=l[0]&&cyc<l[1]);if(!L)return;
+function paging(t,G,p,dt,lines,per){const cyc=t%(per||26);lines=lines||[[3,8,'Paging all daydreamers to Gate F13.'],[8,12,'F stands for Fever.'],[12,18,'I got the Brandi Fever.']];const L=lines.find(l=>cyc>=l[0]&&cyc<l[1]);if(!L)return;
   ctx.save();ctx.font='700 13px Nunito, sans-serif';const txt=L[2];const w=ctx.measureText(txt).width+22;const sx=Math.max(12,Math.min(W*0.33,W-40-w)),sy=Math.max(capBottom()+6,8);ctx.fillStyle='rgba(255,255,255,.55)';ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(sx-8,sy+6);ctx.lineTo(sx-8,sy+16);ctx.lineTo(sx-3,sy+16);ctx.lineTo(sx+4,sy+22);ctx.lineTo(sx+4,sy);ctx.lineTo(sx-3,sy+6);ctx.closePath();ctx.fill();
   const k=Math.floor(t*6)%3;for(let i=0;i<=k;i++){ctx.beginPath();ctx.arc(sx+4,sy+11,7+i*5,-0.9,0.9);ctx.stroke();}
@@ -1035,7 +1035,8 @@ function updateCap(dt,ph,T){
     if(ph==='flight2'&&nowMs()>=T.arr2-30*60000)txt=['Are we there yet? Almost. The coast is right there.','Santa Barbara lights. Brandi is under one of them.','Seat belt sign on. This is the last time anyone makes you sit still tonight.'][capIdx%3];
     if(ph==='seated'&&nowMs()>=T.dep1&&capIdx%2===0)txt=T.a.depAct?'Pushed back. Taxiing. The sky is next.':'Past departure time, still at the gate. Every minute here is still a minute closer.';
     if(ph==='layover'&&D.d2>=5&&capIdx%3===0)txt='DL 3803 is running '+D.d2+' minutes late. More pretzel time.';
-    if(ph==='layover'&&T.b.og&&capIdx%4===1)txt='Gate '+T.b.og+'. Boarding closes '+fmtT(T.boardClose2,TZ.SLC)+' Mountain. You will not miss it.';
+    if(ph==='layover'&&nowMs()>=T.dep2-35*60000&&nowMs()<T.dep2-5*60000&&!T.b.depAct)txt=['Your zone is boarding. You are still running. You can do it.','They called your zone. Legs, do not quit now.','You can do it. You can do it. You can do it.','Every stride is a stride closer to her. The gate is right there.','Boarding closes '+fmtT(T.boardClose2,TZ.SLC)+'. You will make it. You always do.'][capIdx%5];
+    else if(ph==='layover'&&T.b.og&&capIdx%4===1)txt='Gate '+T.b.og+'. Boarding closes '+fmtT(T.boardClose2,TZ.SLC)+' Mountain. You will not miss it.';
     setCap(txt);}
 }
 function sayCap(txt,sec){capOverride=txt;capOverrideT=sec||3;setCap(txt);}
@@ -1231,17 +1232,17 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
     ctx.save();ctx.fillStyle=C.muted;ctx.font='700 12px Nunito, sans-serif';const leftM=Math.max(0,Math.round(((leg===1?T.arr1:T.arr2)-now)/60000));const leftS=leftM>=60?Math.floor(leftM/60)+' h '+(leftM%60)+' min':leftM+' min';ctx.textAlign='right';ctx.font='700 11px Nunito, sans-serif';ctx.fillText((leg===1?'MSP to SLC':'SLC to SBA')+': '+Math.round(frac*100)+'% there \u00b7 '+leftS+' left',W-14,G+22);ctx.restore();
   }
   else if(ph==='layover'){
-    ground(G);const sprint=now<T.dep2-20*60000;const spd=sprint?210:70;const off=(t*spd)%W;
+    ground(G);const sprint=now<T.dep2-5*60000;const brd=now>=T.dep2-35*60000&&!T.b.depAct;const spd=sprint?(brd?250:210):70;const off=(t*spd)%W;
     ctx.save();ctx.strokeStyle='rgba(255,255,255,.22)';ctx.fillStyle='rgba(255,255,255,.08)';ctx.lineWidth=3;
     for(let i=-1;i<4;i++){const x=i*240-off+W;const n=((Math.floor(t*spd/W)*5+i+5)%5+5)%5;const lbl=sprint?['B9','B5','B1','A6','A2'][n]:'B'+(7+n);ctx.beginPath();ctx.moveTo(x,G);ctx.lineTo(x,G-120);ctx.stroke();ctx.fillRect(x-30,G-150,60,30);ctx.fillStyle=lbl==='A2'?C.gold:C.sky;ctx.font='700 14px Fredoka, sans-serif';ctx.fillText(lbl,x-10,G-130);ctx.fillStyle='rgba(255,255,255,.08)';}
     const px=600-off*0.5%W;ctx.fillStyle='rgba(255,207,92,.15)';ctx.fillRect(px,G-60,70,60);ctx.fillStyle=C.gold;ctx.font='700 11px Nunito, sans-serif';ctx.fillText(sprint?'NO TIME':'PRETZELS',px+6,G-66);
     if(sprint){ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;for(let k=0;k<6;k++){const lx=((k*137+t*900)%(W+80))-40;const ly=G-40-(k*23)%90;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+26,ly);ctx.stroke();}}
     ctx.restore();
-    board(W-190,14,[['DL3803  SBA  '+fmtT(T.dep2,TZ.SLC),C.gold],[T.b.cancelled?'CANCELLED':DD.d2>=5?'DELAYED +'+DD.d2+' MIN':'ON TIME',T.b.cancelled||DD.d2>=5?C.coral:C.sky],['GATE '+(T.b.og||'TBD')+'  SEAT 3D  FIRST',C.muted]]);
+    board(W-190,14,[['DL3803  SBA  '+fmtT(T.dep2,TZ.SLC),C.gold],[T.b.cancelled?'CANCELLED':DD.d2>=5?'DELAYED +'+DD.d2+' MIN':brd&&Math.floor(t*2)%2?'BOARDING':'ON TIME',T.b.cancelled||DD.d2>=5?C.coral:brd?C.gold:C.sky],['GATE '+(T.b.og||'TBD')+'  SEAT 3D  FIRST',C.muted]]);
     const which=sprint?'run':subAnim(ph,t,dt,['walk','walk','watch','walk','slump'],[6,6,2,6,delayed?3:0.01]);
     p.x=sprint?Math.min(W*0.5,W-150):W*0.42;if(which==='run'){A.run(t,p);p.lean=0.4;p.eyes='wide';p.mouth='big';props={suitcase:true,bounce:true};
       ctx.save();ctx.fillStyle='rgba(115,200,255,.8)';for(let k=0;k<2;k++){const u=(t*2.2+k*0.5)%1;ctx.beginPath();ctx.arc(p.x-12-u*10,G-118-u*4+u*u*18,2,0,PI*2);ctx.fill();}ctx.restore();
-      thought(Math.max(140,p.x-190),110,260,140,p.x-30,G-100,t,(x,y)=>miniReunion(x,y,t),G-60,1.5);heartTimer+=dt;if(heartTimer>0.9){heartTimer=0;heartAt(p.x+10,G-116);}}
+      thought(Math.max(140,p.x-190),110,260,140,p.x-30,G-100,t,(x,y)=>miniReunion(x,y,t),G-60,1.5);if(brd){paging(t,G,p,dt,[[1,6,'Now boarding Delta 3803 to Santa Barbara.'],[6,10,'John. Your zone is boarding.'],[10,15,'You can do it.']],18);}heartTimer+=dt;if(heartTimer>0.9){heartTimer=0;heartAt(p.x+10,G-116);}}
     else if(which==='walk'){A.walk(t,p,0.65,8,0.15);props={suitcase:true};}else{A[which](t,p);props={suitcaseAt:p.x-24,handle:'B'};}
     p.y=G-52+p.y;
   }
