@@ -959,7 +959,16 @@ function miniCamp(x,y,t){const FL=y+36;ctx.save();ctx.fillStyle='rgba(255,255,25
   ctx.fillStyle=C.gold;for(let k=0;k<4;k++){const u=((t*0.6)+k/4)%1;ctx.globalAlpha=1-u;ctx.beginPath();ctx.arc(fx+Math.sin(u*10+k)*5,FL-20-u*26,1,0,PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.restore();
   const j=mfig(),b=mfig(C.coral,true);for(const p of[j,b]){A.sit(t,p);p.th=[1.2,1.35];p.sh=[0.9,1.0];p.ua=[0.5,0.2];p.fa=[0.9,0.4];p.eyes='open';p.mouth='smile';p.y=FL-11;}
   j.x=x+16;j.lean=0.1;j.head=-0.45;b.x=x+36;b.lean=-0.28;b.head=-0.35;b.ua=[0.3,-0.9];b.fa=[0.5,-1.1];drawFigure(j);drawFigure(b);mheart(x+26,y-24,t,4);}
-const DREAMS=[miniReunion];const DREAMS2=[miniReunion];
+const PHOTO=new Image();PHOTO.src='img/brandi-tree.jpg';
+function miniPhoto(x,y,t,w,h){
+  // the real photo fills the whole oval, with heart bubbles floating up over it
+  if(!PHOTO.complete||!PHOTO.naturalWidth){miniReunion(x,y,t);return;}
+  const k=Math.min(1.7,w/176,h/84),iw=w/k,ih=h/k;const pr=PHOTO.naturalWidth/PHOTO.naturalHeight;let dw=iw,dh=iw/pr;if(dh<ih){dh=ih;dw=ih*pr;}
+  ctx.save();ctx.drawImage(PHOTO,x-dw/2,y-dh/2,dw,dh);
+  const g=ctx.createRadialGradient(x,y,ih*0.2,x,y,iw*0.6);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(20,24,70,.45)');ctx.fillStyle=g;ctx.fillRect(x-iw/2,y-ih/2,iw,ih);
+  const cols=[C.coral,'#ffa0b4',C.gold,'#fff'];for(let i=0;i<14;i++){const ph=(i*0.618)%1,u=(t*0.16+ph)%1;const hx=x-iw/2+10+((i*37.3)%(iw-20))+Math.sin(u*9+i)*6,hy=y+ih/2+8-u*(ih+16);const sz=5+(i%4)*2+u*3;ctx.globalAlpha=Math.min(1,(1-u)*2.2)*0.9;ctx.fillStyle=cols[i%4];heartPath(ctx,hx,hy,sz);ctx.fill();}
+  ctx.globalAlpha=0.9;ctx.fillStyle='#fff';ctx.font='700 11px Caveat, cursive';ctx.textAlign='center';ctx.fillText('the mission inn. us.',x,y+ih/2-10);ctx.restore();}
+const DREAMS=[miniPhoto,miniReunion];const DREAMS2=[miniPhoto,miniReunion];
 function miniBed(x,y,t){ctx.save();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.fillStyle='rgba(255,255,255,.12)';ctx.lineWidth=2;
   ctx.beginPath();ctx.roundRect?ctx.roundRect(x-54,y-30,8,52,3):ctx.rect(x-54,y-30,8,52);ctx.fill();ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-46,y+2,100,20,4):ctx.rect(x-46,y+2,100,20);ctx.fill();ctx.stroke();
@@ -1222,7 +1231,7 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
       p.ua=[1.35,0.3];p.fa=[1.1,1.3];p.head=0.1;p.eyes='closed';p.mouth='smile';
       afterMain=()=>{ctx.save();ctx.globalAlpha=0.55;const rb=drawFigure(b);ctx.restore();ctx.save();ctx.globalAlpha=0.14+0.04*Math.sin(t*1.3);ctx.fillStyle=C.coral;ctx.beginPath();ctx.arc(rb.head[0],rb.head[1],20,0,PI*2);ctx.fill();ctx.restore();};
       ctx.save();ctx.fillStyle=C.coral;ctx.font='700 15px Caveat, cursive';ctx.globalAlpha=0.75+0.2*Math.sin(t*1.3);const nar2=W<560,lx=nar2?W-118:fx_+66,ly=nar2?240:G-58;ctx.fillText('imagining you are',lx,ly);ctx.fillText('here with me',lx,ly+16);ctx.restore();
-      thought(Math.max(140,fx_-170),110,260,140,fx_-44,G-100,t,(x,y)=>miniReunion(x,y,t),G-60,1.5);
+      const dreamM=DREAMS2[Math.floor(t/10)%DREAMS2.length];thought(Math.max(160,fx_-190),112,300,162,fx_-44,G-100,t,(x,y,w,h)=>dreamM(x,y,t,w,h),G-60,1.7);
       heartTimer+=dt;if(heartTimer>1.2){heartTimer=0;heartAt(fx_+14,G-104);}
     }
   }
@@ -1261,7 +1270,7 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
       p.ua=[1.35,0.3];p.fa=[1.1,1.3];p.head=0.1;p.eyes='closed';p.mouth='smile';
       afterMain=()=>{ctx.save();ctx.globalAlpha=0.55;const rb=drawFigure(b);ctx.restore();ctx.save();ctx.globalAlpha=0.14+0.04*Math.sin(t*1.3);ctx.fillStyle=C.coral;ctx.beginPath();ctx.arc(rb.head[0],rb.head[1],20,0,PI*2);ctx.fill();ctx.restore();};
       const di=Math.floor(subCycle.t/8)%3+3*(Math.floor(t/24)%3);const DL=leg===2?DREAMS2:DREAMS;const dream=DL[di%DL.length];
-      thought(Math.max(140,fx_-170),110,260,140,fx_-44,G-100,t,(x,y)=>dream(x,y,t),G-60,1.5);
+      thought(Math.max(160,fx_-190),112,300,162,fx_-44,G-100,t,(x,y,w,h)=>dream(x,y,t,w,h),G-60,1.7);
       heartTimer+=dt;if(heartTimer>1.2){heartTimer=0;heartAt(fx_+14,G-104);}
     }
     else if(which==='text'){p.ua[0]=0.8;p.fa[0]=2.5;p.head=0.45;p.phone=true;p.sparkPhone=true;p.mouth='smile';}
