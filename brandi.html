@@ -1096,10 +1096,12 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
   else if(ph==='flight1'||ph==='flight2'){
     const leg=ph==='flight1'?1:2;
     ctx.save();ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(0,0,W,H);ctx.restore();ground(G);
-    const fx_=cx-20;windowView(fx_+66,100,76,90,t,leg);seat(fx_,G,leg===2,leg===1?'22D':'3D');if(leg===1)heartTag(fx_+66,G-28);
+    const fx_=cx-20;windowView(fx_+66,100,76,90,t,leg);seat(fx_,G,leg===2,leg===1?'22D':'3D');
     const list=leg===1?['sit','movie','together','text','daydream','windowheart','together','drink','movie','together','stretch','daydream','together']:['sit','movie','together','sleep','text','together','daydream','windowheart','together','movie','sleep','together'];
     const which=subAnim(ph,t,dt,list,leg===1?[4,10,24,5,8,6,24,4,10,24,2.5,8,24]:[4,10,24,8,5,24,8,6,24,10,8,24]);
     A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;
+    if(leg===1&&which!=='together')heartTag(fx_+66,G-28);
+    if(which==='together'){ctx.save();ctx.fillStyle=C.coral;ctx.font='700 15px Caveat, cursive';ctx.globalAlpha=0.75+0.2*Math.sin(t*1.3);ctx.fillText('imagining you are',fx_+66,G-38);ctx.fillText('here with me',fx_+66,G-22);ctx.restore();}
     if(which==='movie'){
       // seatback screen in front of John; he is "watching" it
       ctx.save();ctx.fillStyle='rgba(255,255,255,.1)';ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_+34,G-118,12,118,5):ctx.rect(fx_+34,G-118,12,118);ctx.fill();ctx.stroke();
