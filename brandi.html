@@ -265,7 +265,7 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
         <option value="lounge1">Sky Club bathroom, MSP</option>
         <option value="togate">Walking to the gate</option>
         <option value="boarding">Boarding</option>
-        <option value="seated">Seated, still boarding</option>
+        <option value="seated">Seated, still boarding</option><option value="madeit">Made it. First class.</option>
         <option value="flight1">Flight 1: MSP to SLC</option>
         <option value="movie">Synced movie with Brandi</option>
         <option value="layover">Layover in SLC</option>
@@ -359,9 +359,10 @@ function sceneOf(now,T,ph){
   if(ph==='boarding'&&now>=T.dep1-30*m)return 'seated';
   if(ph==='flight1'&&now>=T.movieAt&&now<T.movieEnd)return 'movie';
   if(ph==='layover'&&now>=T.arr1+15*m&&now<T.dep2-35*m)return now<T.arr1+25*m?'snack':'lounge';
+  if(ph==='layover'&&now>=T.dep2-20*m)return 'madeit';
   return ph;
 }
-const PHASE_TITLE={work:'At work. Body at the desk, mind elsewhere.',uber:'In the Uber. Daydreaming.',security:'TSA. Hands off.',snack:'Sky Club snack bar. Round one.',lounge:'Sky Club. The bathroom, specifically.',togate:'Walking to F13. Already somewhere else.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',seated:'In 22D. Boarding continues around you.',movie:'Movie night. Synced. Her couch, your 22D.',flight1:'In the air to Salt Lake City',layover:'Salt Lake City. Running to A2.',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
+const PHASE_TITLE={work:'At work. Body at the desk, mind elsewhere.',uber:'In the Uber. Daydreaming.',security:'TSA. Hands off.',snack:'Sky Club snack bar. Round one.',lounge:'Sky Club. The bathroom, specifically.',togate:'Walking to F13. Already somewhere else.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',seated:'In 22D. Boarding continues around you.',movie:'Movie night. Synced. Her couch, your 22D.',flight1:'In the air to Salt Lake City',layover:'Salt Lake City. Running to A2.',madeit:'Made it. 3D. First class. Breathing.',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
 const fmtT=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date(ms));
 const fmtTS=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:tz}).format(new Date(ms));
 const dur=ms=>{const m=Math.round(ms/60000);return (m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m';};
@@ -409,7 +410,7 @@ let preview=null,previewBase=0,previewReal=0;
 prevSel.addEventListener('change',()=>{
   const T=times();const v=prevSel.value;preview=v||null;
   const mid=(a,b)=>a+(b-a)/2;
-  const base={work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,togate:T.walkAt+3*60000,home:T.dep1-5*3600000,gate:T.walkAt+15*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-33*60000,seated:T.dep1-20*60000,movie:T.movieAt+5*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
+  const base={work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,togate:T.walkAt+3*60000,home:T.dep1-5*3600000,gate:T.walkAt+15*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-33*60000,seated:T.dep1-20*60000,madeit:T.dep2-10*60000,movie:T.movieAt+5*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
   previewBase=base||0;previewReal=Date.now();$('#badge').classList.toggle('on',!!preview);lastPhase=null;
 });
 function nowMs(){return preview?previewBase+(Date.now()-previewReal):Date.now();}
@@ -1010,6 +1011,7 @@ const CAPS={
   seated:['No seat upgrade on this one. The heart got upgraded instead.','Sitting in 22D. Still boarding. Wishing you had gotten dessert.','Wait. No. Dessert is later. Dessert is in Santa Barbara.','Aisle seat. Elbows guarded. Mind in California.','Overhead bins closing. Hearts opening.','Door closes soon. Then three hours of sky between you and her.'],
   boarding:['Boarding. Shuffle, pause, shuffle, pause.','Someone is putting a backpack in the overhead bin sideways. Stay calm.','22D. Aisle. Elbow room is a human right.'],
   flight1:['Wheels up. Minneapolis is already behind you.','Seat: not upgraded. Heart: upgraded. Delta cannot do that one.','Empty seat next to you. In your head: Brandi in it. Aisle seat, obviously. Planning the next trip.','Running to our date. Across the whole room. No walking.','Ginger ale, no ice. The ritual.','Somewhere over South Dakota. Or Nebraska. It is dark. Nobody knows.','Two hours forty-five to Salt Lake. Brandi is getting closer at 500 miles an hour.','The Rockies are down there somewhere, pretending to be clouds.'],
+  madeit:['Made it. Thank goodness for first class.','3D. Sitting down. Lungs filing a formal complaint.','Legs on strike. Heart still running.','First class seat. First class heart. Matching set, finally.','Door closes soon. Then the last two hours of sky between you and her.','Pushback next. Santa Barbara after that. Her after that.'],
   layover:['Running to A2 as fast as you can. Every step is a step closer.','B concourse to A concourse. Personal best incoming.','Suitcase wheels screaming. Heart screaming louder.','In your head the whole way: the run across the room. The hug. The kisses.','Salt Lake City. {LAY}. Walk like you mean it.','SLC is one very long terminal. Just keep going.','Pretzel? There is time for a pretzel. Barely.','Time zone number two. Your watch is lying to you now.','Final leg boards 35 minutes before departure. Gate is on the board.'],
   flight2:['Final leg. Seat 3D. First Class, because the last leg matters.','The E175 is small. Brandi is close. Both true.','The plan for the arrivals hall: run. Both of you. No walking.','The hug that empties the room of air. Then the kisses. All of them. Every one you missed.','Nap if you want. The plane knows the way.','Below you: Nevada, then the Sierras, then the lights of the coast.','Last text of the night: landing soon.'],
   work:['Reading studies. Thinking about one person.','Monitor one: a brain MRI. Monitor two: a chest CT. Monitor three: Brandi, Brandi, Brandi.','Dictating: no acute findings, period. Cannot wait to see Brandi, period. Delete that last one.','The reading list is not moving. The clock is barely moving. The Uber is at 3:00. A 6 AM start buys you an hour.','Every study today: unremarkable. Tonight: remarkable.','Impression: one radiologist, acutely distracted. Recommend Santa Barbara.'],
@@ -1034,6 +1036,7 @@ function updateCap(dt,ph,T){
     else if(ph==='flight1'&&nowMs()>=T.arr1-30*60000)txt=['Are we there yet? Not yet. Approaching SLC.','Seat belt sign on. Tray tables up. Heart stays exactly where it is.','Salt Lake lights below. One more hop after this one.','Landing soon. Then walk fast, text faster. Gate '+(T.b.og||'A2')+'.'][capIdx%4];
     if(ph==='flight2'&&nowMs()>=T.arr2-30*60000)txt=['Are we there yet? Almost. The coast is right there.','Santa Barbara lights. Brandi is under one of them.','Seat belt sign on. This is the last time anyone makes you sit still tonight.'][capIdx%3];
     if(ph==='seated'&&nowMs()>=T.dep1&&capIdx%2===0)txt=T.a.depAct?'Pushed back. Taxiing. The sky is next.':'Past departure time, still at the gate. Every minute here is still a minute closer.';
+    if(ph==='madeit'&&nowMs()>=T.dep2&&capIdx%2===0)txt=T.b.depAct?'Pushed back. Taxiing. Last leg.':'Past departure time, still at the gate. You are on board. That is what matters.';
     if(ph==='layover'&&D.d2>=5&&capIdx%3===0)txt='DL 3803 is running '+D.d2+' minutes late. More pretzel time.';
     if(ph==='layover'&&nowMs()>=T.dep2-35*60000&&nowMs()<T.dep2-5*60000&&!T.b.depAct)txt=['Your zone is boarding. You are still running. You can do it.','They called your zone. Legs, do not quit now.','You can do it. You can do it. You can do it.','Every stride is a stride closer to her. The gate is right there.','Boarding closes '+fmtT(T.boardClose2,TZ.SLC)+'. You will make it. You always do.'][capIdx%5];
     else if(ph==='layover'&&T.b.og&&capIdx%4===1)txt='Gate '+T.b.og+'. Boarding closes '+fmtT(T.boardClose2,TZ.SLC)+' Mountain. You will not miss it.';
@@ -1186,6 +1189,31 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
     seat(fx_,G,false,'22D');heartTag(fx_+66,G-28);A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;p.mouth=(t%9)>=4.5?'smile':'flat';p.head=(t%9)>=4.5?0.05:0.15;
     thought(Math.max(110,fx_-160),112,180,104,fx_-30,G-98,t,(x,y)=>miniDessert(x,y,t),G-104);
     if((t%9)>=4.5){heartTimer+=dt;if(heartTimer>1.3){heartTimer=0;heartAt(fx_+10,G-110);}}
+  }
+  else if(ph==='madeit'){
+    ctx.save();ctx.fillStyle='rgba(255,207,92,.035)';ctx.fillRect(0,0,W,H);ctx.restore();ground(G);
+    const fx_=W<560?W-160:cx-20;
+    ctx.save();ctx.fillStyle='rgba(8,10,34,.9)';ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_+66,100,76,90,22):ctx.rect(fx_+66,100,76,90);ctx.fill();ctx.stroke();
+    ctx.save();ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_+66,100,76,90,22):ctx.rect(fx_+66,100,76,90);ctx.clip();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(fx_+66,166);ctx.lineTo(fx_+142,166);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.1)';ctx.fillRect(fx_+70,120,68,46);for(let k=0;k<5;k++){ctx.fillStyle=(Math.floor(t*0.7+k)%3===0)?'rgba(255,220,120,.7)':'rgba(255,220,120,.35)';ctx.fillRect(fx_+76+k*12,130,7,9);ctx.fillRect(fx_+76+k*12,146,7,9);}
+    ctx.fillStyle=(t%1.2)<0.6?C.coral:'rgba(255,111,145,.2)';ctx.beginPath();ctx.arc(fx_+128,112,3,0,PI*2);ctx.fill();ctx.restore();ctx.restore();
+    seat(fx_,G,true,'3D');A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;
+    const which=subAnim(ph,t,dt,['breathe','together'],[12,24]);
+    ctx.save();ctx.font='700 9px Nunito, sans-serif';ctx.fillStyle=C.gold;const tx=Math.min(fx_+66,W-150);ctx.fillText('SEAT  3D  ·  FIRST CLASS',tx,G-28);ctx.fillStyle=C.coral;ctx.fillText('HEART  ·  also first class',tx,G-16);ctx.restore();
+    if(which==='breathe'){
+      // slumped back, chest heaving, sweat flying: he made it
+      const br=Math.sin(t*5.5);p.head=-0.22+0.04*br;p.eyes='closed';p.mouth='big';p.ua=[0.9+0.05*br,1.0];p.fa=[0.6,0.5];p.lean=-0.1;p.beat=t*1.8;
+      ctx.save();ctx.fillStyle='rgba(115,200,255,.8)';for(let k=0;k<3;k++){const u=(t*1.6+k*0.33)%1;ctx.beginPath();ctx.arc(fx_+4-u*14-k*4,G-120+u*u*22,2.2,0,PI*2);ctx.fill();}ctx.restore();
+      const q=subCycle.t;if(q<4)speech(Math.max(90,fx_-50),Math.max(capBottom()+30,G-170),'Made it.',fx_+8,G-128,C.gold);else if(q<8)speech(Math.max(120,fx_-50),Math.max(capBottom()+30,G-170),'Thank goodness for first class.',fx_+8,G-128,C.coral);
+      ctx.save();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1.5;for(let k=0;k<3;k++){const u=(t*0.8+k*0.33)%1;ctx.globalAlpha=0.5*(1-u);ctx.beginPath();ctx.arc(fx_+2,G-134-u*18,4+u*8,PI*1.1,PI*1.9);ctx.stroke();}ctx.restore();
+    }else{
+      const b=pose();A.sit(t,b);b.color=C.coral;b.hair=true;b.x=fx_+30;b.y=G-24+Math.sin(t*0.9)*1.2;b.flip=-1;b.s=0.86;b.lean=0.3;b.ua=[1.3,0.5];b.fa=[1.5,1.2];b.head=0.25;b.eyes='closed';b.mouth='smile';
+      p.ua=[1.35,0.3];p.fa=[1.1,1.3];p.head=0.1;p.eyes='closed';p.mouth='smile';
+      afterMain=()=>{ctx.save();ctx.globalAlpha=0.55;const rb=drawFigure(b);ctx.restore();ctx.save();ctx.globalAlpha=0.14+0.04*Math.sin(t*1.3);ctx.fillStyle=C.coral;ctx.beginPath();ctx.arc(rb.head[0],rb.head[1],20,0,PI*2);ctx.fill();ctx.restore();};
+      ctx.save();ctx.fillStyle=C.coral;ctx.font='700 15px Caveat, cursive';ctx.globalAlpha=0.75+0.2*Math.sin(t*1.3);const lx=Math.min(fx_+66,W-150);ctx.fillText('imagining you are',lx,G-58);ctx.fillText('here with me',lx,G-42);ctx.restore();
+      thought(Math.max(140,fx_-170),110,260,140,fx_-44,G-100,t,(x,y)=>miniReunion(x,y,t),G-60,1.5);
+      heartTimer+=dt;if(heartTimer>1.2){heartTimer=0;heartAt(fx_+14,G-104);}
+    }
   }
   else if(ph==='flight1'||ph==='flight2'){
     const leg=ph==='flight1'?1:2;
