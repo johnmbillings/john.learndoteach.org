@@ -322,7 +322,7 @@ const SEED={"updatedAt":1797009099216,"source":"FlightAware","legs":{"DL2607":{"
 const KL='brandi-countdown-live';
 let LIVE=SEED;try{const st=JSON.parse(localStorage.getItem(KL)||'null');if(st&&st.legs&&st.updatedAt>SEED.updatedAt)LIVE=st;}catch(e){}
 function legT(name){const l=LIVE&&LIVE.legs&&LIVE.legs[name];const pick=(k,sched)=>{const o=l&&l[k];const v=o&&(o.act||o.est);return (typeof v==='number'&&v>0)?v:sched;};
-  return {dep:pick('dep',SCHED[name].dep),arr:pick('arr',SCHED[name].arr),status:String(l&&l.status||'scheduled'),cancelled:!!(l&&l.cancelled),og:l&&l.originGate?String(l.originGate):'',dg:l&&l.destGate?String(l.destGate):'',depAct:!!(l&&l.dep&&l.dep.act),arrAct:!!(l&&l.arr&&l.arr.act)};}
+  return {dep:pick('dep',SCHED[name].dep),arr:pick('arr',SCHED[name].arr),depAct:(l&&l.dep&&typeof l.dep.act==='number'&&l.dep.act>0)?l.dep.act:0,status:String(l&&l.status||'scheduled'),cancelled:!!(l&&l.cancelled),og:l&&l.originGate?String(l.originGate):'',dg:l&&l.destGate?String(l.destGate):'',depAct:!!(l&&l.dep&&l.dep.act),arrAct:!!(l&&l.arr&&l.arr.act)};}
 function delays(T){return {d1:Math.round((T.dep1-SCHED.DL2607.dep)/60000),a1:Math.round((T.arr1-SCHED.DL2607.arr)/60000),d2:Math.round((T.dep2-SCHED.DL3803.dep)/60000),a2:Math.round((T.arr2-SCHED.DL3803.arr)/60000)};}
 const TZ={MSP:'America/Chicago',SLC:'America/Denver',SBA:'America/Los_Angeles'};
 const KS='brandi-countdown-settings', KX='brandi-countdown-secrets';
@@ -338,9 +338,9 @@ function times(){
 function phaseOf(now,T){
   if(now>=T.target)return 'reunion';
   if(now>=T.arr2)return 'landed';
-  if(now>=T.dep2)return 'flight2';
+  if(now>=T.dep2&&(T.b.depAct||now>=T.dep2+25*60000))return 'flight2';
   if(now>=T.arr1)return 'layover';
-  if(now>=T.dep1)return 'flight1';
+  if(now>=T.dep1&&(T.a.depAct||now>=T.dep1+25*60000))return 'flight1';
   if(now>=T.dep1-35*60000)return 'boarding';
   if(now>=T.dep1-3*3600000)return 'gate';
   return 'home';
@@ -967,6 +967,7 @@ function updateCap(dt,ph,T){
   capTimer+=dt;if(capTimer>7){capTimer=0;capIdx++;let txt=CAPS[ph][capIdx%CAPS[ph].length];
     const D=delays(T);
     if((ph==='gate'||ph==='home')&&D.d1>=5&&capIdx%3===0)txt='DL 2607 is running '+D.d1+' minutes late. Annoying. Still worth it.';
+    if(ph==='seated'&&nowMs()>=T.dep1&&capIdx%2===0)txt=T.a.depAct?'Pushed back. Taxiing. The sky is next.':'Past departure time, still at the gate. Every minute here is still a minute closer.';
     if(ph==='layover'&&D.d2>=5&&capIdx%3===0)txt='DL 3803 is running '+D.d2+' minutes late. More pretzel time.';
     if(ph==='layover'&&T.b.og&&capIdx%4===1)txt='Gate '+T.b.og+'. Boarding closes '+fmtT(T.boardClose2,TZ.SLC)+' Mountain. You will not miss it.';
     setCap(txt);}
