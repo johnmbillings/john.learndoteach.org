@@ -737,12 +737,12 @@ function suitcase(x,y,hand){ctx.save();ctx.strokeStyle=C.coral;ctx.fillStyle='rg
 function zzz(head,t){ctx.save();ctx.fillStyle=C.sky;ctx.font='700 14px '+getComputedStyle(document.body).getPropertyValue('--font-display');for(let i=0;i<3;i++){const u=((t*0.6+i*0.33)%1);ctx.globalAlpha=1-u;ctx.font='700 '+(11+i*4)+'px Fredoka, sans-serif';ctx.fillText('z',head[0]+14+i*9+u*8,head[1]-10-u*30-i*6);}ctx.restore();}
 const capEl=$('.caption');
 function capBottom(){const r=capEl.getBoundingClientRect(),q=stage.getBoundingClientRect();return r.bottom-q.top;}
-function thought(x,y,w,h,fx,fy,t,inner,floor){
+function thought(x,y,w,h,fx,fy,t,inner,floor,kmax){
   // Keep the bubble clear of the caption (top), the thinker (right) and the scene floor (bottom); shrink and scale its contents if needed.
   const top=capBottom()+8,fl=(floor||H)-6;
   const right=fx-14;if(x+w/2>right){w=Math.max(70,right-8);x=8+w/2;}if(x-w/2<8){x=8+w/2;}
   const maxH=Math.max(44,fl-top);if(h>maxH)h=maxH;if(w>h*2.3)w=h*2.3;if(h>w*0.62)h=w*0.62;
-  y=clamp(y,top+h/2,fl-h/2);const k=Math.min(1,Math.min(w/176,h/84));
+  y=clamp(y,top+h/2,fl-h/2);const k=Math.min(kmax||1,Math.min(w/176,h/84));
   ctx.save();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.fillStyle='rgba(255,255,255,.07)';ctx.lineWidth=2;
   for(let i=0;i<3;i++){const u=(i+1)/4;ctx.beginPath();ctx.arc(fx+(x-fx)*u*0.75,fy+(y+h/2-fy)*u*0.75,3+i*2.5,0,PI*2);ctx.fill();ctx.stroke();}
   ctx.save();ctx.fillStyle='#141846';ctx.beginPath();ctx.ellipse(x,y,w/2,h/2,0,0,PI*2);ctx.fill();for(let i=0;i<9;i++){const a=i/9*PI*2;ctx.beginPath();ctx.arc(x+Math.cos(a)*w/2*0.92,y+Math.sin(a)*h/2*0.92,9+3*Math.sin(t*2+i),0,PI*2);ctx.fill();}ctx.restore();
@@ -1147,7 +1147,7 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
   else if(ph==='flight1'||ph==='flight2'){
     const leg=ph==='flight1'?1:2;
     ctx.save();ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(0,0,W,H);ctx.restore();ground(G);
-    const fx_=cx-20;windowView(fx_+66,100,76,90,t,leg);seat(fx_,G,leg===2,leg===1?'22D':'3D');
+    const fx_=W<560?W-160:cx-20;windowView(fx_+66,100,76,90,t,leg);seat(fx_,G,leg===2,leg===1?'22D':'3D');
     const list=leg===1?['sit','together','text','daydream','windowheart','together','drink','together','stretch','daydream','together']:['sit','together','sleep','text','together','daydream','windowheart','together','sleep','together'];
     const which=subAnim(ph,t,dt,list,leg===1?[4,24,5,8,6,24,4,24,2.5,8,24]:[4,24,8,5,24,8,6,24,8,24]);
     A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;
@@ -1159,7 +1159,7 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
       const q=(t%12);if(which!=='together'&&which!=='sleep'){p.head=0.35;p.eyes='wide';if(q<4)speech(Math.max(90,fx_-50),Math.max(capBottom()+30,G-170),'Are we there yet?',fx_+8,G-128,C.sky);else if(q<8)speech(Math.max(110,fx_-50),Math.max(capBottom()+30,G-170),'Not yet. Approaching SLC.',fx_+8,G-128,C.coral);}
     }
     if(leg===1&&which!=='together'&&!approaching)heartTag(fx_+66,G-28);
-    if(which==='together'){ctx.save();ctx.fillStyle=C.coral;ctx.font='700 15px Caveat, cursive';ctx.globalAlpha=0.75+0.2*Math.sin(t*1.3);ctx.fillText('imagining you are',fx_+66,G-44);ctx.fillText('here with me',fx_+66,G-28);ctx.font='700 11px Caveat, cursive';ctx.globalAlpha=0.6;ctx.fillText('(aisle seat. obviously.)',fx_+66,G-14);ctx.restore();}
+    if(which==='together'){ctx.save();ctx.fillStyle=C.coral;ctx.font='700 15px Caveat, cursive';ctx.globalAlpha=0.75+0.2*Math.sin(t*1.3);const lx=Math.min(fx_+66,W-124);ctx.fillText('imagining you are',lx,G-44);ctx.fillText('here with me',lx,G-28);ctx.font='700 11px Caveat, cursive';ctx.globalAlpha=0.6;ctx.fillText('(aisle seat. obviously.)',lx,G-14);ctx.restore();}
     if(which==='movie'){
       // seatback screen in front of John; he is "watching" it
       ctx.save();ctx.fillStyle='rgba(255,255,255,.1)';ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_+34,G-118,12,118,5):ctx.rect(fx_+34,G-118,12,118);ctx.fill();ctx.stroke();
@@ -1177,7 +1177,7 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
       p.ua=[1.35,0.3];p.fa=[1.1,1.3];p.head=0.1;p.eyes='closed';p.mouth='smile';
       afterMain=()=>{ctx.save();ctx.globalAlpha=0.55;const rb=drawFigure(b);ctx.restore();ctx.save();ctx.globalAlpha=0.14+0.04*Math.sin(t*1.3);ctx.fillStyle=C.coral;ctx.beginPath();ctx.arc(rb.head[0],rb.head[1],20,0,PI*2);ctx.fill();ctx.restore();};
       const di=Math.floor(subCycle.t/8)%3+3*(Math.floor(t/24)%3);const dream=DREAMS[di%DREAMS.length];
-      thought(Math.max(110,fx_-150),112,180,104,fx_-80,G-100,t,(x,y)=>dream(x,y,t),G-104);
+      thought(Math.max(140,fx_-170),110,260,140,fx_-44,G-100,t,(x,y)=>dream(x,y,t),G-60,1.5);
       heartTimer+=dt;if(heartTimer>1.2){heartTimer=0;heartAt(fx_+14,G-104);}
     }
     else if(which==='text'){p.ua[0]=0.8;p.fa[0]=2.5;p.head=0.45;p.phone=true;p.sparkPhone=true;p.mouth='smile';}
