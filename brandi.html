@@ -987,6 +987,13 @@ function speech(x,y,txt,tailX,tailY,col){ctx.save();ctx.font='700 13px Nunito, s
   ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-14,w,28,10):ctx.rect(x-w/2,y-14,w,28);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(tailX-6,y+13);ctx.lineTo(tailX,tailY);ctx.lineTo(tailX+6,y+13);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.fillText(txt,x,y+5);ctx.restore();}
 let hearts=[];
+// fireworks for the last stretch: rockets climb, burst into sparks that drift and fade
+let fwk=[],fwkT=0;
+function fireworks(dt,t,G){fwkT+=dt;if(fwkT>0.38){fwkT=0;fwk.push({r:1,x:40+Math.random()*(W-80),y:G,vy:-(190+Math.random()*80),vx:(Math.random()-.5)*30,col:[C.coral,C.gold,C.sky,'#fff','#ff9cc0'][Math.floor(Math.random()*5)],life:0,max:0.9+Math.random()*0.5});}
+  ctx.save();for(let i=fwk.length-1;i>=0;i--){const q=fwk[i];q.life+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+    if(q.r){q.vy+=60*dt;ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.fillRect(q.x-1,q.y-3,2,6);if(q.life>=q.max){fwk.splice(i,1);const n=40+Math.floor(Math.random()*20),sp=90+Math.random()*80;for(let k=0;k<n;k++){const a=k/n*PI*2+Math.random()*0.2,v=sp*(0.6+Math.random()*0.5);fwk.push({r:0,x:q.x,y:q.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col:q.col,life:0,max:1.1+Math.random()*0.6,heart:Math.random()<0.15});}}}
+    else{q.vy+=45*dt;q.vx*=0.985;q.vy*=0.985;const u=q.life/q.max;ctx.globalAlpha=Math.max(0,1-u*u);ctx.fillStyle=q.col;if(q.heart){heartPath(ctx,q.x,q.y,5);ctx.fill();}else{ctx.beginPath();ctx.arc(q.x,q.y,2.2-u,0,PI*2);ctx.fill();}if(u>=1)fwk.splice(i,1);}}
+  ctx.restore();}
 function armClock(x,y,ms){const sec=Math.max(0,Math.floor(ms/1000));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;const txt=h+':'+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');ctx.save();ctx.font='700 10px Menlo, Consolas, monospace';const w=ctx.measureText(txt).width+10;ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-w/2,y-8,w,16,4):ctx.rect(x-w/2,y-8,w,16);ctx.fill();ctx.shadowColor='#7CFF9B';ctx.shadowBlur=10;ctx.fillStyle='#8CFFA8';ctx.textAlign='center';ctx.fillText(txt,x,y+4);ctx.restore();}
 function heartTag(x,y){ctx.save();ctx.font='700 9px Nunito, sans-serif';ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillText('SEAT  22D  \u00b7  no upgrade',x,y);ctx.fillStyle=C.coral;ctx.fillText('HEART  \u00b7  upgraded',x,y+12);ctx.restore();}
 function paging(t,G,p,dt,lines,per){const cyc=t%(per||26);lines=lines||[[3,8,'Paging all daydreamers to Gate F13.'],[8,12,'F stands for Fever.'],[12,18,'I got the Brandi Fever.']];const L=lines.find(l=>cyc>=l[0]&&cyc<l[1]);if(!L)return;
@@ -1040,7 +1047,7 @@ const CAPS={
   security:['TSA pat-down. Hey! Brandi\u2019s hands only!','Belt off, shoes off, laptop out. Dignity mostly intact.','The agent did not laugh. The agent has heard worse.','Through. Rebuild yourself at the bench. Then: Sky Club.'],
   snack:['Sky Club snack bar. Hummus, cheese cubes, the eternal soup.','One plate. Then a second plate. Nobody is counting.','The cookies are fine. Take two. One is for the plane.','Sparkling water from the fancy tap. Living well.','Scouting the restrooms for later. Research.','Platinum Medallion. 273,000 miles. Earned every cheese cube.'],
   lounge:['Sky Club. Specifically the bathroom. Specifically this stall.','Rumor among us peasants: the Delta One lounge flushes with sparkling water. This stall flushes with tap. Grateful.','One day, sparkling. Today, Sky Club. Still better than the concourse.','Eyes closed. Salsa night. Brandi leads, obviously. You keep up.','Quick-quick-slow. Quick-quick-slow. The stall has decent acoustics.','Refreshing the countdown from the toilet. Growth.','The snacks are out there. The Wi-Fi is in here.','Someone is waiting for this stall. They can wait.','Check the phone battery. Charge it before boarding, not after.','Free drinks, quiet seats, and this. Mostly this.','Fifteen more minutes of scrolling, tops. Then the gate.'],
-  landed:['Landed in Santa Barbara. Walk fast. Do not run. Fine, run.','SBA is small. The curb is right there.','Deep breath. Fix hair. Go.'],
+  landed:['Fireworks for the last few minutes. Santa Barbara knows.','Landed in Santa Barbara. Walk fast. Do not run. Fine, run.','SBA is small. The curb is right there.','Deep breath. Fix hair. Go.'],
   reunion:['You made it. Hi, Brandi.','Countdown complete. Everything else can wait.','Welcome to Santa Barbara, John.']
 };
 let capIdx=0,capPhase='',capTimer=0,capOverride=null,capOverrideT=0;
@@ -1343,7 +1350,7 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
     if(t%4<0.15&&which!=='daydream')p.eyes='closed';
   }
   else if(ph==='landed'){
-    ground(G);const off=(t*160)%W;
+    ground(G);const off=(t*160)%W;fireworks(dt,t,G);
     for(let i=-1;i<4;i++)palm(i*300-off+W,G,90+((i+5)%3)*18);
     ctx.save();ctx.fillStyle=C.muted;ctx.font='700 12px Nunito, sans-serif';ctx.fillText('SBA  ->  EXIT  ->  BRANDI',W-200,28);ctx.restore();
     p.x=W*0.38;A.run(t,p);p.y=G-52+p.y;props={suitcase:true,bounce:true};
