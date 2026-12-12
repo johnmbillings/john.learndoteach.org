@@ -569,7 +569,7 @@ function renderCount(now,T){
     if((h%12===11&&m===11)||(h===0&&m===11&&sec===11)){const k='r'+h;if(lastWishKey!==k){lastWishKey=k;toast('11:11 on the countdown. Make a wish.','pink');secret('wish');}}
   }
 }
-function johnTZ(now,T){return now<T.arr1?TZ.MSP:now<T.arr2?TZ.SLC:TZ.SBA;}
+function johnTZ(now,T){const m=30*60000;return now<T.arr1-m?TZ.MSP:now<T.arr2-m?TZ.SLC:TZ.SBA;}
 function renderClocks(now,T){
   const tz=johnTZ(now,T);$('#cJ').textContent=fmtT(now,tz);$('#cJw').textContent={[TZ.MSP]:'Minneapolis time',[TZ.SLC]:'Salt Lake City time',[TZ.SBA]:'Santa Barbara time'}[tz];
   $('#cB').textContent=fmtT(now,TZ.SBA);
