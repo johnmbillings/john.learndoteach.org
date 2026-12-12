@@ -706,6 +706,8 @@ function drawFigure(p){
   k=seg(0,0,p.th[1],LEN.th);k=seg(k[0],k[1],p.sh[1],LEN.sh);seg(k[0],k[1],p.sh[1]+PI/2,9);ctx.globalAlpha=1;
   k=seg(0,0,p.th[0],LEN.th);k=seg(k[0],k[1],p.sh[0],LEN.sh);seg(k[0],k[1],p.sh[0]+PI/2,9);
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sx,sy);ctx.stroke();
+  if(p.beat!==undefined){const f=(p.beat*1.25)%1;const pulse=f<0.12?1+0.4*Math.sin(f/0.12*PI):(f>0.2&&f<0.32)?1+0.22*Math.sin((f-0.2)/0.12*PI):1;const hx0=sx*0.66+Math.cos(p.lean)*3,hy0=sy*0.66+Math.sin(p.lean)*3;
+    ctx.save();ctx.fillStyle='rgba(255,111,145,'+(0.10+0.12*(pulse-1))+')';ctx.beginPath();ctx.arc(hx0,hy0,14*pulse,0,PI*2);ctx.fill();ctx.fillStyle=C.coral;heartPath(ctx,hx0,hy0,8.5*pulse);ctx.fill();ctx.restore();}
   const ha=p.lean+p.head,hx=sx+Math.sin(ha)*(6+LEN.head),hy=sy-Math.cos(ha)*(6+LEN.head);
   ctx.beginPath();ctx.arc(hx,hy,LEN.head,0,PI*2);ctx.stroke();
   ctx.save();ctx.translate(hx,hy);ctx.rotate(ha);
@@ -1207,7 +1209,7 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
       Object.assign(tp,{flip:base.flip,color:base.color});tp.x=base.x+tp.x*base.flip;tp.y=base.y+tp.y-(ph==='flight1'||ph==='flight2'?0:0);p=tp;}}
   }
   if(!p){drawHearts(dt);return;}
-  const r=drawFigure(p);
+  p.beat=t;const r=drawFigure(p);
   if(p.sparkPhone){heartTimer+=dt;if(heartTimer>0.7){heartTimer=0;heartAt(r.handF[0]+4,r.handF[1]-16);}}
   if(props){if(props.suitcase){const sx=p.x-p.flip*26,sy=G-(props.bounce?Math.abs(Math.sin(t*11))*6:0);suitcase(sx,sy,r.handB);}
     else if(props.suitcaseAt!==undefined)suitcase(props.suitcaseAt,G,props.handle==='B'?null:null);}
