@@ -267,6 +267,7 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
         <option value="boarding">Boarding</option>
         <option value="seated">Seated, still boarding</option>
         <option value="flight1">Flight 1: MSP to SLC</option>
+        <option value="movie">Synced movie with Brandi</option>
         <option value="layover">Layover in SLC</option>
         <option value="snack2">Sky Club snack bar, SLC</option>
         <option value="lounge2">Sky Club bathroom, SLC</option>
@@ -326,14 +327,14 @@ function legT(name){const l=LIVE&&LIVE.legs&&LIVE.legs[name];const pick=(k,sched
 function delays(T){return {d1:Math.round((T.dep1-SCHED.DL2607.dep)/60000),a1:Math.round((T.arr1-SCHED.DL2607.arr)/60000),d2:Math.round((T.dep2-SCHED.DL3803.dep)/60000),a2:Math.round((T.arr2-SCHED.DL3803.arr)/60000)};}
 const TZ={MSP:'America/Chicago',SLC:'America/Denver',SBA:'America/Los_Angeles'};
 const KS='brandi-countdown-settings', KX='brandi-countdown-secrets';
-let S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:40,sec:8,loo:'16:19',walk:'17:05',v:6};
-try{const sv=JSON.parse(localStorage.getItem(KS)||'{}');if(!(sv.v>=2)){delete sv.uber;}if(!(sv.v>=3)){delete sv.drive;}if(!(sv.v>=4)){delete sv.drive;delete sv.sec;}if(!(sv.v>=5)){delete sv.loo;sv.v=5;}if(!(sv.v>=6)){delete sv.walk;sv.v=6;}Object.assign(S,sv);}catch(e){}
-S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,120);if(!/^\d\d:\d\d$/.test(S.uber||''))S.uber='15:00';if(!/^\d\d:\d\d$/.test(S.loo||''))S.loo='16:19';if(!/^\d\d:\d\d$/.test(S.walk||''))S.walk='17:05';S.drive=clamp(+S.drive||40,0,180);S.sec=clamp(+S.sec||8,0,120);
+let S={delay1:0,delay2:0,buffer:10,uber:'15:00',drive:40,sec:8,loo:'16:19',walk:'17:05',movie:'18:48',movieMin:120,v:7};
+try{const sv=JSON.parse(localStorage.getItem(KS)||'{}');if(!(sv.v>=2)){delete sv.uber;}if(!(sv.v>=3)){delete sv.drive;}if(!(sv.v>=4)){delete sv.drive;delete sv.sec;}if(!(sv.v>=5)){delete sv.loo;sv.v=5;}if(!(sv.v>=6)){delete sv.walk;sv.v=6;}if(!(sv.v>=7)){delete sv.movie;delete sv.movieMin;sv.v=7;}Object.assign(S,sv);}catch(e){}
+S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,120);if(!/^\d\d:\d\d$/.test(S.uber||''))S.uber='15:00';if(!/^\d\d:\d\d$/.test(S.loo||''))S.loo='16:19';if(!/^\d\d:\d\d$/.test(S.walk||''))S.walk='17:05';if(!/^\d\d:\d\d$/.test(S.movie||''))S.movie='18:48';S.movieMin=clamp(+S.movieMin||120,0,300);S.drive=clamp(+S.drive||40,0,180);S.sec=clamp(+S.sec||8,0,120);
 const saveS=()=>{try{localStorage.setItem(KS,JSON.stringify(S));}catch(e){}};
 function times(){
   const a=legT('DL2607'),b=legT('DL3803');const d1=S.delay1*60000,d2=S.delay2*60000;
-  const hm=S.uber.split(':').map(Number);const uberAt=Date.UTC(2026,11,11,hm[0]+6,hm[1]);const airport=uberAt+S.drive*60000;const secEnd=airport+S.sec*60000;const lm=S.loo.split(':').map(Number);const looAt=Date.UTC(2026,11,11,lm[0]+6,lm[1]);const wm=S.walk.split(':').map(Number);const walkAt=Date.UTC(2026,11,11,wm[0]+6,wm[1]);
-  return {a,b,uberAt,airport,secEnd,looAt,walkAt,dep1:a.dep+d1,arr1:a.arr+d1,boardClose1:a.dep+d1-15*60000,dep2:b.dep+d2,arr2:b.arr+d2,boardClose2:b.dep+d2-15*60000,target:b.arr+d2+S.buffer*60000};
+  const hm=S.uber.split(':').map(Number);const uberAt=Date.UTC(2026,11,11,hm[0]+6,hm[1]);const airport=uberAt+S.drive*60000;const secEnd=airport+S.sec*60000;const lm=S.loo.split(':').map(Number);const looAt=Date.UTC(2026,11,11,lm[0]+6,lm[1]);const wm=S.walk.split(':').map(Number);const walkAt=Date.UTC(2026,11,11,wm[0]+6,wm[1]);const mm=S.movie.split(':').map(Number);const movieAt=Date.UTC(2026,11,11,mm[0]+6,mm[1]);
+  return {a,b,uberAt,airport,secEnd,looAt,walkAt,movieAt,movieEnd:movieAt+S.movieMin*60000,dep1:a.dep+d1,arr1:a.arr+d1,boardClose1:a.dep+d1-15*60000,dep2:b.dep+d2,arr2:b.arr+d2,boardClose2:b.dep+d2-15*60000,target:b.arr+d2+S.buffer*60000};
 }
 function phaseOf(now,T){
   if(now>=T.target)return 'reunion';
@@ -356,10 +357,11 @@ function sceneOf(now,T,ph){
     if(now<end){if(now>=T.walkAt)return now<T.walkAt+12*m?'togate':ph;return (now>=T.looAt&&now<T.looAt+25*m)?'lounge':'snack';}
   }
   if(ph==='boarding'&&now>=T.dep1-30*m)return 'seated';
+  if(ph==='flight1'&&now>=T.movieAt&&now<T.movieEnd)return 'movie';
   if(ph==='layover'&&now>=T.arr1+15*m&&now<T.dep2-35*m)return now<T.arr1+25*m?'snack':'lounge';
   return ph;
 }
-const PHASE_TITLE={work:'At work. Body at the desk, mind elsewhere.',uber:'In the Uber. Daydreaming.',security:'TSA. Hands off.',snack:'Sky Club snack bar. Round one.',lounge:'Sky Club. The bathroom, specifically.',togate:'Walking to F13. Already somewhere else.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',seated:'In 22D. Boarding continues around you.',flight1:'In the air to Salt Lake City',layover:'Layover in Salt Lake City',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
+const PHASE_TITLE={work:'At work. Body at the desk, mind elsewhere.',uber:'In the Uber. Daydreaming.',security:'TSA. Hands off.',snack:'Sky Club snack bar. Round one.',lounge:'Sky Club. The bathroom, specifically.',togate:'Walking to F13. Already somewhere else.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',seated:'In 22D. Boarding continues around you.',movie:'Movie night. Synced. Her couch, your 22D.',flight1:'In the air to Salt Lake City',layover:'Layover in Salt Lake City',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
 const fmtT=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date(ms));
 const fmtTS=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:tz}).format(new Date(ms));
 const dur=ms=>{const m=Math.round(ms/60000);return (m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m';};
@@ -407,7 +409,7 @@ let preview=null,previewBase=0,previewReal=0;
 prevSel.addEventListener('change',()=>{
   const T=times();const v=prevSel.value;preview=v||null;
   const mid=(a,b)=>a+(b-a)/2;
-  const base={work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,togate:T.walkAt+3*60000,home:T.dep1-5*3600000,gate:T.walkAt+15*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-33*60000,seated:T.dep1-20*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
+  const base={work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,togate:T.walkAt+3*60000,home:T.dep1-5*3600000,gate:T.walkAt+15*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-33*60000,seated:T.dep1-20*60000,movie:T.movieAt+5*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200}[v];
   previewBase=base||0;previewReal=Date.now();$('#badge').classList.toggle('on',!!preview);lastPhase=null;
 });
 function nowMs(){return preview?previewBase+(Date.now()-previewReal):Date.now();}
@@ -947,6 +949,7 @@ function greyFig(x,G,t,i){const p=pose();A.shuffle(t+i*1.3,p);p.x=x;p.y=G;p.colo
 const CAPS={
   home:['Still at home. Technically. Mentally already at the gate.','Packing. Unpacking. Repacking. The classic.','Boarding closes at 5:55 PM. You will not be late. You will be two hours early.','Phone charger. Check for the phone charger.','MSP wants you there two hours early tonight. Holiday crowds. Go.'],
   gate:['You know what rhymes with gate? Date.','Gate F13. Date: tonight. Late, but great.','Paging all daydreamers to Gate F13. F stands for Fever.','Brandi Fever. No cure. Not looking for one.','At MSP. Checking the gate screen for the fourteenth time.','Seat 22D. Aisle. Quick exit at SLC. Good choice.','Jumping jacks are a normal thing to do at a gate.','Three hours to Salt Lake. Then {LAY} of speed walking. Then two hours to Brandi.','Free Wi-Fi on this flight. Tell her you are on your way.'],
+  movie:['Same movie. Same minute. Her couch, your seat 22D.','You are not really watching it. You are watching it with her. Different thing.','Snack cart comes, you pause. She pauses too. That is the deal.','Twig has opinions about this film. Molly would agree.','Two screens, one timeline. Practice for the real couch.','Credits roll in Santa Barbara time.'],
   seated:['No seat upgrade on this one. The heart got upgraded instead.','Sitting in 22D. Still boarding. Wishing you had gotten dessert.','Wait. No. Dessert is later. Dessert is in Santa Barbara.','Aisle seat. Elbows guarded. Mind in California.','Overhead bins closing. Hearts opening.','Door closes soon. Then three hours of sky between you and her.'],
   boarding:['Boarding. Shuffle, pause, shuffle, pause.','Someone is putting a backpack in the overhead bin sideways. Stay calm.','22D. Aisle. Elbow room is a human right.'],
   flight1:['Wheels up. Minneapolis is already behind you.','Seat: not upgraded. Heart: upgraded. Delta cannot do that one.','Empty seat next to you. In your head: Brandi in it. Aisle seat, obviously. Planning the next trip.','Paris. Cooking. A pillow fight you will lose on purpose.','Maui: whales in the morning, surf in the afternoon.','Campfire by the ocean, stars, her head on your shoulder. That one is the plan.','Ginger ale, no ice. The ritual.','Somewhere over South Dakota. Or Nebraska. It is dark. Nobody knows.','Two hours forty-five to Salt Lake. Brandi is getting closer at 500 miles an hour.','The Rockies are down there somewhere, pretending to be clouds.'],
@@ -1080,6 +1083,36 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
       else{p.x=cx-30;({watch:A.watch,jacks:A.jacks,idle:A.idle,wave:A.wave,slump:A.slump})[which](t,p);props={suitcaseAt:p.x+40};}
       if(which!=='date')p.y=G-52+p.y;paging(t,G,p,dt);
     }
+  }
+  else if(ph==='movie'){
+    ctx.save();ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(0,0,W,H);ctx.restore();ground(G);
+    const narrow=W<560,fs=narrow?0.82:1;
+    // shared "film": identical frames on both screens
+    const film=(x,y,w,h)=>{ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();const sc=((Math.floor((t||0)/4)%4)+4)%4;const cols=[['#2a2f6e','#6d4b8f'],['#1d3b5c','#2f7f8f'],['#4a2a3a','#a05070'],['#23314a','#5f6f9a']][sc];const g=ctx.createLinearGradient(x,y,x,y+h);g.addColorStop(0,cols[0]);g.addColorStop(1,cols[1]);ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
+      const u=(t%4)/4;ctx.fillStyle='rgba(255,230,160,.9)';ctx.beginPath();ctx.arc(x+w*(0.2+0.6*u),y+h*0.35,h*0.12,0,PI*2);ctx.fill();ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x,y+h*0.72,w,h*0.28);
+      const bx=x+w*((t*0.35+sc*0.3)%1);ctx.fillStyle='rgba(0,0,0,.8)';ctx.beginPath();ctx.arc(bx,y+h*0.62,h*0.07,0,PI*2);ctx.fill();ctx.fillRect(bx-h*0.05,y+h*0.66,h*0.1,h*0.1);
+      ctx.fillStyle='rgba(255,255,255,'+(0.04+0.04*Math.abs(Math.sin(t*7)))+')';ctx.fillRect(x,y,w,h);ctx.restore();ctx.save();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);ctx.restore();};
+    // divider
+    ctx.save();ctx.setLineDash([4,6]);ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,capBottom()+10);ctx.lineTo(cx,G);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+    // left: Brandi's living room
+    const bxh=W*0.25-(narrow?6:10);const couchY=G-24;
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,.4)';ctx.fillStyle='rgba(255,111,145,.10)';ctx.lineWidth=3;ctx.lineJoin='round';
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(bxh-40,couchY,96,22,6):ctx.rect(bxh-40,couchY,96,22);ctx.fill();ctx.stroke();ctx.beginPath();ctx.roundRect?ctx.roundRect(bxh-52,couchY-34,14,58,6):ctx.rect(bxh-52,couchY-34,14,58);ctx.fill();ctx.stroke();ctx.beginPath();ctx.roundRect?ctx.roundRect(bxh+44,couchY-12,12,34,5):ctx.rect(bxh+44,couchY-12,12,34);ctx.fill();ctx.stroke();
+    // lamp
+    ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bxh-78,G);ctx.lineTo(bxh-78,G-96);ctx.stroke();ctx.fillStyle='rgba(255,220,120,.25)';ctx.beginPath();ctx.moveTo(bxh-92,G-96);ctx.lineTo(bxh-64,G-96);ctx.lineTo(bxh-70,G-116);ctx.lineTo(bxh-86,G-116);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,220,120,.07)';ctx.beginPath();ctx.arc(bxh-78,G-90,34,0,PI*2);ctx.fill();
+    // TV on a stand, right side of her half
+    const tvw=narrow?54:72,tvh=narrow?36:46,tvx=cx-tvw-(narrow?10:22),tvy=G-100;ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(tvx+tvw/2,tvy+tvh);ctx.lineTo(tvx+tvw/2,G);ctx.moveTo(tvx+tvw/2-14,G);ctx.lineTo(tvx+tvw/2+14,G);ctx.stroke();ctx.restore();film(tvx,tvy,tvw,tvh);
+    const b=pose();A.sit(t,b);b.s=fs;b.color=C.coral;b.hair=true;b.x=bxh+2;b.y=couchY-2;b.flip=1;b.head=-0.05;b.mouth='smile';b.ua=[0.4,0.6];b.fa=[1.4,1.2];if((t%11)<0.25)b.eyes='closed';drawFigure(b);
+    mdog(bxh-28,couchY+1,0,'twig',0);
+    ctx.save();ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='700 10px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('Santa Barbara',W*0.25,G+22);ctx.fillText('somewhere over the plains',W*0.75,G+22);ctx.restore();
+    // right: John in 22D with the seatback screen
+    const fx_=W*0.75-(narrow?14:10);if(!narrow)windowView(fx_+66,100,76,90,t,1);seat(fx_,G,false,'22D');
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,.4)';ctx.fillStyle='rgba(255,255,255,.10)';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_+36,G-120,14,120,6):ctx.rect(fx_+36,G-120,14,120);ctx.fill();ctx.stroke();ctx.restore();
+    const sw=narrow?30:34,sh=narrow?20:23;film(fx_+6,G-112,sw,sh);
+    A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;p.head=0.08;p.mouth='smile';p.ua=[0.5,0.45];p.fa=[1.3,1.3];
+    // synced hearts travelling from her screen to his
+    const hu=(t*0.25)%1;const hx=tvx+tvw/2+(fx_+6+sw/2-(tvx+tvw/2))*hu,hy=tvy-10-Math.sin(hu*PI)*34;ctx.save();ctx.fillStyle=C.coral;ctx.globalAlpha=0.85;heartPath(ctx,hx,hy,6);ctx.fill();ctx.globalAlpha=0.35;heartPath(ctx,tvx+tvw/2+(fx_+6+sw/2-(tvx+tvw/2))*((hu+0.5)%1),tvy-10-Math.sin(((hu+0.5)%1)*PI)*34,5);ctx.fill();ctx.restore();
+    ctx.save();ctx.fillStyle=C.coral;ctx.font='700 '+(narrow?12:14)+'px Caveat, cursive';ctx.textAlign='center';ctx.globalAlpha=0.8+0.2*Math.sin(t*1.3);ctx.fillText('same movie \u00b7 same minute',cx,Math.max(capBottom()+26,G-150));ctx.restore();
   }
   else if(ph==='seated'){
     ctx.save();ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(0,0,W,H);ctx.restore();ground(G);
