@@ -261,12 +261,7 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
       <button class="btn" id="recapBtn" type="button" style="margin-bottom:10px">Replay the trip home (for Brandi)</button>
       <label class="f">Preview a phase<select id="prev">
         <option value="">Live (real time)</option>
-        <option value="home">At Brandi&rsquo;s, 4 AM</option>
-        <option value="drive">Brandi driving to SBA</option>
-        <option value="goodbye">Goodbye at the curb, 5 AM</option>
-        <option value="gate">At the gate, SBA</option>
-        <option value="boarding">Boarding DL 4069</option>
-        <option value="seated">In 4D, hearts pouring out</option>
+        <option value="seated">On the plane, missing her</option>
         <option value="flight1">Flight 1: SBA to SLC</option>
         <option value="layover">Layover in SLC</option>
         <option value="seated2">Seated for the last leg</option>
@@ -328,15 +323,15 @@ function legT(name){const l=LIVE&&LIVE.legs&&LIVE.legs[name];const pick=(k,sched
 function delays(T){return {d1:Math.round((T.dep1-SCHED.DL4069.dep)/60000),a1:Math.round((T.arr1-SCHED.DL4069.arr)/60000),d2:Math.round((T.dep2-SCHED.DL2924.dep)/60000),a2:Math.round((T.arr2-SCHED.DL2924.arr)/60000)};}
 const TZ={MSP:'America/Chicago',SLC:'America/Denver',SBA:'America/Los_Angeles'};
 const KS='brandi-return-settings', KX='brandi-countdown-secrets';
-let S={delay1:0,delay2:0,buffer:45,lead:60,drive:10,bye:12,v:2};
+let S={delay1:0,delay2:0,buffer:45,v:2};
 try{if(!(JSON.parse(localStorage.getItem(KS)||'{}').v>=2))localStorage.removeItem(KS);}catch(e){}
 try{const sv=JSON.parse(localStorage.getItem(KS)||'{}');Object.assign(S,sv);}catch(e){}
-S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,180);S.lead=clamp(+S.lead||60,30,300);S.drive=clamp(+S.drive||10,0,120);S.bye=clamp(+S.bye||12,1,60);
+S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,180);
 const saveS=()=>{try{localStorage.setItem(KS,JSON.stringify(S));}catch(e){}};
 function times(){
   const a=legT('DL4069'),b=legT('DL2924');const d1=S.delay1*60000,d2=S.delay2*60000;
-  const dep1=a.dep+d1;const driveAt=SCHED.DL4069.dep-S.lead*60000;const airport=driveAt+S.drive*60000;const byeEnd=airport+S.bye*60000;const arr2=b.arr+d2;
-  return {a,b,driveAt,airport,byeEnd,dep1,arr1:a.arr+d1,boardClose1:dep1-15*60000,dep2:b.dep+d2,arr2,boardClose2:b.dep+d2-15*60000,target:arr2,homeAt:arr2+S.buffer*60000};
+  const dep1=a.dep+d1;const arr2=b.arr+d2;
+  return {a,b,dep1,arr1:a.arr+d1,boardClose1:dep1-15*60000,dep2:b.dep+d2,arr2,boardClose2:b.dep+d2-15*60000,target:arr2,homeAt:arr2+S.buffer*60000};
 }
 function phaseOf(now,T){
   if(now>=T.homeAt)return 'back';
@@ -344,19 +339,14 @@ function phaseOf(now,T){
   if(now>=T.dep2&&(T.b.depAct||now>=T.dep2+25*60000))return 'flight2';
   if(now>=T.arr1)return 'layover';
   if(now>=T.dep1&&(T.a.depAct||now>=T.dep1+25*60000))return 'flight1';
-  if(now>=T.dep1-35*60000)return 'boarding';
-  if(now>=T.byeEnd)return 'gate';
-  return 'home';
+  return 'seated';
 }
 function sceneOf(now,T,ph){
   const m=60000;
-  if(ph==='home'&&now>=T.airport)return 'goodbye';
-  if(ph==='home'&&now>=T.driveAt)return 'drive';
-  if(ph==='boarding'&&now>=T.dep1-30*m)return 'seated';
   if(ph==='layover'&&now>=T.dep2-30*m&&!T.b.depAct)return 'seated2';
   return ph;
 }
-const PHASE_TITLE={home:'At Brandi\u2019s. 4 AM. Neither of you slept.',drive:'Brandi driving to SBA. The quietest ten minutes.',goodbye:'Goodbye at the curb. 5 AM.',gate:'At SBA, watching the board. Heart stayed behind.',boarding:'Boarding DL 4069',seated:'In 4D. Hearts pouring out of his chest.',seated2:'Seated for the last leg. Still pouring.',flight1:'In the air to Salt Lake City. Missing Brandi.',layover:'Salt Lake City. No sprint this time. Just missing her.',flight2:'Last leg to Minneapolis. Heart still in Santa Barbara.',landed:'Landed in Minneapolis. Snow. No Brandi.',back:'Home. Counting down to next time.'};
+const PHASE_TITLE={seated:'In 4D. Hearts pouring out of his chest.',seated2:'Seated for the last leg. Still pouring.',flight1:'In the air to Salt Lake City. Missing Brandi.',layover:'Salt Lake City. No sprint this time. Just missing her.',flight2:'Last leg to Minneapolis. Heart still in Santa Barbara.',landed:'Landed in Minneapolis. Snow. No Brandi.',back:'Home. Counting down to next time.'};
 const fmtT=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date(ms));
 const fmtTS=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:tz}).format(new Date(ms));
 const dur=ms=>{const m=Math.round(ms/60000);return (m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m';};
@@ -398,21 +388,16 @@ const in1=$('#in1'),in2=$('#in2'),inB=$('#inB'),prevSel=$('#prev');
 in1.value=S.delay1;in2.value=S.delay2;inB.value=S.buffer;
 function onSet(){S.delay1=clamp(+in1.value||0,0,900);S.delay2=clamp(+in2.value||0,0,900);S.buffer=clamp(+inB.value||0,0,180);saveS();renderStatic();}
 [in1,in2,inB].forEach(i=>i.addEventListener('input',onSet));
-$('#resetAll').addEventListener('click',()=>{S={delay1:0,delay2:0,buffer:45,lead:60,drive:10,bye:12,v:2};in1.value=0;in2.value=0;inB.value=45;saveS();renderStatic();toast('Extra minutes cleared. Live times only.');});
+$('#resetAll').addEventListener('click',()=>{S={delay1:0,delay2:0,buffer:45,v:2};in1.value=0;in2.value=0;inB.value=45;saveS();renderStatic();toast('Extra minutes cleared. Live times only.');});
 $('#resetSecrets').addEventListener('click',()=>{found=new Set();try{localStorage.removeItem(KX);}catch(e){}renderSecrets();toast('Secrets forgotten. Fresh start.');});
 let preview=null,previewBase=0,previewReal=0;
 function prevBase(v,T){
   const mid=(a,b)=>a+(b-a)/2;
-  return {home:T.driveAt-20*60000,drive:T.driveAt+4*60000,goodbye:T.airport+3*60000,gate:T.dep1-37*60000,boarding:T.dep1-33*60000,seated:T.dep1-20*60000,flight1:mid(T.dep1,T.arr1),approach1:T.arr1-6*60000,layover:mid(T.arr1,T.dep2),seated2:T.dep2-20*60000,flight2:mid(T.dep2,T.arr2),descent2:T.arr2-5*60000,landed:T.arr2+Math.max(1,S.buffer/2)*60000,back:T.homeAt+200}[v];}
+  return {seated:T.dep1-20*60000,flight1:mid(T.dep1,T.arr1),approach1:T.arr1-6*60000,layover:mid(T.arr1,T.dep2),seated2:T.dep2-20*60000,flight2:mid(T.dep2,T.arr2),descent2:T.arr2-5*60000,landed:T.arr2+Math.max(1,S.buffer/2)*60000,back:T.homeAt+200}[v];}
 prevSel.addEventListener('change',()=>{const T=times();const v=prevSel.value;preview=v||null;previewBase=prevBase(v,T)||0;previewReal=Date.now();$('#badge').classList.toggle('on',!!preview);lastPhase=null;});
 // ---------- Recap mode: the whole day replayed in order, for Brandi ----------
 const RECAP=[
-  ['home','Monday, 4 AM Pacific. Your place. Neither of you slept, not really.'],
-  ['drive','You drove. Ten minutes to SBA. The quietest ten minutes of the whole trip.'],
-  ['goodbye','5 AM. Goodbye at the curb. Not goodbye. See you soon. He said it until it stuck.'],
-  ['gate','At the gate, watching the board. The heart stayed behind on purpose.'],
-  ['boarding','Boarding DL 4069 to Salt Lake City. Seat 4D. First class, for once on the first leg.'],
-  ['seated','Sitting on the plane with hearts pouring out of his chest, missing you.'],
+  ['seated','Monday morning. Sitting on the plane with hearts pouring out of his chest, missing you.'],
   ['flight1','In the air to Salt Lake. Hearts still pouring. You beside him, obviously, in his head.'],
   ['approach1','Are we there yet? Not yet. Approaching SLC. Nobody is running to anything.'],
   ['layover','Salt Lake City, an hour and forty minutes. No sprint. A pretzel, a phone, your name.'],
@@ -606,7 +591,7 @@ function renderLegs(now,T,ph){
   else if(now<T.dep1)set(p1,'Boarding','now');else if(now<T.arr1)set(p1,'In the air','air');else set(p1,'Landed','done');
   if(T.b.cancelled)set(p2,'Cancelled','late');else if(now<T.dep2-35*60000)set(p2,D.d2>=5?'Delayed +'+D.d2+'m':'Upcoming',D.d2>=5?'late':'');
   else if(now<T.dep2)set(p2,'Boarding','now');else if(now<T.arr2)set(p2,'In the air','air');else set(p2,'Landed','done');
-  $('#dSBA').className.baseVal='dot'+(now>=T.dep1?' passed':ph==='gate'||ph==='boarding'?' here':'');
+  $('#dSBA').className.baseVal='dot'+(now>=T.dep1?' passed':ph==='seated'?' here':'');
   $('#dSLC').className.baseVal='dot'+(now>=T.dep2?' passed':ph==='layover'?' here':'');
   $('#dMSP').className.baseVal='dot'+(now>=T.homeAt?' passed':ph==='landed'?' here':'');
 }
@@ -1054,11 +1039,6 @@ function seat(x,G,first,label){ctx.save();ctx.fillStyle=first?'rgba(255,207,92,.
 function greyFig(x,G,t,i){const p=pose();A.shuffle(t+i*1.3,p);p.x=x;p.y=G;p.color=C.grey;p.mouth='flat';p.y=G-52;drawFigure(p);}
 
 const CAPS={
-  home:['At Brandi\u2019s. 4 AM. Neither of you slept. Not really.','Suitcase by the door since midnight. Nobody wanted to look at it.','Coffee. Quiet. Her hand on your arm. The clock being rude.','One more hour. Then she drives. Then the curb. Do not think about the curb yet.','Boarding closes 5:26 AM. SBA is ten minutes away. Hold on accordingly.','Eight days until the next one. Already counting.'],
-  drive:['Brandi driving. You in the passenger seat. Ten minutes. Not long enough.','Window cracked. Her hand on the gearshift, your hand on hers.','The radio is on. Neither of you is listening to it.','SBA is a small airport. It still feels far from her house.','Every red light is a gift. There are not enough red lights.'],
-  goodbye:['5 AM. The curb at SBA. Departures. Rude word.','Not goodbye. See you soon. Say it again until it sticks.','One more hug. Then one more. Then the one where neither of you lets go first.','Suitcase on the sidewalk. Heart in the passenger seat, staying.','Boarding closes 5:26. The hug does not know that.','Eight days. December 22. Say that instead of goodbye.'],
-  gate:['At SBA, watching the board. Nothing rhymes with this.','Seat 4D. First class on the first leg, for once. The heart did not want the upgrade today.','Two hours to Salt Lake. Then {LAY} of walking slowly. Then two and a half hours to snow.','Free Wi-Fi on this flight. Tell her you miss her already. She knows.','Checking the gate screen for the fourteenth time. Habit.','Sunrise in about an hour. Hers too. Same sun. That helps a little.'],
-  boarding:['Boarding. Shuffle, pause, shuffle, pause.','Someone is putting a backpack in the overhead bin sideways. Still fine.','4D. Window side. For the moping.'],
   seated:['Sitting on the plane with hearts pouring out of my chest, missing Brandi.','In 4D. Boarding continues around you. The hearts do not stop.','Door closes soon. Then two hours of sky between you and her, growing.','Phone on airplane mode. Heart refuses.','Counting already: eight days to December 22.'],
   seated2:['Seated for the last leg. Main cabin. Hearts still pouring.','Overhead bins closing. Heart staying open.','Two and a half hours to Minneapolis. Snow is waiting. Brandi is not. That is the problem.','Door closes soon. Then the last leg home. Home is a strong word today.'],
   flight1:['Wheels up. Santa Barbara is already behind you. It should not be.','Hearts pouring out of your chest, somewhere over the Mojave.','Empty seat next to you. In your head: Brandi in it. Planning December 22.','Headphones in. {PL}. It started with {SONG}.','Ginger ale, no ice. The ritual. Less fun eastbound.','Two hours to Salt Lake. Brandi getting farther at 500 miles an hour. Rude.','The desert is down there, pretending to be the coast.','Eight days. You can do eight days. You did two weeks once.'],
@@ -1075,7 +1055,6 @@ function updateCap(dt,ph,T){
   if(ph!==capPhase){capPhase=ph;capIdx=0;capTimer=0;setCap(CAPS[ph][0]);return;}
   capTimer+=dt;if(capTimer>7){capTimer=0;capIdx++;let txt=CAPS[ph][capIdx%CAPS[ph].length];
     const D=delays(T);
-    if((ph==='gate'||ph==='home'||ph==='drive'||ph==='goodbye')&&D.d1>=5&&capIdx%3===0)txt='DL 4069 is running '+D.d1+' minutes late. More minutes near her. Take them.';
     if(ph==='flight1'&&nowMs()>=T.arr1-10*60000)txt=['Landing gear down. Final approach. Salt Lake in minutes.','Brace for the bump. Then a slow walk. Nobody is sprinting today.','Phone to Mountain time. Heart stays on Pacific.'][capIdx%3];
     else if(ph==='flight1'&&nowMs()>=T.arr1-30*60000)txt=['Are we there yet? Not yet. Approaching SLC.','Seat belt sign on. Tray tables up. Hearts keep pouring.','Salt Lake below. One more hop after this one, the wrong direction.','Landing soon. Then walk slowly, text faster. Gate '+(T.b.og||'TBD')+'.'][capIdx%4];
     if(ph==='flight2'&&nowMs()>=T.arr2-10*60000)txt=['Plane descending. Heart stays exactly where it was.','Final descent into Minneapolis. Every foot lower is a foot colder.','Brace for the bump. Then baggage claim. Then the couch and the countdown.','Phone to Central time. Heart still on Pacific. It is not switching.'][capIdx%4];
@@ -1096,75 +1075,9 @@ function subAnim(ph,t,dt,list,durs){if(subCycle.ph!==ph){subCycle={ph,i:0,t:0};}
 let heartTimer=0,reunionFired=false,fwTimer=0,discoUntil=0,afterMain=null;
 
 function drawStage(t,dt,now,T,ph){
-  ctx.clearRect(0,0,W,H);const G=H-34;const cx=W/2;const DD=delays(T);const delayed=(ph==='home'||ph==='gate'||ph==='boarding')&&DD.d1>=5||ph==='layover'&&DD.d2>=5;
+  ctx.clearRect(0,0,W,H);const G=H-34;const cx=W/2;const DD=delays(T);const delayed=ph==='layover'&&DD.d2>=5;
   let p=pose();let props=null;const disco=performance.now()<discoUntil;
-  if(ph==='home'){
-    ground(G);palm(W-40,G,96);
-    // Brandi's place at 4 AM: a window, a clock on Pacific time, two people on a couch not talking about it
-    ctx.save();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=3;ctx.strokeRect(W-130,G-110,46,110);ctx.fillStyle=C.gold;ctx.beginPath();ctx.arc(W-94,G-55,3,0,PI*2);ctx.fill();
-    ctx.beginPath();ctx.arc(W-180,56,22,0,PI*2);ctx.stroke();const tzs=fmtTS(now,TZ.SBA).split(/[: ]/);const hh=(+tzs[0])%12,mm=+tzs[1];
-    ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(W-180,56);ctx.lineTo(W-180+Math.sin((hh+mm/60)/12*PI*2)*12,56-Math.cos((hh+mm/60)/12*PI*2)*12);ctx.moveTo(W-180,56);ctx.lineTo(W-180+Math.sin(mm/60*PI*2)*18,56-Math.cos(mm/60*PI*2)*18);ctx.stroke();ctx.restore();
-    const fx_=cx-30;ctx.save();ctx.strokeStyle='rgba(255,255,255,.4)';ctx.fillStyle='rgba(255,111,145,.10)';ctx.lineWidth=3;ctx.lineJoin='round';ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_-46,G-24,130,22,6):ctx.rect(fx_-46,G-24,130,22);ctx.fill();ctx.stroke();ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_-60,G-58,14,58,6):ctx.rect(fx_-60,G-58,14,58);ctx.fill();ctx.stroke();ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_+84,G-58,14,58,6):ctx.rect(fx_+84,G-58,14,58);ctx.fill();ctx.stroke();ctx.restore();
-    const b=pose();A.sit(t,b);b.color=C.coral;b.hair=true;b.x=fx_+44;b.y=G-26+Math.sin(t*0.9)*1.2;b.flip=-1;b.lean=0.25;b.ua=[1.2,0.5];b.fa=[1.4,1.2];b.head=0.2;b.eyes=(t%8)<5?'closed':'open';b.mouth='smile';
-    A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;p.ua=[1.3,0.3];p.fa=[1.0,1.3];p.head=0.12;p.mouth=(t%10)<6?'flat':'smile';p.eyes=(t%8)<5?'closed':'open';p.beat=t*1.3;
-    afterMain=()=>{drawFigure(b);};
-    // mug on the floor, suitcase by the door
-    ctx.save();ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.strokeRect(fx_-34,G-14,10,12);ctx.beginPath();ctx.arc(fx_-22,G-8,4,-PI/2,PI/2);ctx.stroke();for(let k=0;k<2;k++){const u=(t*0.5+k*0.5)%1;ctx.globalAlpha=0.4*(1-u);ctx.beginPath();ctx.moveTo(fx_-31+k*4,G-16-u*14);ctx.quadraticCurveTo(fx_-27+k*4,G-20-u*14,fx_-31+k*4,G-26-u*14);ctx.stroke();}ctx.restore();props={suitcaseAt:W-170};
-    const q=t%16;if(q<4)speech(Math.max(90,fx_-140),Math.max(capBottom()+30,G-176),'One more hour.',fx_+6,G-128,C.coral);else if(q<8)speech(Math.max(90,fx_-140),Math.max(capBottom()+30,G-176),'Then eight days. Then back.',fx_+6,G-128,C.gold);
-    heartTimer+=dt;if(heartTimer>1.4){heartTimer=0;heartAt(fx_+22,G-110);}
-  }
-  else if(ph==='drive'){
-    ground(G);const off=(t*150)%W;
-    ctx.save();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=3;ctx.setLineDash([26,22]);ctx.lineDashOffset=off;ctx.beginPath();ctx.moveTo(0,G+16);ctx.lineTo(W,G+16);ctx.stroke();ctx.setLineDash([]);
-    ctx.strokeStyle='rgba(255,255,255,.2)';for(let i=-1;i<4;i++){const x=i*300-off*0.6%W+W;ctx.beginPath();ctx.moveTo(x,G);ctx.lineTo(x,G-150);ctx.lineTo(x+18,G-150);ctx.stroke();ctx.fillStyle=C.gold;ctx.beginPath();ctx.arc(x+20,G-150,4,0,PI*2);ctx.fill();}
-    const sx=((W*1.6)-(t*60)%(W*2.2))+W*0.1;ctx.fillStyle='rgba(115,200,255,.18)';ctx.strokeStyle=C.sky;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(sx-44,G-170,88,26,4):ctx.rect(sx-44,G-170,88,26);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(115,200,255,.5)';ctx.beginPath();ctx.moveTo(sx,G-144);ctx.lineTo(sx,G-128);ctx.stroke();ctx.fillStyle=C.ink;ctx.font='700 11px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('SBA  \u2708  AIRPORT',sx,G-152);ctx.textAlign='left';ctx.restore();
-    const kx=cx-10;const cs=W<560?0.72:1;ctx.save();ctx.translate(kx,G);ctx.scale(cs,cs);ctx.translate(-kx,-G);
-    const j=pose();A.sit(t,j);j.s=0.85;j.x=kx-56;j.y=G-58;j.head=0.1;j.ua=[0.6,0.5];j.fa=[1.6,1.5];const d=pose();A.sit(t,d);d.s=0.85;d.color=C.coral;d.hair=true;d.x=kx+52;d.y=G-58;d.ua=[1.3,1.2];d.fa=[1.5,1.4];d.mouth='smile';d.head=0.05;
-    const dream=(t%14)>5;if(dream){j.head=-0.25;j.eyes='closed';j.mouth='smile';}else{j.head=-0.35;j.mouth='flat';}
-    drawFigure(d);drawFigure(j);
-    ctx.save();ctx.fillStyle='rgba(20,24,70,.97)';ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(kx-150,G-72,300,52,10):ctx.rect(kx-150,G-72,300,52);ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.moveTo(kx-110,G-72);ctx.lineTo(kx-80,G-124);ctx.lineTo(kx+86,G-124);ctx.lineTo(kx+122,G-72);ctx.stroke();ctx.beginPath();ctx.moveTo(kx+2,G-124);ctx.lineTo(kx+2,G-72);ctx.stroke();
-    ctx.fillStyle=C.gold;ctx.fillRect(kx+146,G-62,6,10);ctx.fillStyle=C.coral;ctx.fillRect(kx-152,G-62,6,10);
-    for(const wx of[kx-92,kx+92]){ctx.fillStyle='#0a0c1a';ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.arc(wx,G-18,19,0,PI*2);ctx.fill();ctx.stroke();ctx.save();ctx.translate(wx,G-18);ctx.rotate(t*9);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;for(let k=0;k<4;k++){ctx.rotate(PI/4);ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(14,0);ctx.stroke();}ctx.restore();}
-    ctx.fillStyle=C.ink;ctx.font='700 10px Nunito, sans-serif';ctx.fillStyle=C.coral;ctx.fillText('BRANDI DRIVING',kx-38,G-28);ctx.restore();ctx.restore();
-    if(dream)thought(Math.max(110,kx-170),112,190,106,kx-56*cs,G-128*cs,t,(x,y,w,h)=>miniPhoto(x,y,t,w,h),G-124*cs+4);
-    heartTimer+=dt;if(heartTimer>0.7){heartTimer=0;heartAt(kx-56*cs+4,G-96*cs);}
-    p=null;
-  }
-  else if(ph==='goodbye'){
-    ground(G);
-    // the curb at SBA, 5 AM: departures sign, her car, the hug that does not know about boarding times
-    ctx.save();ctx.fillStyle='rgba(115,200,255,.18)';ctx.strokeStyle=C.sky;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(W-150,20,120,26,4):ctx.rect(W-150,20,120,26);ctx.fill();ctx.stroke();ctx.fillStyle=C.ink;ctx.font='700 11px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('SBA  \u2708  DEPARTURES',W-90,38);ctx.textAlign='left';
-    const kx=Math.max(120,cx-220);ctx.fillStyle='rgba(20,24,70,.97)';ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(kx-80,G-50,160,36,8):ctx.rect(kx-80,G-50,160,36);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(kx-56,G-50);ctx.lineTo(kx-40,G-82);ctx.lineTo(kx+44,G-82);ctx.lineTo(kx+64,G-50);ctx.stroke();for(const wx of[kx-48,kx+48]){ctx.fillStyle='#0a0c1a';ctx.beginPath();ctx.arc(wx,G-12,12,0,PI*2);ctx.fill();ctx.stroke();}ctx.fillStyle=C.coral;ctx.fillRect(kx+78,G-44,5,8);ctx.fillStyle=(t%1.2)<0.6?C.gold:'rgba(255,207,92,.25)';ctx.fillRect(kx-83,G-44,5,8);ctx.restore();
-    const b=pose();b.color=C.coral;b.hair=true;b.flip=-1;
-    const which=subAnim(ph,t,dt,['hug','look','hug','wave'],[12,5,12,5]);
-    if(which==='hug'){A.hug(t,p);A.hug(t+1,b);p.x=cx-30;p.y=G-52;b.x=cx+30;b.y=G-52;const sway=0.03*Math.sin(t*1.5);p.lean+=sway;b.lean-=sway;props={suitcaseAt:cx+90};
-      heartTimer+=dt;if(heartTimer>0.4){heartTimer=0;heartAt(cx+(Math.random()-.5)*36,G-140,Math.random()<.2);}
-      if(subCycle.t>7)speech(Math.max(90,cx-150),Math.max(capBottom()+30,G-176),subCycle.i%4===0?'One more.':'Okay. One more.',cx-20,G-128,C.coral);}
-    else if(which==='look'){A.idle(t,p);A.idle(t+0.3,b);p.x=cx-36;p.y=G-52+p.y;b.x=cx+36;b.y=G-52+b.y;p.head=0.1;b.head=0.1;p.mouth='flat';b.mouth='smile';props={suitcaseAt:cx+90};
-      speech(Math.max(90,cx-160),Math.max(capBottom()+30,G-176),'Not goodbye. See you soon.',cx-30,G-128,C.coral);heartTimer+=dt;if(heartTimer>1.2){heartTimer=0;heartAt(cx-30,G-120);}}
-    else{A.wave(t,b);b.x=cx+60;b.y=G-52+b.y;b.mouth='smile';A.wave(t+0.4,p);p.x=cx-60;p.y=G-52+p.y;p.flip=1;p.mouth='flat';p.head=-0.05;props={suitcaseAt:cx-110};heartTimer+=dt;if(heartTimer>0.9){heartTimer=0;heartAt(cx-50,G-130);}}
-    afterMain=()=>{drawFigure(b);};
-  }
-  else if(ph==='gate'||ph==='boarding'){
-    ground(G);
-    board(W-190,14,[['DL4069  SLC  '+fmtT(T.dep1,TZ.SBA),C.gold],[T.a.cancelled?'CANCELLED':DD.d1>=5?'DELAYED +'+DD.d1+' MIN':'ON TIME',T.a.cancelled||DD.d1>=5?C.coral:C.sky],(t%20)<3?['MISS  \u2665  BRANDI  \u2665  DEC 22',C.coral]:['GATE '+(T.a.og||'TBD')+'  SEAT 4D  '+fmtT(T.dep1-35*60000,TZ.SBA),C.muted]]);
-    ctx.save();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=3;for(let i=0;i<3;i++){const x=W-70-i*44;ctx.beginPath();ctx.moveTo(x,G);ctx.lineTo(x,G-26);ctx.lineTo(x+26,G-26);ctx.lineTo(x+26,G);ctx.moveTo(x,G-26);ctx.lineTo(x,G-50);ctx.lineTo(x+26,G-50);ctx.lineTo(x+26,G-26);ctx.stroke();}ctx.restore();
-    if(ph==='boarding'){
-      ctx.save();ctx.strokeStyle=C.gold;ctx.lineWidth=3;ctx.strokeRect(W-70,G-120,50,120);ctx.fillStyle=C.gold;ctx.font='700 11px Nunito, sans-serif';ctx.fillText('GATE',W-66,G-128);ctx.restore();
-      for(let i=0;i<3;i++)greyFig(W-120-i*46,G,t,i);
-      p.x=W-120-3*46;A.shuffle(t,p);p.y=G-52+p.y;props={suitcaseAt:p.x-22,handle:'B'};
-    }else{
-      const list=delayed?['pace','slump','watch','date','jacks','slump','wave']:['pace','watch','date','jacks','idle','wave','date','pace'];
-      const which=subAnim(ph,t,dt,list,delayed?[7,3,2.5,16,3,2.5,7]:[7,2.5,16,3,2.5,2.5,16,7]);
-      if(which==='pace'){const span=W-320,u=(t*50%(span*2));const fwd=u<span;p.x=100+(fwd?u:span*2-u);p.flip=fwd?1:-1;A.walk(t,p);props={suitcase:true};}
-      else if(which==='date'){const sx=W-70-2*44;seat(sx-10,G,false,'');A.sit(t,p);p.x=sx-10;p.y=G-26;p.flip=-1;p.eyes='closed';p.mouth='smile';p.head=-0.1;props={suitcaseAt:sx+30};
-        thought(Math.max(110,sx-180),124,180,104,sx-40,G-100,t,(x,y,w,h)=>miniPhoto(x,y,t,w,h),G-104);heartTimer+=dt;if(heartTimer>1.4){heartTimer=0;heartAt(sx-20,G-108);}}
-      else{p.x=cx-30;({watch:A.watch,jacks:A.jacks,idle:A.idle,wave:A.wave,slump:A.slump})[which](t,p);props={suitcaseAt:p.x+40};}
-      if(which!=='date')p.y=G-52+p.y;paging(t,G,p,dt);
-    }
-  }
-  else if(ph==='seated'||ph==='seated2'){const leg=ph==='seated2'?2:1;
+  if(ph==='seated'||ph==='seated2'){const leg=ph==='seated2'?2:1;
     ctx.save();ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(0,0,W,H);ctx.restore();ground(G);
     const fx_=cx-20;
     ctx.save();ctx.fillStyle='rgba(8,10,34,.9)';ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_+66,100,76,90,22):ctx.rect(fx_+66,100,76,90);ctx.fill();ctx.stroke();
