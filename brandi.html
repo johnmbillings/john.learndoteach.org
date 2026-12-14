@@ -267,8 +267,10 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
         <option value="lounge">Sky Club, on the phone</option>
         <option value="run">Running to B23</option>
         <option value="seated2">Seated for the last leg</option>
-        <option value="flight2">Flight 2: SLC to MSP</option>
-        <option value="landed">Landed in MSP</option>
+        <option value="flight2">Flight 2: asleep, dreaming of her</option>
+        <option value="lav">Flight 2: turbulence in the lav</option>
+        <option value="work">Flight 2: building the countdown</option>
+        <option value="landed">Landed in MSP, waiting for the Uber</option>
         <option value="back">Home. Counting to next time.</option>
       </select></label>
     </div>
@@ -397,7 +399,7 @@ $('#resetSecrets').addEventListener('click',()=>{found=new Set();try{localStorag
 let preview=null,previewBase=0,previewReal=0;
 function prevBase(v,T){
   const mid=(a,b)=>a+(b-a)/2;
-  return {seated:T.dep1-20*60000,flight1:mid(T.dep1,T.arr1),approach1:T.arr1-6*60000,layover:T.arr1+6*60000,lounge:mid(T.arr1,T.dep2),run:T.dep2-40*60000,seated2:T.dep2-20*60000,flight2:mid(T.dep2,T.arr2),descent2:T.arr2-5*60000,landed:T.arr2+Math.max(1,S.buffer/2)*60000,back:T.homeAt+200}[v];}
+  return {seated:T.dep1-20*60000,flight1:mid(T.dep1,T.arr1),approach1:T.arr1-6*60000,layover:T.arr1+6*60000,lounge:mid(T.arr1,T.dep2),run:T.dep2-40*60000,seated2:T.dep2-20*60000,flight2:mid(T.dep2,T.arr2)-30*60000,lav:mid(T.dep2,T.arr2),work:mid(T.dep2,T.arr2)+25*60000,descent2:T.arr2-5*60000,landed:T.arr2+Math.max(1,S.buffer/2)*60000,back:T.homeAt+200}[v];}
 prevSel.addEventListener('change',()=>{const T=times();const v=prevSel.value;preview=v||null;previewBase=prevBase(v,T)||0;previewReal=Date.now();$('#badge').classList.toggle('on',!!preview);lastPhase=null;});
 // ---------- Recap mode: the whole day replayed in order, for Brandi ----------
 const RECAP=[
@@ -408,9 +410,11 @@ const RECAP=[
   ['lounge','Sky Club in Salt Lake. Finally connecting on the phone with Cleveland Clinic.'],
   ['run','Call done. Running to gate B23. Some things do not change.'],
   ['seated2','Seated for the last leg. Main cabin. Still pouring.'],
-  ['flight2','Last leg to Minneapolis. Heart still in Santa Barbara.'],
+  ['flight2','Last leg. Middle seat, post-run, a little funky. Funkytown on. Asleep with you in his arms, dreaming of you in his hoodie. Just the hoodie.'],
+  ['lav','Seatbelt sign on. Turbulence. A lavatory the size of a phone booth, Push It on the headphones. Keeping it classy.'],
+  ['work','Back in the seat, Funkytown back on, building your sleeps countdown and picturing the reunion.'],
   ['descent2','Final descent into snow. Plane descending. Heart stays exactly where it was.'],
-  ['landed','Landed in Minneapolis. No fireworks. No palms. Snow, a suitcase, and eight days to count.'],
+  ['landed','Landed in Minneapolis. Snow, a suitcase, a black Tesla Model Y on its way. Y do we have to wait 8 days?'],
   ['back','Home. Counting down to December 22.']];
 let recap=false,recapIdx=0,recapPaused=false,recapTimer=null,recapAt=0;const RECAP_SECS=14;
 const recapBar=$('#recapBar');
@@ -1176,8 +1180,9 @@ function drawStage(t,dt,now,T,ph){
     const fx_=W<560?W-160:cx-20;
     const list=['recline','pour','recline','together','recline','text','recline','windowheart'];
     const approaching=now>=(leg===1?T.arr1:T.arr2)-30*60000;
-    const lav=leg===2&&!approaching&&LAV_ON;if(!lav)windowView(fx_+66,100,76,90,t,leg);
-    const work=leg===2&&!approaching&&!lav&&WORK_ON;const which=lav?'lav':work?'work':approaching?'groggy':subAnim(ph,t,dt,list,[40,10,40,16,40,5,40,6]);if(!lav){seat(fx_,G,leg===1,leg===1?'4D':'MIDDLE',which==='recline'?0.34:0);if(leg===2)stinky(fx_,G,t);}
+    const forced=preview==='lav'?'lav':preview==='work'?'work':preview==='flight2'?'recline':null;
+    const lav=forced?forced==='lav':(leg===2&&!approaching&&LAV_ON);if(!lav)windowView(fx_+66,100,76,90,t,leg);
+    const work=forced?forced==='work':(leg===2&&!approaching&&!lav&&WORK_ON);const which=lav?'lav':work?'work':approaching?'groggy':(forced==='recline'&&leg===2)?'recline':subAnim(ph,t,dt,list,[40,10,40,16,40,5,40,6]);if(!lav){seat(fx_,G,leg===1,leg===1?'4D':'MIDDLE',which==='recline'?0.34:0);if(leg===2)stinky(fx_,G,t);}
     A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;
     if(approaching){
       // city lights sliding past under the window, seat-belt sign, and the eternal question
@@ -1312,7 +1317,7 @@ function drawStage(t,dt,now,T,ph){
     ctx.save();ctx.fillStyle=C.muted;ctx.font='700 12px Nunito, sans-serif';ctx.textAlign='right';ctx.fillText('MSP  ->  BAGGAGE  ->  HOME   (heart: still in SBA)',W-14,28);ctx.restore();
     if(UBER_ON){
       // curb side at MSP: pickup sign, suitcase, phone out, and a black Tesla Model Y sliding in from the right
-      const px=W*0.36;const left=Math.max(0,UBER_AT-now),mins=Math.ceil(left/60000);
+      const px=W*0.36;const left=preview?Math.max(0,9000-(now-previewBase))*40:Math.max(0,UBER_AT-now),mins=Math.ceil(left/60000);
       ctx.save();ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(0,G-8,W,8);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px-70,G);ctx.lineTo(px-70,G-110);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.5)';ctx.strokeStyle=C.sky;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(px-110,G-140,80,30,5):ctx.rect(px-110,G-140,80,30);ctx.fill();ctx.stroke();ctx.fillStyle=C.sky;ctx.font='700 11px Fredoka, sans-serif';ctx.textAlign='center';ctx.fillText('RIDE PICKUP',px-70,G-121);ctx.restore();
       // the car: body, roof hump, wheels, headlights; it rolls in as the ETA drops and parks at the curb
       const u=1-clamp(left/360000,0,1);const carX=W+120-(W+120-(px+120))*(u<1?u*u*(3-2*u):1)+(u<1?Math.sin(t*2)*0:0);
@@ -1325,7 +1330,7 @@ function drawStage(t,dt,now,T,ph){
       A.idle(t,p);p.x=px;p.y=G-52;p.flip=1;p.ua[0]=0.8;p.fa[0]=2.5;p.head=0.35;p.phone=true;p.mouth=(t%7)<3?'flat':'smile';props={suitcaseAt:px-26,handle:'B'};
       // phone readout
       ctx.save();ctx.fillStyle='rgba(0,0,0,.55)';ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect?ctx.roundRect(px+30,G-104,150,34,8):ctx.rect(px+30,G-104,150,34);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='700 11px Nunito, sans-serif';ctx.fillText(left>0?'Uber  \u00b7  '+mins+' min':'Uber  \u00b7  arriving',px+40,G-90);ctx.fillStyle=C.muted;ctx.font='600 10px Nunito, sans-serif';ctx.fillText('black Tesla Model Y',px+40,G-77);ctx.restore();
-      speech(Math.max(120,px-90),G-176,'Y do we have to wait 8 days?',px-6,G-108,C.gold);
+      speech(Math.max(120,px-90),G-160,'Y do we have to wait 8 days?',px-6,G-108,C.gold);
       heartTimer+=dt;if(heartTimer>1.2){heartTimer=0;heartAt(px+8,G-120);}
     } else {
     p.x=W*0.38;A.walk(t,p,0.65,8,0.12);p.y=G-52+p.y;props={suitcase:true};p.mouth='flat';p.head=0.1;
@@ -1393,7 +1398,7 @@ function frame(nowP){
   if(lastPhase!==null&&sc!==lastPhase&&!preview){toast(PHASE_TITLE[sc],sc==='reunion'?'pink':'');}
   lastPhase=sc;
   const classyRow=$('#classyRow');if(classyRow.hidden!==(sc!=='lounge')){classyRow.hidden=(sc!=='lounge');if(classyRow.hidden&&classyOn)classyToggle();}
-  SONG=now>=T.arr1?((LAV_ON&&now<T.arr2-30*60000)?SONG3:SONG2):SONG1;
+  SONG=now>=T.arr1?((preview==='lav'||(!preview&&LAV_ON&&now<T.arr2-30*60000))?SONG3:SONG2):SONG1;
   const spotRow=$('#spotRow');const spotOn=SONG.on&&SONG.id&&(sc==='flight1'||sc==='flight2');if(spotOn&&spotRow.dataset.id!==SONG.id){spotRow.dataset.id=SONG.id;const lead=spotRow.querySelector('.spotLead');if(lead)lead.textContent=(SONG.playlist&&SONG!==SONG3)?'The song that started the playlist.':(SONG===SONG3?'Now playing in the lav: ':'Now playing for the middle seat: ')+SONG.title+', by '+SONG.artist.replace(/\.$/,'')+'.';spotRow.querySelector('iframe')?.remove();const fr=document.createElement('iframe');fr.src='https://open.spotify.com/embed/track/'+SONG.id+'?utm_source=generator&theme=0';const pl=spotRow.querySelector('.spotPl');if(pl){pl.hidden=!SONG.playlist;if(SONG.playlist)pl.href='https://open.spotify.com/playlist/'+SONG.playlist;pl.textContent=SONG===SONG3?'Open the Funky Flight Home playlist in Spotify':'Open the playlist built around it in Spotify';}fr.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';fr.loading='lazy';fr.title='Spotify player: '+SONG.title+' by '+SONG.artist;spotRow.prepend(fr);}spotRow.hidden=!spotOn;
   $('#phaseLine').innerHTML='Phase: <b>'+PHASE_TITLE[sc]+'</b>'+(recap?' <span style="color:var(--gold)">(recap)</span>':preview?' <span style="color:var(--gold)">(preview)</span>':'');
   renderCount(now,T);renderClocks(now,T);renderLegs(now,T,ph);renderPlane(now,T);
