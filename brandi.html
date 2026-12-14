@@ -1071,7 +1071,7 @@ function paging(t,G,p,dt,lines,per){const cyc=t%(per||26);lines=lines||[[3,8,'Pa
   if(L[0]>=12){p.eyes='wide';p.mouth='big';p.head=-0.1;heartTimer+=dt;if(heartTimer>0.4){heartTimer=0;heartAt(p.x+(Math.random()-.5)*30,G-120);}}else if(L[0]>=8){p.head=-0.15;p.eyes='open';}}
 const SONG1={title:"I'm Getting Ready",artist:'Michael Kiwanuka',id:'4Lj4pFnuVcg2PN6oGXjcAa',playlist:'6eomtPj51LB9ZfIMolwOVW',plName:'Soulful Late Night Warmth',on:true};
 /* Leg 2, middle seat, post-run: the song picked for smelling funky. */
-const SONG2={title:'Funkytown',artist:'Lipps Inc.',id:'0KQh7AuuZvpTKWhcJa8Pbr',playlist:'3dKK9gjln6r7IvJOVSKhqX',plName:'Funky Flight Home',on:true};
+const SONG2={title:'Funkytown',artist:'Lipps Inc.',id:'0KQh7AuuZvpTKWhcJa8Pbr',playlist:'7gWTfEoO8zI7q1VaGCEdJo',plName:'Funky Flight Home',on:true};
 let SONG=SONG1;let wantPhones=false;
 function headphones(hd,t){if(!hd)return;const [hx,hy]=hd,R=LEN.head+3;ctx.save();ctx.lineCap='round';ctx.strokeStyle='#0f1230';ctx.lineWidth=7;ctx.beginPath();ctx.arc(hx,hy+2,R,PI*1.05,PI*1.95);ctx.stroke();ctx.strokeStyle='#1DB954';ctx.lineWidth=4;ctx.beginPath();ctx.arc(hx,hy+2,R,PI*1.05,PI*1.95);ctx.stroke();
   for(const sx of [-1,1]){const cx_=hx+sx*(R-1),cy_=hy+4;ctx.fillStyle='#0f1230';ctx.strokeStyle='#1DB954';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(cx_,cy_,5.5,7,0,0,PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#1DB954';ctx.beginPath();ctx.ellipse(cx_,cy_,2,3,0,0,PI*2);ctx.fill();}ctx.restore();
