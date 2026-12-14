@@ -1073,7 +1073,8 @@ const SONG1={title:"I'm Getting Ready",artist:'Michael Kiwanuka',id:'4Lj4pFnuVcg
 /* Leg 2, middle seat, post-run: the song picked for smelling funky. */
 const SONG2={title:'Funkytown',artist:'Lipps Inc.',id:'0KQh7AuuZvpTKWhcJa8Pbr',playlist:'7gWTfEoO8zI7q1VaGCEdJo',plName:'Funky Flight Home',on:true};
 const SONG3={title:'Push It',artist:'Salt-N-Pepa',id:'2OvyGP2JLi2zKc7ch7HCWf',playlist:'7gWTfEoO8zI7q1VaGCEdJo',plName:'',on:true};
-const LAV_ON=true; // live: John is in the lav on leg 2
+const LAV_ON=false; // live: John was in the lav on leg 2 for a while
+const WORK_ON=true; // live: back in the seat, headphones on, building the sleeps countdown
 let SONG=SONG1;let wantPhones=false;
 function headphones(hd,t){if(!hd)return;const [hx,hy]=hd,R=LEN.head+3;ctx.save();ctx.lineCap='round';ctx.strokeStyle='#0f1230';ctx.lineWidth=7;ctx.beginPath();ctx.arc(hx,hy+2,R,PI*1.05,PI*1.95);ctx.stroke();ctx.strokeStyle='#1DB954';ctx.lineWidth=4;ctx.beginPath();ctx.arc(hx,hy+2,R,PI*1.05,PI*1.95);ctx.stroke();
   for(const sx of [-1,1]){const cx_=hx+sx*(R-1),cy_=hy+4;ctx.fillStyle='#0f1230';ctx.strokeStyle='#1DB954';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(cx_,cy_,5.5,7,0,0,PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#1DB954';ctx.beginPath();ctx.ellipse(cx_,cy_,2,3,0,0,PI*2);ctx.fill();}ctx.restore();
@@ -1175,7 +1176,7 @@ function drawStage(t,dt,now,T,ph){
     const list=['recline','pour','recline','together','recline','text','recline','windowheart'];
     const approaching=now>=(leg===1?T.arr1:T.arr2)-30*60000;
     const lav=leg===2&&!approaching&&LAV_ON;if(!lav)windowView(fx_+66,100,76,90,t,leg);
-    const which=lav?'lav':approaching?'groggy':subAnim(ph,t,dt,list,[40,10,40,16,40,5,40,6]);if(!lav){seat(fx_,G,leg===1,leg===1?'4D':'MIDDLE',which==='recline'?0.34:0);if(leg===2)stinky(fx_,G,t);}
+    const work=leg===2&&!approaching&&!lav&&WORK_ON;const which=lav?'lav':work?'work':approaching?'groggy':subAnim(ph,t,dt,list,[40,10,40,16,40,5,40,6]);if(!lav){seat(fx_,G,leg===1,leg===1?'4D':'MIDDLE',which==='recline'?0.34:0);if(leg===2)stinky(fx_,G,t);}
     A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;
     if(approaching){
       // city lights sliding past under the window, seat-belt sign, and the eternal question
@@ -1186,7 +1187,15 @@ function drawStage(t,dt,now,T,ph){
     }
     if(!approaching&&SONG.on){wantPhones=true;nowPlaying(14,G-(W<560?46:62),t);}
     if(which==='together'){ctx.save();ctx.fillStyle=C.coral;ctx.font='700 15px Caveat, cursive';ctx.globalAlpha=0.75+0.2*Math.sin(t*1.3);const lx=Math.min(fx_+66,W-124);ctx.fillText('already missing her.',lx,G-44);ctx.fillText('already planning the next one.',lx,G-28);ctx.font='700 11px Caveat, cursive';ctx.globalAlpha=0.6;ctx.fillText('(december 22. eight days.)',lx,G-14);ctx.restore();}
-    if(which==='lav'){
+    if(which==='work'){
+      // back in the middle seat, music on, phone out, building the sleeps countdown while imagining the reunion
+      p.ua=[0.85,0.7];p.fa=[2.45,2.5];p.head=0.42;p.phone=true;p.sparkPhone=true;p.mouth='smile';p.eyes=(t%5)<4.6?'open':'closed';
+      thought(Math.max(160,fx_-190),112,300,162,fx_-44,G-100,t,(x,y)=>miniReunion(x,y,t),G-60,1.7);
+      const nd=Math.max(0,NEXT-now);const sleeps=Math.floor(nd/86400000);
+      speech(Math.min(fx_+178,W-118),G-20,'Working on the sleeps countdown. '+sleeps+' to go.',fx_-10,G-82,C.gold);
+      heartTimer+=dt;if(heartTimer>2.2){heartTimer=0;heartAt(fx_-18,G-64);}
+    }
+    else if(which==='lav'){
       // a lavatory the size of a phone booth: door with OCCUPIED lit, steel bowl, basin, mirror
       const L=fx_-62,Rr=fx_+46,top=66;
       // turbulence: the stall judders, he bounces on the bowl, the seat-belt sign blinks
