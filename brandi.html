@@ -1094,8 +1094,8 @@ function drawStage(t,dt,now,T,ph){
     const leg=ph==='flight1'?1:2;
     ctx.save();ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(0,0,W,H);ctx.restore();ground(G);
     const fx_=W<560?W-160:cx-20;windowView(fx_+66,100,76,90,t,leg);seat(fx_,G,leg===1,leg===1?'4D':'MAIN');
-    const list=leg===1?['pour','together','text','pour','daydream','windowheart','pour','together','drink','pour']:['pour','together','sleep','pour','text','daydream','pour','together','windowheart','pour'];
-    const which=subAnim(ph,t,dt,list,leg===1?[12,20,5,12,8,6,12,20,4,12]:[12,20,8,12,5,8,12,20,6,12]);
+    const list=['recline','pour','recline','together','recline','text','recline','windowheart'];
+    const which=subAnim(ph,t,dt,list,[40,10,40,16,40,5,40,6]);
     A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;
     const approaching=now>=(leg===1?T.arr1:T.arr2)-30*60000;
     if(approaching){
@@ -1105,10 +1105,18 @@ function drawStage(t,dt,now,T,ph){
       const finalApp=now>=(leg===1?T.arr1:T.arr2)-10*60000;if(finalApp){p.y+=Math.sin(t*38)*0.9;p.x+=Math.sin(t*31)*0.5;if(leg===2){heartTimer+=dt;if(heartTimer>0.45){heartTimer=0;heartAt(fx_+6,G-96,Math.random()<0.3);}}}
       const q=(t%12);if(which!=='together'&&which!=='sleep'){p.head=0.35;p.eyes='wide';if(finalApp){if(q<5)speech(Math.max(120,fx_-50),Math.max(capBottom()+30,G-170),leg===2?'Plane descending. Heart stays in Santa Barbara.':'Landing gear down. Final approach.',fx_+8,G-128,C.gold);else if(q<9)speech(Math.max(120,fx_-50),Math.max(capBottom()+30,G-170),(leg===1?'Salt Lake in minutes. Walk, do not run.':'Minneapolis in minutes. Snow, probably.'),fx_+8,G-128,C.coral);}else{if(q<4)speech(Math.max(90,fx_-50),Math.max(capBottom()+30,G-170),'Are we there yet?',fx_+8,G-128,C.sky);else if(q<8)speech(Math.max(110,fx_-50),Math.max(capBottom()+30,G-170),leg===1?'Not yet. Approaching SLC.':'Almost. Approaching Minneapolis.',fx_+8,G-128,C.coral);}}
     }
-    if(!approaching&&SONG.on){wantPhones=which!=='sleep';nowPlaying(14,G-(W<560?46:62),t);}
+    if(!approaching&&SONG.on){wantPhones=true;nowPlaying(14,G-(W<560?46:62),t);}
     if(which==='together'){ctx.save();ctx.fillStyle=C.coral;ctx.font='700 15px Caveat, cursive';ctx.globalAlpha=0.75+0.2*Math.sin(t*1.3);const lx=Math.min(fx_+66,W-124);ctx.fillText('already missing her.',lx,G-44);ctx.fillText('already planning the next one.',lx,G-28);ctx.font='700 11px Caveat, cursive';ctx.globalAlpha=0.6;ctx.fillText('(december 22. eight days.)',lx,G-14);ctx.restore();}
-    if(which==='pour'){
-      // the requested scene: seated, hearts pouring out of his chest, missing her
+    if(which==='recline'){
+      // reclined, asleep, headphones on, Brandi (half there) asleep in his arms
+      p.lean=-0.32;p.head=-0.3+0.03*Math.sin(t*1.1);p.eyes='closed';p.mouth='smile';p.zz=!approaching;p.ua=[1.55,0.75];p.fa=[1.75,1.45];p.y+=6;p.beat=t*1.1;
+      const b=pose();A.sit(t,b);b.color=C.coral;b.hair=true;b.flip=-1;b.s=0.8;b.rot=-1.3;b.x=fx_+40;b.y=G-50+Math.sin(t*1.1)*1.2;b.lean=0.1;b.head=0.4;b.eyes='closed';b.mouth='smile';b.ua=[1.3,1.0];b.fa=[1.9,1.6];b.th=[0.9,0.5];b.sh=[1.3,1.1];
+      afterMain=()=>{ctx.save();ctx.globalAlpha=0.5;drawFigure(b);ctx.restore();};
+      thought(Math.max(160,fx_-190),112,300,162,fx_-44,G-100,t,(x,y,w,h)=>miniPhoto(x,y,t,w,h),G-60,1.7);
+      heartTimer+=dt;if(heartTimer>1.6){heartTimer=0;heartAt(fx_+20,G-100);}
+    }
+    else if(which==='pour'){
+      // seated, hearts pouring out of his chest, missing her
       p.head=0.12;p.eyes=(t%7)<0.8?'closed':'open';p.mouth='flat';p.ua=[0.9,0.8];p.fa=[1.7,1.6];p.beat=t*1.6;
       pourHearts(fx_,G,t,dt);
       thought(Math.max(160,fx_-190),112,300,162,fx_-44,G-100,t,(x,y,w,h)=>miniPhoto(x,y,t,w,h),G-60,1.7);
