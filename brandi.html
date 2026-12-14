@@ -766,7 +766,7 @@ function thought(x,y,w,h,fx,fy,t,inner,floor,kmax){
 }
 function miniHoodie(x,y,t){
   // Brandi in his hoodie, and nothing else: heather-grey hoodie down to mid-thigh, sleeves past her hands, bare legs, a wink
-  const b=mfig(C.coral,true,-1);A.idle(t,b);b.s=0.62;b.x=x+8;b.y=y+9;b.lean=0.06;b.head=-0.08;b.mouth='smile';b.eyes=(t%4)<0.5?'closed':'open';b.ua=[1.0,-0.5];b.fa=[-0.75,0.12];b.th=[0.12,-0.18];b.sh=[0.05,-0.05];
+  const b=mfig(C.coral,false,-1);A.idle(t,b);b.s=0.62;b.x=x+8;b.y=y+6;b.lean=0.06;b.head=-0.08;b.mouth='smile';b.eyes=(t%4)<0.5?'closed':'open';b.ua=[1.0,-0.5];b.fa=[-0.75,0.12];b.th=[0.12,-0.18];b.sh=[0.05,-0.05];
   const HG='#aab0c2',HD='#6e7490',HS='#8e94aa';
   const D=(a,l)=>[Math.sin(a)*l,Math.cos(a)*l];
   const S=[Math.sin(b.lean)*LEN.torso,-Math.cos(b.lean)*LEN.torso];
@@ -778,7 +778,7 @@ function miniHoodie(x,y,t){
   const ha=b.lean+b.head,hx=S[0]+Math.sin(ha)*(6+LEN.head),hy=S[1]-Math.cos(ha)*(6+LEN.head);
   ctx.save();local();
   // wipe the engine's profile head and hair; she faces us like the rest of her
-  ctx.fillStyle='#141846';ctx.beginPath();ctx.arc(hx,hy,LEN.head+10,0,PI*2);ctx.fill();ctx.fillRect(hx-26,hy+8,30,18);
+  ctx.fillStyle='#141846';ctx.beginPath();ctx.arc(hx,hy,LEN.head+4,0,PI*2);ctx.fill();
   // hood, down and bunched behind the neck
   ctx.fillStyle=HS;ctx.strokeStyle=HD;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(S[0],S[1]-4,17,8,0,0,PI*2);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(S[0]-16,S[1]-3);ctx.quadraticCurveTo(S[0]-30,S[1]+14,S[0]-13,S[1]+12);ctx.quadraticCurveTo(S[0]-12,S[1]+2,S[0]-16,S[1]-3);ctx.fill();ctx.stroke();
@@ -809,6 +809,12 @@ function miniHoodie(x,y,t){
   ctx.beginPath();ctx.arc(4.5,-2.5,1.8,0,PI*2);ctx.fill();
   ctx.beginPath();ctx.arc(0,2,4.5,.15*PI,.85*PI);ctx.stroke();
   ctx.restore();
+  // front-on feet: wipe the engine's sideways toes, redraw the shins, add two little ovals
+  ctx.lineWidth=4.2;ctx.lineCap='round';ctx.strokeStyle=C.coral;ctx.fillStyle=C.coral;
+  const ank=[0,1].map(i=>{const kn=D(b.th[i],LEN.th);const an=D(b.sh[i],LEN.sh);return[kn,[kn[0]+an[0],kn[1]+an[1]]];});
+  const ay=Math.max(ank[0][1][1],ank[1][1][1]);ctx.fillStyle='#141846';ctx.fillRect(-16,Math.min(ank[0][1][1],ank[1][1][1])-3,30,ay+6-Math.min(ank[0][1][1],ank[1][1][1]));
+  ctx.fillStyle=C.coral;for(const i of [1,0]){ctx.globalAlpha=i?0.7:1;const[kn,an]=ank[i];ctx.beginPath();ctx.moveTo(kn[0],kn[1]);ctx.lineTo(an[0],an[1]);ctx.stroke();ctx.beginPath();ctx.ellipse(an[0],an[1]+2.5,6,3,0,0,PI*2);ctx.fill();}
+  ctx.globalAlpha=1;
   ctx.restore();
   ctx.save();ctx.fillStyle=C.coral;const k=0.9+0.15*Math.sin(t*5);heartPath(ctx,x+28,y-22,6*k);ctx.fill();heartPath(ctx,x-24,y-14,4);ctx.fill();
   ctx.font='700 13px Caveat, cursive';ctx.textAlign='center';ctx.fillText('my hoodie.',x-52,y-2);ctx.fillText('nothing else.',x-52,y+14);ctx.restore();}
