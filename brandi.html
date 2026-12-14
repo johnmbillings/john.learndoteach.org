@@ -236,7 +236,7 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
     </div>
     <div class="leg lay" id="layover">Layover in Salt Lake City</div>
     <div class="leg" id="leg2">
-      <div class="fl">DL 2924 <small>Delta &middot; Main Cabin, seat TBD. The upgrade went to the way out. Fair.</small></div>
+      <div class="fl">DL 2924 <small>Delta &middot; Main Cabin, middle seat. The upgrade went to the way out. Fair.</small></div>
       <span class="pill" id="pill2">Upcoming</span>
       <div class="tm" id="tm2"></div>
     </div>
@@ -1023,6 +1023,10 @@ function nowPlaying(x,y,t){ctx.save();const k=W<560?0.72:1;ctx.translate(x,y);ct
   ctx.fillStyle='#1DB954';ctx.beginPath();ctx.arc(x+20,y+22,11,0,PI*2);ctx.fill();ctx.strokeStyle='#0a0c1a';ctx.lineWidth=2;ctx.lineCap='round';for(let k=0;k<3;k++){const w=8-k*1.6,yy=y+17+k*4.5;ctx.beginPath();ctx.moveTo(x+20-w,yy+1);ctx.quadraticCurveTo(x+20,yy-2.5,x+20+w,yy+0.5);ctx.stroke();}
   ctx.fillStyle='rgba(255,255,255,.5)';ctx.font='700 7px Nunito, sans-serif';const pl=SONG.plName;ctx.fillText(pl?'SPOTIFY  \u00b7  PLAYLIST':'LISTENING ON SPOTIFY',x+38,y+12);ctx.fillStyle='#fff';ctx.font='700 12px Nunito, sans-serif';ctx.fillText(pl||SONG.title,x+38,y+26);ctx.fillStyle='rgba(255,255,255,.65)';ctx.font='600 10px Nunito, sans-serif';ctx.fillText(pl?'built around '+SONG.title:SONG.artist,x+38,y+38);
   ctx.fillStyle='#1DB954';for(let k=0;k<4;k++){const h=4+6*Math.abs(Math.sin(t*5+k*1.3));ctx.fillRect(x+cw-26+k*5,y+32-h,3,h);}ctx.restore();}
+function stinky(fx,G,t){
+  // middle seat after the run: a neighbour on each side leaning away, and a few polite stink lines
+  for(const side of[-1,1]){const g=pose();A.sit(t+side,g);g.color=C.grey;g.x=fx+side*46;g.y=G-26;g.flip=side;g.lean=0.28;g.head=-0.1;g.mouth='flat';g.eyes=(t%3)<0.2?'closed':'open';g.ua=[0.3,2.2];g.fa=[1.4,-2.3];drawFigure(g);}
+  ctx.save();ctx.strokeStyle='rgba(180,220,140,.55)';ctx.lineWidth=2;ctx.lineCap='round';for(let k=0;k<3;k++){const u=((t*0.35+k*0.33)%1);const x=fx+6+(k-1)*9,y0=G-74;ctx.globalAlpha=0.6*(1-u);ctx.beginPath();ctx.moveTo(x,y0-u*30);ctx.quadraticCurveTo(x+5,y0-6-u*30,x,y0-12-u*30);ctx.quadraticCurveTo(x-5,y0-18-u*30,x,y0-24-u*30);ctx.stroke();}ctx.restore();}
 function pourHearts(fx,G,t,dt,rate){heartTimer+=dt;if(heartTimer>(rate||0.09)){heartTimer=0;heartAt(fx+2+(Math.random()-.5)*12,G-92+(Math.random()-.5)*8,Math.random()<0.18);}
   ctx.save();ctx.fillStyle=C.coral;ctx.globalAlpha=0.35+0.3*Math.abs(Math.sin(t*3.2));heartPath(ctx,fx+4,G-90,9+2*Math.abs(Math.sin(t*3.2)));ctx.fill();ctx.restore();}
 function snow(t,G,w){w=w||W;ctx.save();ctx.fillStyle='rgba(255,255,255,.8)';for(let k=0;k<(w<200?22:70);k++){const sp=16+(k*7)%22;const x=(((k*97)%w)+Math.sin(t*0.8+k)*12+w)%w;const y=((t*sp+k*53)%(G+16))-8;ctx.globalAlpha=0.3+0.5*((k*13)%10)/10;ctx.beginPath();ctx.arc(x,y,1+(k%3)*0.6,0,PI*2);ctx.fill();}ctx.restore();}
@@ -1051,12 +1055,12 @@ function greyFig(x,G,t,i){const p=pose();A.shuffle(t+i*1.3,p);p.x=x;p.y=G;p.colo
 
 const CAPS={
   seated:['Sitting on the plane with hearts pouring out of my chest, missing Brandi.','In 4D. Boarding continues around you. The hearts do not stop.','Door closes soon. Then two hours of sky between you and her, growing.','Phone on airplane mode. Heart refuses.','Counting already: eight days to December 22.'],
-  seated2:['Seated for the last leg. Main cabin. Hearts still pouring.','Overhead bins closing. Heart staying open.','Two and a half hours to Minneapolis. Snow is waiting. Brandi is not. That is the problem.','Door closes soon. Then the last leg home. Home is a strong word today.'],
+  seated2:['Seated for the last leg. Middle seat. Hearts still pouring.','A lot of \u201cexercise\u201d and no time to shower. The neighbours have noticed. Politely.','Middle seat, post-run. Elbows in. Arms down. Especially down.','Overhead bins closing. Heart staying open. Armpits, less so.','Two and a half hours to Minneapolis. Snow is waiting. Brandi is not. That is the problem.','Door closes soon. Then the last leg home. Home is a strong word today.'],
   flight1:['Wheels up. Santa Barbara is already behind you. It should not be.','Hearts pouring out of your chest, somewhere over the Mojave.','Empty seat next to you. In your head: Brandi in it. Planning December 22.','Headphones in. {PL}. It started with {SONG}.','Ginger ale, no ice. The ritual. Less fun eastbound.','Two hours to Salt Lake. Brandi getting farther at 500 miles an hour. Rude.','The desert is down there, pretending to be the coast.','Eight days. You can do eight days. You did two weeks once.'],
   layover:['Salt Lake City. {LAY}. No sprint this time. Nothing to sprint toward.','Walking slowly on purpose. Every step is a step farther. Walk slowly.','Pretzel. There is time for a pretzel. There is time for two.','Time zone number two. Your watch is lying. Your heart is on Pacific.','Phone out. Her name. Typing, deleting, typing. Send it.','Last leg boards 35 minutes before departure. Gate is on the board.','In your head the whole walk: the Mission Inn, the hearts, the couch.'],
   lounge:['Sky Club, SLC. Finally connecting with Cleveland Clinic.','Phone to ear. Chomps in the other hand. Multitasking.','Lounge chair. Decent coffee. A call that took the whole morning to land.','Heart still on Pacific time. Phone on hold music.','Boarding at B23 later. Walk, do not run. Finish the call first.'],
   run:['Call done. Running to B23. Some things do not change.','Hips: rather sore. Noted. Running anyway.','Suitcase wheels screaming. Hips filing a complaint of their own.','A radiologist running on sore hips. He knows exactly what that is. He is not stopping to look.','Sky Club to B concourse. Personal best, second attempt.','Boarding closes '+'{BC2}'+'. You will make it. You always do.','Every stride is a stride toward snow. Run anyway.'],
-  flight2:['Last leg. Main cabin. The heart stayed in first class, in Santa Barbara.','Below you: Wyoming, then the plains, then snow.','Headphones in. {PL}. The playlist knows.','Nap if you want. The plane knows the way. The heart does not need to come.','Hearts still pouring. The flight attendant has not said anything.','Eight days. Write it on your hand if you have to.','Last text before landing: miss you. Not news. Still true.'],
+  flight2:['Last leg. Middle seat. The heart stayed in first class, in Santa Barbara.','Two neighbours, one post-run radiologist, zero showers. Two and a half hours.','Below you: Wyoming, then the plains, then snow.','Headphones in. {PL}. The playlist knows.','Nap if you want. The plane knows the way. The heart does not need to come.','Hearts still pouring. The flight attendant has not said anything.','Eight days. Write it on your hand if you have to.','Last text before landing: miss you. Not news. Still true.'],
   landed:['Landed in Minneapolis. No fireworks. No palms. Snow.','Walk slowly. There is nobody at the curb this time. Fine, walk normally.','Coat on. The heart is still in a T-shirt in Santa Barbara.','Baggage claim. Then home. Then the countdown to December 22.'],
   back:['Home. Sort of. The important part is still in Santa Barbara.','Suitcase unpacked. Heart not.','Eight days. The countdown at the top of the page is already running.','Snow outside. The Mission Inn photo on the phone. Repeat.','Monday. Just a Monday. But December 22 is a Tuesday, and that one counts.']
 };
@@ -1099,10 +1103,11 @@ function drawStage(t,dt,now,T,ph){
     ctx.fillStyle='rgba(255,255,255,.1)';ctx.fillRect(fx_+70,120,68,46);for(let k=0;k<5;k++){ctx.fillStyle=(Math.floor(t*0.7+k)%3===0)?'rgba(255,220,120,.7)':'rgba(255,220,120,.35)';ctx.fillRect(fx_+76+k*12,130,7,9);ctx.fillRect(fx_+76+k*12,146,7,9);}
     ctx.fillStyle=(t%1.2)<0.6?C.coral:'rgba(255,111,145,.2)';ctx.beginPath();ctx.arc(fx_+128,112,3,0,PI*2);ctx.fill();ctx.restore();ctx.restore();
     for(let i=0;i<3;i++){const gx=W+40-((t*22+i*150)%(W+120));const g=pose();A.shuffle(t+i*1.3,g);g.x=gx;g.y=G-52+g.y;g.flip=-1;g.color=C.grey;g.mouth='flat';g.ua[0]=1.3;g.fa[0]=1.2;drawFigure(g);suitcase(gx+18,G,null);}
-    seat(fx_,G,leg===1,leg===1?'4D':'MAIN');A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;p.mouth='flat';p.head=0.12;p.eyes=(t%7)<0.8?'closed':'open';p.beat=t*1.6;
+    seat(fx_,G,leg===1,leg===1?'4D':'MIDDLE');A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;p.mouth='flat';p.head=0.12;p.eyes=(t%7)<0.8?'closed':'open';p.beat=t*1.6;
+    if(leg===2){stinky(fx_,G,t);p.ua=[0.35,0.3];p.fa=[0.6,0.55];p.lean=0.02;}
     pourHearts(fx_,G,t,dt);
     thought(Math.max(160,fx_-190),112,300,162,fx_-44,G-100,t,(x,y,w,h)=>miniPhoto(x,y,t,w,h),G-60,1.7);
-    const q=t%12;if(q<4.5)speech(Math.max(100,fx_-50),Math.max(capBottom()+30,G-170),'Missing you already.',fx_+8,G-128,C.coral);else if(q<8)speech(Math.max(100,fx_-50),Math.max(capBottom()+30,G-170),leg===1?'Hearts pouring out. Cannot stop them.':'Eight days. Then back.',fx_+8,G-128,C.gold);
+    const q=t%14;if(q<4)speech(Math.max(100,fx_-50),Math.max(capBottom()+30,G-170),'Missing you already.',fx_+8,G-128,C.coral);else if(q<7.5)speech(Math.max(100,fx_-50),Math.max(capBottom()+30,G-170),leg===1?'Hearts pouring out. Cannot stop them.':'Middle seat. Post-run. Sorry.',fx_+8,G-128,C.gold);else if(leg===2&&q<11)speech(Math.max(100,fx_-50),Math.max(capBottom()+30,G-170),'No time to shower. Exercise.',fx_+8,G-128,C.sky);
   }
   else if(ph==='flight1'||ph==='flight2'){
     const leg=ph==='flight1'?1:2;
@@ -1110,7 +1115,7 @@ function drawStage(t,dt,now,T,ph){
     const fx_=W<560?W-160:cx-20;windowView(fx_+66,100,76,90,t,leg);
     const list=['recline','pour','recline','together','recline','text','recline','windowheart'];
     const approaching=now>=(leg===1?T.arr1:T.arr2)-30*60000;
-    const which=approaching?'groggy':subAnim(ph,t,dt,list,[40,10,40,16,40,5,40,6]);seat(fx_,G,leg===1,leg===1?'4D':'MAIN',which==='recline'?0.34:0);
+    const which=approaching?'groggy':subAnim(ph,t,dt,list,[40,10,40,16,40,5,40,6]);seat(fx_,G,leg===1,leg===1?'4D':'MIDDLE',which==='recline'?0.34:0);if(leg===2)stinky(fx_,G,t);
     A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;
     if(approaching){
       // city lights sliding past under the window, seat-belt sign, and the eternal question
@@ -1170,7 +1175,7 @@ function drawStage(t,dt,now,T,ph){
     const px=600-off*0.5%W;ctx.fillStyle='rgba(255,207,92,.15)';ctx.fillRect(px,G-60,70,60);ctx.fillStyle=C.gold;ctx.font='700 11px Nunito, sans-serif';ctx.fillText(sprint?'NO TIME':'PRETZELS',px+6,G-66);
     if(sprint){ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;for(let k=0;k<6;k++){const lx=((k*137+t*900)%(W+80))-40;const ly=G-40-(k*23)%90;ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(lx+26,ly);ctx.stroke();}}
     ctx.restore();
-    board(W-190,14,[['DL2924  MSP  '+fmtT(T.dep2,TZ.SLC),C.gold],[T.b.cancelled?'CANCELLED':DD.d2>=5?'DELAYED +'+DD.d2+' MIN':brd&&Math.floor(t*2)%2?'BOARDING':'ON TIME',T.b.cancelled||DD.d2>=5?C.coral:brd?C.gold:C.sky],['GATE '+(T.b.og||'TBD')+'  SEAT TBD  MAIN',C.muted]]);
+    board(W-190,14,[['DL2924  MSP  '+fmtT(T.dep2,TZ.SLC),C.gold],[T.b.cancelled?'CANCELLED':DD.d2>=5?'DELAYED +'+DD.d2+' MIN':brd&&Math.floor(t*2)%2?'BOARDING':'ON TIME',T.b.cancelled||DD.d2>=5?C.coral:brd?C.gold:C.sky],['GATE '+(T.b.og||'TBD')+'  MIDDLE SEAT  MAIN',C.muted]]);
     const which=sprint?'run':subAnim(ph,t,dt,['walk','watch','walk','phone','walk','slump'],[8,2.5,8,7,8,delayed?3:0.01]);
     p.x=sprint?Math.min(W*0.5,W-150):W*0.42;
     if(which==='run'){A.run(t,p);p.lean=0.4;p.eyes='wide';p.mouth='big';props={suitcase:true,bounce:true};
