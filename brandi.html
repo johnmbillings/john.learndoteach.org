@@ -1075,6 +1075,7 @@ const SONG2={title:'Funkytown',artist:'Lipps Inc.',id:'0KQh7AuuZvpTKWhcJa8Pbr',p
 const SONG3={title:'Push It',artist:'Salt-N-Pepa',id:'2OvyGP2JLi2zKc7ch7HCWf',playlist:'7gWTfEoO8zI7q1VaGCEdJo',plName:'',on:true};
 const LAV_ON=false; // live: John was in the lav on leg 2 for a while
 const WORK_ON=true; // live: back in the seat, headphones on, building the sleeps countdown
+const UBER_ON=true,UBER_AT=Date.UTC(2026,11,14,20,37); // live: curb at MSP, black Tesla Model Y on its way
 let SONG=SONG1;let wantPhones=false;
 function headphones(hd,t){if(!hd)return;const [hx,hy]=hd,R=LEN.head+3;ctx.save();ctx.lineCap='round';ctx.strokeStyle='#0f1230';ctx.lineWidth=7;ctx.beginPath();ctx.arc(hx,hy+2,R,PI*1.05,PI*1.95);ctx.stroke();ctx.strokeStyle='#1DB954';ctx.lineWidth=4;ctx.beginPath();ctx.arc(hx,hy+2,R,PI*1.05,PI*1.95);ctx.stroke();
   for(const sx of [-1,1]){const cx_=hx+sx*(R-1),cy_=hy+4;ctx.fillStyle='#0f1230';ctx.strokeStyle='#1DB954';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(cx_,cy_,5.5,7,0,0,PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#1DB954';ctx.beginPath();ctx.ellipse(cx_,cy_,2,3,0,0,PI*2);ctx.fill();}ctx.restore();
@@ -1307,11 +1308,30 @@ function drawStage(t,dt,now,T,ph){
   }
   else if(ph==='landed'){
     ground(G);snow(t,G);
-    ctx.save();ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=3;const off=(t*70)%W;for(let i=-1;i<4;i++){const x=i*260-off+W;ctx.beginPath();ctx.moveTo(x,G);ctx.lineTo(x,G-120);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(x-30,G-150,60,30);ctx.fillStyle=C.sky;ctx.font='700 12px Fredoka, sans-serif';ctx.fillText(['BAGGAGE','EXIT','TAXI','HOME'][((i+5)%4)],x-26,G-130);}ctx.restore();
+    if(!UBER_ON){ctx.save();ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=3;const off=(t*70)%W;for(let i=-1;i<4;i++){const x=i*260-off+W;ctx.beginPath();ctx.moveTo(x,G);ctx.lineTo(x,G-120);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(x-30,G-150,60,30);ctx.fillStyle=C.sky;ctx.font='700 12px Fredoka, sans-serif';ctx.fillText(['BAGGAGE','EXIT','TAXI','HOME'][((i+5)%4)],x-26,G-130);}ctx.restore();}
     ctx.save();ctx.fillStyle=C.muted;ctx.font='700 12px Nunito, sans-serif';ctx.textAlign='right';ctx.fillText('MSP  ->  BAGGAGE  ->  HOME   (heart: still in SBA)',W-14,28);ctx.restore();
+    if(UBER_ON){
+      // curb side at MSP: pickup sign, suitcase, phone out, and a black Tesla Model Y sliding in from the right
+      const px=W*0.36;const left=Math.max(0,UBER_AT-now),mins=Math.ceil(left/60000);
+      ctx.save();ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(0,G-8,W,8);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px-70,G);ctx.lineTo(px-70,G-110);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.5)';ctx.strokeStyle=C.sky;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(px-110,G-140,80,30,5):ctx.rect(px-110,G-140,80,30);ctx.fill();ctx.stroke();ctx.fillStyle=C.sky;ctx.font='700 11px Fredoka, sans-serif';ctx.textAlign='center';ctx.fillText('RIDE PICKUP',px-70,G-121);ctx.restore();
+      // the car: body, roof hump, wheels, headlights; it rolls in as the ETA drops and parks at the curb
+      const u=1-clamp(left/360000,0,1);const carX=W+120-(W+120-(px+120))*(u<1?u*u*(3-2*u):1)+(u<1?Math.sin(t*2)*0:0);
+      ctx.save();ctx.translate(carX,G-6);ctx.fillStyle='#0b0d1c';ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.5;ctx.lineJoin='round';
+      ctx.beginPath();ctx.moveTo(-70,0);ctx.lineTo(-74,-20);ctx.quadraticCurveTo(-70,-30,-50,-32);ctx.quadraticCurveTo(-30,-54,10,-54);ctx.quadraticCurveTo(50,-54,66,-34);ctx.quadraticCurveTo(76,-28,74,-16);ctx.lineTo(70,0);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='rgba(170,200,255,.25)';ctx.beginPath();ctx.moveTo(-44,-32);ctx.quadraticCurveTo(-28,-50,10,-50);ctx.quadraticCurveTo(46,-50,58,-34);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#0b0d1c';for(const wx of[-44,46]){ctx.beginPath();ctx.arc(wx,0,13,0,PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(wx,0,6,0,PI*2);ctx.fill();ctx.fillStyle='#0b0d1c';}
+      ctx.fillStyle=(t%1)<0.5||u>=1?'rgba(255,240,200,.95)':'rgba(255,240,200,.6)';ctx.fillRect(-76,-24,8,5);ctx.fillStyle='rgba(255,80,80,.9)';ctx.fillRect(68,-24,8,5);
+      ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='700 12px Fredoka, sans-serif';ctx.textAlign='center';ctx.fillText('Y',-56,-8);ctx.textAlign='left';ctx.restore();
+      A.idle(t,p);p.x=px;p.y=G-52;p.flip=1;p.ua[0]=0.8;p.fa[0]=2.5;p.head=0.35;p.phone=true;p.mouth=(t%7)<3?'flat':'smile';props={suitcaseAt:px-26,handle:'B'};
+      // phone readout
+      ctx.save();ctx.fillStyle='rgba(0,0,0,.55)';ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect?ctx.roundRect(px+30,G-104,150,34,8):ctx.rect(px+30,G-104,150,34);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.font='700 11px Nunito, sans-serif';ctx.fillText(left>0?'Uber  \u00b7  '+mins+' min':'Uber  \u00b7  arriving',px+40,G-90);ctx.fillStyle=C.muted;ctx.font='600 10px Nunito, sans-serif';ctx.fillText('black Tesla Model Y',px+40,G-77);ctx.restore();
+      speech(Math.max(120,px-90),G-176,'Y do we have to wait 8 days?',px-6,G-108,C.gold);
+      heartTimer+=dt;if(heartTimer>1.2){heartTimer=0;heartAt(px+8,G-120);}
+    } else {
     p.x=W*0.38;A.walk(t,p,0.65,8,0.12);p.y=G-52+p.y;props={suitcase:true};p.mouth='flat';p.head=0.1;
     heartTimer+=dt;if(heartTimer>0.8){heartTimer=0;heartAt(p.x+10,G-125);}
     thought(Math.max(110,p.x-150),112,180,104,p.x-28,G-98,t,(x,y,w,h)=>miniPhoto(x,y,t,w,h),G-104);
+    }
   }
   else if(ph==='back'){
     ground(G);
