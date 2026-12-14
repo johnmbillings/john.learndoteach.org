@@ -1072,6 +1072,8 @@ function paging(t,G,p,dt,lines,per){const cyc=t%(per||26);lines=lines||[[3,8,'Pa
 const SONG1={title:"I'm Getting Ready",artist:'Michael Kiwanuka',id:'4Lj4pFnuVcg2PN6oGXjcAa',playlist:'6eomtPj51LB9ZfIMolwOVW',plName:'Soulful Late Night Warmth',on:true};
 /* Leg 2, middle seat, post-run: the song picked for smelling funky. */
 const SONG2={title:'Funkytown',artist:'Lipps Inc.',id:'0KQh7AuuZvpTKWhcJa8Pbr',playlist:'7gWTfEoO8zI7q1VaGCEdJo',plName:'Funky Flight Home',on:true};
+const SONG3={title:'Push It',artist:'Salt-N-Pepa',id:'2OvyGP2JLi2zKc7ch7HCWf',playlist:'',plName:'',on:true};
+const LAV_ON=true; // live: John is in the lav on leg 2
 let SONG=SONG1;let wantPhones=false;
 function headphones(hd,t){if(!hd)return;const [hx,hy]=hd,R=LEN.head+3;ctx.save();ctx.lineCap='round';ctx.strokeStyle='#0f1230';ctx.lineWidth=7;ctx.beginPath();ctx.arc(hx,hy+2,R,PI*1.05,PI*1.95);ctx.stroke();ctx.strokeStyle='#1DB954';ctx.lineWidth=4;ctx.beginPath();ctx.arc(hx,hy+2,R,PI*1.05,PI*1.95);ctx.stroke();
   for(const sx of [-1,1]){const cx_=hx+sx*(R-1),cy_=hy+4;ctx.fillStyle='#0f1230';ctx.strokeStyle='#1DB954';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(cx_,cy_,5.5,7,0,0,PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#1DB954';ctx.beginPath();ctx.ellipse(cx_,cy_,2,3,0,0,PI*2);ctx.fill();}ctx.restore();
@@ -1169,21 +1171,42 @@ function drawStage(t,dt,now,T,ph){
   else if(ph==='flight1'||ph==='flight2'){
     const leg=ph==='flight1'?1:2;
     ctx.save();ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(0,0,W,H);ctx.restore();ground(G);
-    const fx_=W<560?W-160:cx-20;windowView(fx_+66,100,76,90,t,leg);
+    const fx_=W<560?W-160:cx-20;
     const list=['recline','pour','recline','together','recline','text','recline','windowheart'];
     const approaching=now>=(leg===1?T.arr1:T.arr2)-30*60000;
-    const which=approaching?'groggy':subAnim(ph,t,dt,list,[40,10,40,16,40,5,40,6]);seat(fx_,G,leg===1,leg===1?'4D':'MIDDLE',which==='recline'?0.34:0);if(leg===2)stinky(fx_,G,t);
+    const lav=leg===2&&!approaching&&LAV_ON;if(!lav)windowView(fx_+66,100,76,90,t,leg);
+    const which=lav?'lav':approaching?'groggy':subAnim(ph,t,dt,list,[40,10,40,16,40,5,40,6]);if(!lav){seat(fx_,G,leg===1,leg===1?'4D':'MIDDLE',which==='recline'?0.34:0);if(leg===2)stinky(fx_,G,t);}
     A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;
     if(approaching){
       // city lights sliding past under the window, seat-belt sign, and the eternal question
-      if(leg===2){ctx.save();ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_+66,100,76,90,18):ctx.rect(fx_+66,100,76,90);ctx.clip();const rise=(leg===2&&now>=T.arr2-10*60000)?Math.min(36,(now-(T.arr2-10*60000))/600000*36):0;ctx.fillStyle='rgba(20,16,40,.8)';ctx.fillRect(fx_+66,150-rise,76,40+rise);for(let k=0;k<18;k++){const lx=fx_+66+(((k*23-t*14)%76+76)%76),ly=156-rise+(k*7)%30;ctx.fillStyle=k%3?'rgba(255,220,140,.85)':'rgba(255,160,120,.85)';ctx.fillRect(lx,ly,2,2);}ctx.restore();}
+      if(leg===2){ctx.save();ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_+66,100,76,90,18):ctx.rect(fx_+66,100,76,90);ctx.clip();const rise=(leg===2&&now>=T.arr2-10*60000)?Math.min(36,(now-(T.arr2-10*60000))/600000*36):0;ctx.fillStyle='rgba(236,240,248,.9)';ctx.fillRect(fx_+66,152-rise,76,40+rise);ctx.fillStyle='rgba(60,70,100,.7)';for(let k=0;k<14;k++){const lx=fx_+66+(((k*29-t*14)%76+76)%76),ly=160-rise+(k*9)%26;ctx.fillRect(lx,ly,k%4?2:5,k%4?3:2);}ctx.restore();}
       ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';ctx.strokeStyle=(t%1.4)<0.7?C.gold:'rgba(255,207,92,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_+66,74,76,18,5):ctx.rect(fx_+66,74,76,18);ctx.fill();ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='700 9px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('FASTEN SEAT BELT',fx_+104,86);ctx.restore();
       const finalApp=now>=(leg===1?T.arr1:T.arr2)-10*60000;if(finalApp){p.y+=Math.sin(t*38)*0.9;p.x+=Math.sin(t*31)*0.5;if(leg===2){heartTimer+=dt;if(heartTimer>0.45){heartTimer=0;heartAt(fx_+6,G-96,Math.random()<0.3);}}}
       const q=(t%18);if(leg===1){if(q<4.5)speech(Math.max(120,fx_-50),Math.max(capBottom()+30,G-170),'Chomps. From Brandi.',fx_+8,G-128,C.gold);else if(q<9)speech(Math.max(120,fx_-50),Math.max(capBottom()+30,G-170),'Teary. Thankful. Both.',fx_+8,G-128,C.coral);else if(q<13.5)speech(Math.max(120,fx_-50),Math.max(capBottom()+30,G-170),finalApp?'Woke up still reaching for her.':'Still approaching SLC. Wrong city.',fx_+8,G-128,C.sky);}else if(finalApp){if(q<4.5)speech(Math.max(120,fx_-50),Math.max(capBottom()+30,G-170),'Plane descending. Heart stays in Santa Barbara.',fx_+8,G-128,C.gold);else if(q<9)speech(Math.max(120,fx_-50),Math.max(capBottom()+30,G-170),'Minneapolis in minutes. Snow, probably.',fx_+8,G-128,C.coral);}else{if(q<4)speech(Math.max(90,fx_-50),Math.max(capBottom()+30,G-170),'Mm. Where are we?',fx_+8,G-128,C.sky);else if(q<8)speech(Math.max(110,fx_-50),Math.max(capBottom()+30,G-170),'Almost. Approaching Minneapolis.',fx_+8,G-128,C.coral);}
     }
     if(!approaching&&SONG.on){wantPhones=true;nowPlaying(14,G-(W<560?46:62),t);}
     if(which==='together'){ctx.save();ctx.fillStyle=C.coral;ctx.font='700 15px Caveat, cursive';ctx.globalAlpha=0.75+0.2*Math.sin(t*1.3);const lx=Math.min(fx_+66,W-124);ctx.fillText('already missing her.',lx,G-44);ctx.fillText('already planning the next one.',lx,G-28);ctx.font='700 11px Caveat, cursive';ctx.globalAlpha=0.6;ctx.fillText('(december 22. eight days.)',lx,G-14);ctx.restore();}
-    if(which==='recline'){
+    if(which==='lav'){
+      // a lavatory the size of a phone booth: door with OCCUPIED lit, steel bowl, basin, mirror
+      const L=fx_-62,Rr=fx_+46,top=66;
+      ctx.save();ctx.fillStyle='rgba(255,255,255,.06)';ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(L,top,Rr-L,G-top,[10,10,0,0]):ctx.rect(L,top,Rr-L,G-top);ctx.fill();ctx.stroke();
+      // door, slightly ajar line, handle, lock
+      ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(L+4,top+30,22,G-top-30);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;ctx.strokeRect(L+4,top+30,22,G-top-30);ctx.fillStyle=C.muted;ctx.fillRect(L+20,G-70,4,10);
+      // OCCUPIED sign
+      const blink=(t%1.6)<1.1;ctx.fillStyle='rgba(0,0,0,.5)';ctx.strokeStyle=blink?'#ff5c5c':'rgba(255,92,92,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(L+2,top+6,Rr-L-4,18,5):ctx.rect(L+2,top+6,Rr-L-4,18);ctx.fill();ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='700 9px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('OCCUPIED',(L+Rr)/2,top+19);ctx.textAlign='left';
+      // basin with tap and the mirror above it
+      ctx.fillStyle='rgba(255,255,255,.14)';ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(Rr-26,top+62,22,14,[3,3,8,8]):ctx.rect(Rr-26,top+62,22,14);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(Rr-15,top+62);ctx.lineTo(Rr-15,top+54);ctx.lineTo(Rr-9,top+54);ctx.stroke();
+      ctx.fillStyle='rgba(170,200,255,.18)';ctx.strokeStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.roundRect?ctx.roundRect(Rr-28,top+28,26,22,3):ctx.rect(Rr-28,top+28,26,22);ctx.fill();ctx.stroke();
+      // paper roll and the tiny cup dispenser
+      ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(Rr-10,G-44,5,0,PI*2);ctx.fill();ctx.fillStyle='#141846';ctx.beginPath();ctx.arc(Rr-10,G-44,1.6,0,PI*2);ctx.fill();
+      // the steel bowl he sits on
+      ctx.fillStyle='rgba(200,210,230,.35)';ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2.5;ctx.beginPath();ctx.roundRect?ctx.roundRect(fx_-30,G-28,44,10,4):ctx.rect(fx_-30,G-28,44,10);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(fx_-24,G-18);ctx.lineTo(fx_-20,G);ctx.lineTo(fx_+6,G);ctx.lineTo(fx_+10,G-18);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.restore();
+      p.x=fx_-6;p.ua=[0.9,0.7];p.fa=[2.4,2.5];p.head=0.4;p.phone=true;p.mouth='smile';p.eyes='closed';
+      const bob=Math.sin(t*2.2);speech(fx_-120,120+bob*2,"Keepin' it classy.",fx_-22,G-78,C.gold);
+      heartTimer+=dt;if(heartTimer>2.4){heartTimer=0;heartAt(fx_+4,G-70);}
+    }
+    else if(which==='recline'){
       // reclined, asleep, headphones on, Brandi (half there) asleep in his arms
       p.lean=-0.34;p.head=-0.28+0.03*Math.sin(t*1.1);p.eyes='closed';p.mouth='smile';p.zz=!approaching;p.ua=[1.0,0.7];p.fa=[-0.2,1.35];p.y+=4;p.beat=t*1.1;
       const b=pose();A.sit(t,b);b.color=C.coral;b.hair=true;b.flip=-1;b.s=0.8;b.x=fx_+32;b.y=G-22+Math.sin(t*1.1)*1.2;b.lean=0.62;b.head=0.5;b.eyes='closed';b.mouth='smile';b.ua=[0.9,1.1];b.fa=[1.6,1.4];b.th=[-1.0,-1.25];b.sh=[0.3,0.15];
@@ -1332,8 +1355,8 @@ function frame(nowP){
   if(lastPhase!==null&&sc!==lastPhase&&!preview){toast(PHASE_TITLE[sc],sc==='reunion'?'pink':'');}
   lastPhase=sc;
   const classyRow=$('#classyRow');if(classyRow.hidden!==(sc!=='lounge')){classyRow.hidden=(sc!=='lounge');if(classyRow.hidden&&classyOn)classyToggle();}
-  SONG=now>=T.arr1?SONG2:SONG1;
-  const spotRow=$('#spotRow');const spotOn=SONG.on&&SONG.id&&(sc==='flight1'||sc==='flight2');if(spotOn&&spotRow.dataset.id!==SONG.id){spotRow.dataset.id=SONG.id;const lead=spotRow.querySelector('.spotLead');if(lead)lead.textContent=SONG.playlist?'The song that started the playlist.':'Now playing for the middle seat: '+SONG.title+', by '+SONG.artist.replace(/\.$/,'')+'.';spotRow.querySelector('iframe')?.remove();const fr=document.createElement('iframe');fr.src='https://open.spotify.com/embed/track/'+SONG.id+'?utm_source=generator&theme=0';const pl=spotRow.querySelector('.spotPl');if(pl){pl.hidden=!SONG.playlist;if(SONG.playlist)pl.href='https://open.spotify.com/playlist/'+SONG.playlist;}fr.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';fr.loading='lazy';fr.title='Spotify player: '+SONG.title+' by '+SONG.artist;spotRow.prepend(fr);}spotRow.hidden=!spotOn;
+  SONG=now>=T.arr1?((LAV_ON&&now<T.arr2-30*60000)?SONG3:SONG2):SONG1;
+  const spotRow=$('#spotRow');const spotOn=SONG.on&&SONG.id&&(sc==='flight1'||sc==='flight2');if(spotOn&&spotRow.dataset.id!==SONG.id){spotRow.dataset.id=SONG.id;const lead=spotRow.querySelector('.spotLead');if(lead)lead.textContent=SONG.playlist?'The song that started the playlist.':(SONG===SONG3?'Now playing in the lav: ':'Now playing for the middle seat: ')+SONG.title+', by '+SONG.artist.replace(/\.$/,'')+'.';spotRow.querySelector('iframe')?.remove();const fr=document.createElement('iframe');fr.src='https://open.spotify.com/embed/track/'+SONG.id+'?utm_source=generator&theme=0';const pl=spotRow.querySelector('.spotPl');if(pl){pl.hidden=!SONG.playlist;if(SONG.playlist)pl.href='https://open.spotify.com/playlist/'+SONG.playlist;}fr.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';fr.loading='lazy';fr.title='Spotify player: '+SONG.title+' by '+SONG.artist;spotRow.prepend(fr);}spotRow.hidden=!spotOn;
   $('#phaseLine').innerHTML='Phase: <b>'+PHASE_TITLE[sc]+'</b>'+(recap?' <span style="color:var(--gold)">(recap)</span>':preview?' <span style="color:var(--gold)">(preview)</span>':'');
   renderCount(now,T);renderClocks(now,T);renderLegs(now,T,ph);renderPlane(now,T);
   renderFresh();updateCap(dt,sc,T);drawSky(t,dt,sc);drawStage(t,dt,now,T,sc);drawFx(dt);
