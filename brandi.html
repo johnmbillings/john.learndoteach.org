@@ -789,8 +789,12 @@ function miniHoodie(x,y,t){
   ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(S[0]-8,S[1]-2);ctx.quadraticCurveTo(S[0],S[1]+6,S[0]+8,S[1]-2);ctx.stroke();
   ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(S[0]-3,S[1]+2);ctx.quadraticCurveTo(S[0]-6,S[1]+12,S[0]-4,S[1]+22);ctx.moveTo(S[0]+3,S[1]+2);ctx.quadraticCurveTo(S[0]+7,S[1]+12,S[0]+6,S[1]+20);ctx.stroke();
   ctx.fillStyle=HD;ctx.beginPath();ctx.arc(S[0]-4,S[1]+23,1.6,0,PI*2);ctx.arc(S[0]+6,S[1]+21,1.6,0,PI*2);ctx.fill();
-  // kangaroo pocket
-  ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-13,-6);ctx.lineTo(-10,8);ctx.lineTo(10,8);ctx.lineTo(13,-6);ctx.stroke();
+  // split kangaroo pockets
+  ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-13,-6);ctx.lineTo(-10,8);ctx.lineTo(-2,8);ctx.moveTo(2,8);ctx.lineTo(10,8);ctx.lineTo(13,-6);ctx.stroke();
+  // full-length zipper, collar to hem
+  const zx0=S[0],zy0=S[1]+1,zy1=18,zx1=0;ctx.strokeStyle=HD;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(zx0,zy0);ctx.lineTo(zx1,zy1);ctx.stroke();
+  ctx.strokeStyle='#d6d9e6';ctx.lineWidth=1;ctx.beginPath();for(let q=zy0+3;q<zy1-1;q+=2.6){const f=(q-zy0)/(zy1-zy0),zx=zx0+(zx1-zx0)*f,side=((q-zy0)/2.6|0)%2?1:-1;ctx.moveTo(zx,q);ctx.lineTo(zx+side*1.6,q);}ctx.stroke();
+  ctx.fillStyle='#d6d9e6';ctx.strokeStyle=HD;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect?ctx.roundRect(zx0-2,zy0-1,4,7,1.5):ctx.rect(zx0-2,zy0-1,4,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(zx0,zy0+6);ctx.lineTo(zx0+1,zy0+12);ctx.stroke();
   sleeve(0);
   ctx.restore();
   ctx.save();ctx.fillStyle=C.coral;const k=0.9+0.15*Math.sin(t*5);heartPath(ctx,x+28,y-22,6*k);ctx.fill();heartPath(ctx,x-24,y-14,4);ctx.fill();
