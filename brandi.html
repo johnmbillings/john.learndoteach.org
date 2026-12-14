@@ -1029,9 +1029,9 @@ function nowPlaying(x,y,t){ctx.save();const k=W<560?0.72:1;ctx.translate(x,y);ct
 function stinky(fx,G,t){
   // middle seat after the run: a neighbour on each side leaning away, and a few polite stink lines
   for(const side of[-1,1]){const g=pose();A.sit(t+side,g);g.color=C.grey;g.x=fx+side*46;g.y=G-26;g.flip=side;g.lean=0.28;g.head=-0.1;g.mouth='flat';g.eyes=(t%3)<0.2?'closed':'open';g.ua=[0.3,2.2];g.fa=[1.4,-2.3];drawFigure(g);}
-  ctx.save();ctx.strokeStyle='rgba(180,220,140,.55)';ctx.lineWidth=2;ctx.lineCap='round';for(let k=0;k<3;k++){const u=((t*0.35+k*0.33)%1);const x=fx+6+(k-1)*9,y0=G-74;ctx.globalAlpha=0.6*(1-u);ctx.beginPath();ctx.moveTo(x,y0-u*30);ctx.quadraticCurveTo(x+5,y0-6-u*30,x,y0-12-u*30);ctx.quadraticCurveTo(x-5,y0-18-u*30,x,y0-24-u*30);ctx.stroke();}ctx.restore();}
-function pourHearts(fx,G,t,dt,rate){heartTimer+=dt;if(heartTimer>(rate||0.09)){heartTimer=0;heartAt(fx+2+(Math.random()-.5)*12,G-92+(Math.random()-.5)*8,Math.random()<0.18);}
-  ctx.save();ctx.fillStyle=C.coral;ctx.globalAlpha=0.35+0.3*Math.abs(Math.sin(t*3.2));heartPath(ctx,fx+4,G-90,9+2*Math.abs(Math.sin(t*3.2)));ctx.fill();ctx.restore();}
+  ctx.save();ctx.strokeStyle='rgba(190,230,140,.85)';ctx.lineWidth=2.5;ctx.lineCap='round';for(let k=0;k<4;k++){const u=((t*0.3+k*0.25)%1);const x=fx+8+(k-1.5)*11,y0=G-70;ctx.globalAlpha=0.85*(1-u);ctx.beginPath();ctx.moveTo(x,y0-u*40);ctx.quadraticCurveTo(x+7,y0-7-u*40,x,y0-14-u*40);ctx.quadraticCurveTo(x-7,y0-21-u*40,x,y0-28-u*40);ctx.stroke();}ctx.restore();}
+function pourHearts(fx,G,t,dt,rate,quiet){heartTimer+=dt;if(heartTimer>(quiet?0.6:(rate||0.09))){heartTimer=0;heartAt(fx+(quiet?-20:2)+(Math.random()-.5)*12,G-92+(Math.random()-.5)*8,!quiet&&Math.random()<0.18);}
+  if(quiet)return;ctx.save();ctx.fillStyle=C.coral;ctx.globalAlpha=0.35+0.3*Math.abs(Math.sin(t*3.2));heartPath(ctx,fx+4,G-90,9+2*Math.abs(Math.sin(t*3.2)));ctx.fill();ctx.restore();}
 function snow(t,G,w){w=w||W;ctx.save();ctx.fillStyle='rgba(255,255,255,.8)';for(let k=0;k<(w<200?22:70);k++){const sp=16+(k*7)%22;const x=(((k*97)%w)+Math.sin(t*0.8+k)*12+w)%w;const y=((t*sp+k*53)%(G+16))-8;ctx.globalAlpha=0.3+0.5*((k*13)%10)/10;ctx.beginPath();ctx.arc(x,y,1+(k%3)*0.6,0,PI*2);ctx.fill();}ctx.restore();}
 function heartAt(x,y,big){hearts.push({x,y,vy:-(30+Math.random()*30),vx:(Math.random()-.5)*30,s:big?14:7+Math.random()*6,life:0,max:1.6});}
 function drawHearts(dt){for(const h of hearts){h.life+=dt;h.x+=h.vx*dt;h.y+=h.vy*dt;ctx.save();ctx.globalAlpha=clamp(1-h.life/h.max,0,1);ctx.fillStyle=C.coral;heartPath(ctx,h.x,h.y,h.s);ctx.fill();ctx.restore();}hearts=hearts.filter(h=>h.life<h.max);}
@@ -1108,7 +1108,7 @@ function drawStage(t,dt,now,T,ph){
     for(let i=0;i<3;i++){const gx=W+40-((t*22+i*150)%(W+120));const g=pose();A.shuffle(t+i*1.3,g);g.x=gx;g.y=G-52+g.y;g.flip=-1;g.color=C.grey;g.mouth='flat';g.ua[0]=1.3;g.fa[0]=1.2;drawFigure(g);suitcase(gx+18,G,null);}
     seat(fx_,G,leg===1,leg===1?'4D':'MIDDLE');A.sit(t,p);p.x=fx_;p.y=G-26;p.flip=1;p.mouth='flat';p.head=0.12;p.eyes=(t%7)<0.8?'closed':'open';p.beat=t*1.6;
     if(leg===2){stinky(fx_,G,t);p.ua=[0.35,0.3];p.fa=[0.6,0.55];p.lean=0.02;}
-    pourHearts(fx_,G,t,dt);
+    pourHearts(fx_,G,t,dt,0,leg===2);
     thought(Math.max(160,fx_-190),112,300,162,fx_-44,G-100,t,(x,y,w,h)=>miniPhoto(x,y,t,w,h),G-60,1.7);
     const q=t%14;if(q<4)speech(Math.max(100,fx_-50),Math.max(capBottom()+30,G-170),'Missing you already.',fx_+8,G-128,C.coral);else if(q<7.5)speech(Math.max(100,fx_-50),Math.max(capBottom()+30,G-170),leg===1?'Hearts pouring out. Cannot stop them.':'Middle seat. Post-run. Sorry.',fx_+8,G-128,C.gold);else if(leg===2&&q<11)speech(Math.max(100,fx_-50),Math.max(capBottom()+30,G-170),'No time to shower. Exercise.',fx_+8,G-128,C.sky);
   }
@@ -1134,12 +1134,12 @@ function drawStage(t,dt,now,T,ph){
       p.lean=-0.34;p.head=-0.28+0.03*Math.sin(t*1.1);p.eyes='closed';p.mouth='smile';p.zz=!approaching;p.ua=[1.0,0.7];p.fa=[-0.2,1.35];p.y+=4;p.beat=t*1.1;
       const b=pose();A.sit(t,b);b.color=C.coral;b.hair=true;b.flip=-1;b.s=0.8;b.x=fx_+32;b.y=G-22+Math.sin(t*1.1)*1.2;b.lean=0.62;b.head=0.5;b.eyes='closed';b.mouth='smile';b.ua=[0.9,1.1];b.fa=[1.6,1.4];b.th=[-1.0,-1.25];b.sh=[0.3,0.15];
       afterMain=()=>{ctx.save();ctx.globalAlpha=0.5;drawFigure(b);ctx.restore();};
-      heartTimer+=dt;if(heartTimer>1.6){heartTimer=0;heartAt(fx_+20,G-100);}
+      heartTimer+=dt;if(heartTimer>(leg===2?3:1.6)){heartTimer=0;heartAt(fx_+(leg===2?-22:20),G-100);}
     }
     else if(which==='pour'){
       // seated, hearts pouring out of his chest, missing her
       p.head=0.12;p.eyes=(t%7)<0.8?'closed':'open';p.mouth='flat';p.ua=[0.9,0.8];p.fa=[1.7,1.6];p.beat=t*1.6;
-      pourHearts(fx_,G,t,dt);
+      pourHearts(fx_,G,t,dt,0,leg===2);
       thought(Math.max(160,fx_-190),112,300,162,fx_-44,G-100,t,(x,y,w,h)=>miniPhoto(x,y,t,w,h),G-60,1.7);
       if(!approaching){const q=subCycle.t%12;if(q<4.5)speech(Math.max(100,fx_-50),Math.max(capBottom()+30,G-170),'Missing you already.',fx_+8,G-128,C.coral);else if(q<8)speech(Math.max(100,fx_-50),Math.max(capBottom()+30,G-170),leg===1?'Hearts pouring out. Cannot stop them.':'Eight days. Then back.',fx_+8,G-128,C.gold);}
     }
