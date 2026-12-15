@@ -38,7 +38,7 @@ canvas{display:block;width:100%;aspect-ratio:1/1.3;border-radius:18px;touch-acti
     <button class="btn gold" id="go" type="button" disabled>Transform</button>
     <button class="btn" id="reset" type="button">Reset</button>
   </div>
-  <p class="note">Tap a door and its piece falls out. Drag it into the spiral with one finger. Tap it to turn it, or twist with two fingers. It snaps when it fits.</p>
+  <p class="note">Tap a door and its piece falls out. Drag it into the spiral with one finger. Tap it to turn it, or twist with two fingers. When it gets close its slot lights up and it pulls into place.</p>
 </div>
 <script>
 /* Single-stroke cursive glyphs: Hershey "Script 1-stroke", via hersheytext (MIT, James T). Public-domain Hershey data. */
@@ -101,6 +101,8 @@ function draw(){
   if(m===0){
     if(pieces.some(p=>p.state!=='seated')){ctx.save();ctx.globalAlpha=.18;ctx.setLineDash([2,7]);ctx.lineWidth=2;ctx.strokeStyle='#aaa7cc';ctx.beginPath();for(let i=0;i<N;i++){const q=spiral[i];i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}ctx.stroke();
       ctx.setLineDash([]);ctx.globalAlpha=.1;ctx.beginPath();ctx.moveTo(20,trayY-34);ctx.lineTo(W-20,trayY-34);ctx.stroke();ctx.restore();}
+    /* the slot of a nearby dragged piece lights up */
+    for(const p of pieces){if(!p.grab||p.state!=='loose'||!near(p))continue;ctx.save();ctx.globalAlpha=.55;ctx.setLineDash([]);ctx.lineWidth=7;ctx.strokeStyle='hsla('+hue[Math.floor((p.a+p.b)/2)]+' 92% 70% / .5)';ctx.shadowBlur=12;ctx.shadowColor='hsl('+hue[Math.floor((p.a+p.b)/2)]+' 92% 70%)';ctx.beginPath();for(let i=p.a;i<p.b;i++){const q=spiral[i];i===p.a?ctx.moveTo(q[0],q[1]):ctx.lineTo(q[0],q[1]);}ctx.stroke();ctx.restore();}
     /* seated pieces, with seams joined to seated neighbours */
     for(const p of pieces){if(p.state!=='seated')continue;strokeRun(spiral,p.a,p.b,3.2,62,1);
       if(p.k>0&&pieces[p.k-1].state==='seated'){const i=p.a;ctx.globalAlpha=1;ctx.lineWidth=3.2;ctx.strokeStyle='hsl('+hue[i]+' 92% 62%)';ctx.beginPath();ctx.moveTo(spiral[i-1][0],spiral[i-1][1]);ctx.lineTo(spiral[i][0],spiral[i][1]);ctx.stroke();}}
@@ -129,14 +131,17 @@ const ptrs=new Map();let active=null;
 function canvasXY(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
 function hit(x,y){let best=null,bd=26;for(const p of [...pieces].reverse()){if(p.state!=='loose')continue;for(const q of worldPts(p)){const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=p;}}}return best;}
 function norm(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;}
-function trySnap(p){const d=Math.hypot(p.x-p.slot[0],p.y-p.slot[1]);const r=Math.abs(norm(p.rot));if(d<24&&r<12*Math.PI/180){p.state='settling';p.settle={t0:performance.now(),x0:p.x,y0:p.y,r0:norm(p.rot)};p.grab=null;kick();return true;}return false;}
+const SNAP_D=44,SNAP_R=20*Math.PI/180;
+function near(p){return Math.hypot(p.x-p.slot[0],p.y-p.slot[1])<SNAP_D&&Math.abs(norm(p.rot))<SNAP_R;}
+function trySnap(p){if(near(p)){p.state='settling';p.settle={t0:performance.now(),x0:p.x,y0:p.y,r0:norm(p.rot)};p.grab=null;kick();return true;}return false;}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const [x,y]=canvasXY(e);ptrs.set(e.pointerId,{x,y,x0:x,y0:y,t0:performance.now()});
   if(!active){const p=hit(x,y);if(p){active=p;p.grab={dx:p.x-x,dy:p.y-y,moved:0};}}
   if(active&&ptrs.size===2){const [a,b]=[...ptrs.values()];active.twist={ang:Math.atan2(b.y-a.y,b.x-a.x),rot:active.rot,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,px:active.x,py:active.y};}
   kick();});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const [x,y]=canvasXY(e);const q=ptrs.get(e.pointerId);q.x=x;q.y=y;if(!active)return;
   if(ptrs.size>=2&&active.twist){const [a,b]=[...ptrs.values()];const ang=Math.atan2(b.y-a.y,b.x-a.x);active.rot=active.twist.rot+(ang-active.twist.ang);active.x=active.twist.px+((a.x+b.x)/2-active.twist.mx);active.y=active.twist.py+((a.y+b.y)/2-active.twist.my);active.grab.moved=99;}
-  else if(active.grab){active.x=x+active.grab.dx;active.y=y+active.grab.dy;active.grab.moved+=Math.hypot(x-q.x0,y-q.y0)>6?1:0;}
+  else if(active.grab){active.x=x+active.grab.dx;active.y=y+active.grab.dy;active.grab.moved+=Math.hypot(x-q.x0,y-q.y0)>6?1:0;
+    if(near(active)){active.x+=(active.slot[0]-active.x)*0.35;active.y+=(active.slot[1]-active.y)*0.35;active.rot-=norm(active.rot)*0.35;}}
   kick();});
 function up(e){const q=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);if(!active)return;
   if(ptrs.size===1){const [a]=[...ptrs.values()];active.twist=null;active.grab={dx:active.x-a.x,dy:active.y-a.y,moved:99};return;}
