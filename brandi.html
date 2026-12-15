@@ -127,7 +127,7 @@ label.f input:focus,label.f select:focus,button:focus-visible,summary:focus-visi
 .warn.on{display:block}
 .links{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px}
 .links a{color:var(--skyblue)}
-button.btn{font:inherit;font-weight:700;font-size:14px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+button.btn,a.btn{text-decoration:none;display:inline-block;font:inherit;font-weight:700;font-size:14px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
 button.btn:hover{background:rgba(255,255,255,.14)}
 button.btn.pri{background:var(--gold);color:#2a1e00;border-color:var(--gold)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -193,6 +193,11 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
     <p class="lnote" id="lnote"></p>
   </section>
 
+  <div class="card recap" id="recapCta">
+    <div class="recapTop"><b>The trip home, replayed</b><span>13 scenes, about 3 minutes</span></div>
+    <p class="recapNote">Monday, start to finish: the hearts, the nap, the Chomps, the sprint to B23, the middle seat, the lav, the Tesla, home. Made for you, Brandi.</p>
+    <div class="row recapBtns"><button class="btn" id="recapPlay" type="button">Play the replay</button><a class="btn" href="brandi-dec11.html?recap=1">Replay Dec 11 too</a></div>
+  </div>
   <div class="card recap" id="recapBar" hidden>
     <div class="recapTop"><b id="recapTitle">The trip home, replayed</b><span id="recapStep"></span></div>
     <p class="recapNote" id="recapNote"></p>
@@ -420,12 +425,12 @@ let recap=false,recapIdx=0,recapPaused=false,recapTimer=null,recapAt=0;const REC
 const recapBar=$('#recapBar');
 function recapShow(i){recapIdx=(i+RECAP.length)%RECAP.length;const T=times();const [v,note]=RECAP[recapIdx];preview=v;previewBase=prevBase(v,T)||0;previewReal=Date.now();recapAt=Date.now();lastPhase=null;
   $('#recapStep').textContent='scene '+(recapIdx+1)+' of '+RECAP.length;$('#recapNote').textContent=note;$('#badge').classList.remove('on');}
-function recapStart(){recap=true;recapPaused=false;recapBar.hidden=false;$('#title').innerHTML='The trip home, <span class="b">Brandi</span>';$('#rcPause').textContent='Pause';recapShow(0);document.getElementById('stageWrap').scrollIntoView({block:'center'});}
-function recapStop(){recap=false;recapBar.hidden=true;preview=null;prevSel.value='';$('#badge').classList.remove('on');lastPhase=null;$('#title').innerHTML='Missing <span class="b">Brandi</span>';}
+function recapStart(){recap=true;recapPaused=false;recapBar.hidden=false;$('#recapCta').hidden=true;$('#title').innerHTML='The trip home, <span class="b">Brandi</span>';$('#rcPause').textContent='Pause';recapShow(0);document.getElementById('stageWrap').scrollIntoView({block:'center'});}
+function recapStop(){recap=false;recapBar.hidden=true;$('#recapCta').hidden=false;preview=null;prevSel.value='';$('#badge').classList.remove('on');lastPhase=null;$('#title').innerHTML='Missing <span class="b">Brandi</span>';}
 $('#rcPrev').addEventListener('click',()=>recapShow(recapIdx-1));$('#rcNext').addEventListener('click',()=>recapShow(recapIdx+1));
 $('#rcPause').addEventListener('click',()=>{recapPaused=!recapPaused;$('#rcPause').textContent=recapPaused?'Play':'Pause';recapAt=Date.now();});
 $('#rcExit').addEventListener('click',()=>{recapStop();history.replaceState(null,'',location.pathname);});
-$('#recapBtn')?.addEventListener('click',recapStart);
+$('#recapBtn')?.addEventListener('click',recapStart);$('#recapPlay')?.addEventListener('click',recapStart);
 if(/[?&]recap/.test(location.search)||location.hash==='#recap')setTimeout(recapStart,400);
 function nowMs(){return preview?previewBase+(Date.now()-previewReal):Date.now();}
 
