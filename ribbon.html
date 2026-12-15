@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <title>Ribbon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,106 +11,144 @@
 <style>
 :root{--night:#0e1130;--night2:#1a1e4d;--ink:#f5f2ff;--muted:#aaa7cc;--gold:#ffcf5c;--coral:#ff6f91;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
-body{background:radial-gradient(120% 80% at 50% -10%,var(--night2),var(--night) 60%);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:max(18px,env(safe-area-inset-top)) 14px 40px;gap:14px}
-h1{font-family:"Fredoka",sans-serif;font-weight:600;font-size:20px;margin:0;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;width:min(100%,520px)}
-canvas{display:block;width:100%;aspect-ratio:1/1.05;border-radius:18px;touch-action:manipulation}
+body{background:radial-gradient(120% 80% at 50% -10%,var(--night2),var(--night) 60%);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 12px 40px;gap:12px;overscroll-behavior:none}
+h1{font-family:"Fredoka",sans-serif;font-weight:600;font-size:18px;margin:0;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.wrap{width:min(100%,520px);display:flex;flex-direction:column;gap:10px}
+.doors{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.door{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));color:var(--ink);font:700 15px "Fredoka",sans-serif;display:grid;place-items:center;cursor:pointer;position:relative;perspective:300px;padding:0}
+.door .leaf{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#3a3f86,#232760);border:1px solid rgba(255,255,255,.2);display:grid;place-items:center;transform-origin:left center;transition:transform .5s cubic-bezier(.4,0,.2,1);backface-visibility:hidden}
+.door.open .leaf{transform:rotateY(-130deg)}
+.door .in{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.door.done{opacity:.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+canvas{display:block;width:100%;aspect-ratio:1/1.3;border-radius:18px;touch-action:none;-webkit-user-select:none;user-select:none}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font:700 14px "Nunito",sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer}
 .btn.gold{background:var(--gold);color:#2a1e00;border-color:transparent}
 .btn[disabled]{opacity:.4;cursor:default}
-.note{color:var(--muted);font-size:14px;text-align:center;max-width:440px;margin:0;line-height:1.45}
-.pieces{display:flex;gap:6px}.pieces i{width:22px;height:8px;border-radius:4px;background:var(--line);transition:background .4s}
+.note{color:var(--muted);font-size:13px;text-align:center;max-width:460px;margin:0;line-height:1.45}
 </style>
 </head>
 <body>
 <h1>Ribbon demo</h1>
-<div class="card"><canvas id="c" aria-label="A rainbow spiral that unwinds into cursive writing"></canvas></div>
-<div class="pieces" id="pieces"></div>
-<div class="row">
-  <button class="btn" id="piece" type="button">Release next piece</button>
-  <button class="btn gold" id="go" type="button" disabled>Transform</button>
-  <button class="btn" id="reset" type="button">Reset</button>
+<div class="wrap">
+  <div class="doors" id="doors"></div>
+  <div class="card"><canvas id="c" aria-label="Jigsaw: drag each rainbow arc into the spiral"></canvas></div>
+  <div class="row">
+    <button class="btn gold" id="go" type="button" disabled>Transform</button>
+    <button class="btn" id="reset" type="button">Reset</button>
+  </div>
+  <p class="note">Tap a door and its piece falls out. Drag it into the spiral with one finger. Tap it to turn it, or twist with two fingers. It snaps when it fits.</p>
 </div>
-<p class="note">Each solved door drops one arc into its slot, red to violet, with a click when it seats. With all eight placed, the spiral unwinds and the same line writes itself out.</p>
 <script>
 /* Single-stroke cursive glyphs: Hershey "Script 1-stroke", via hersheytext (MIT, James T). Public-domain Hershey data. */
 const GLYPHS={"I":{"w":8,"d":"M14,17 L12,15 10,12 9,10 8,7 8,4 9,2 10,1 12,1 13,2 14,4 14,7 13,12 11,17 10,19 8,21 6,22 4,22 2,21 1,19 1,17 2,16 4,16 6,17"},"L":{"w":10,"d":"M4,13 L6,13 10,12 13,10 15,8 16,6 16,3 15,1 13,1 12,2 11,4 10,9 9,14 8,17 7,19 5,21 3,22 1,22 0,21 0,19 1,18 3,18 5,19 8,21 11,22 13,22 16,21 18,19"},"o":{"w":8,"d":"M6,13 L4,13 2,14 1,15 0,17 0,19 1,21 3,22 5,22 7,21 8,20 9,18 9,16 8,14 6,13 5,14 5,16 6,18 8,19 11,19 13,18 14,17"},"v":{"w":9,"d":"M0,17 L2,13 1,18 1,21 2,22 3,22 6,21 8,19 9,16 9,13 M9,13 L10,17 11,18 13,18 15,17"},"e":{"w":6,"d":"M1,20 L3,19 4,18 5,16 5,14 4,13 3,13 1,14 0,16 0,19 1,21 3,22 5,22 7,21 8,20 10,17"},"Y":{"w":11,"d":"M5,8 L3,7 2,5 2,4 3,2 5,1 6,1 8,2 9,4 9,6 8,10 7,13 6,17 6,19 7,21 8,22 10,22 12,21 14,19 16,16 17,14 19,8 M21,1 L19,8 16,18 14,24 12,29 10,33 8,34 7,33 7,31 8,28 10,25 13,22 16,20 21,17"},"u":{"w":9,"d":"M0,17 L2,13 0,19 0,21 1,22 3,22 5,21 7,19 9,16 M10,13 L8,19 8,21 9,22 10,22 12,21 13,20 15,17"}};
 const PIECES=8, N=1400, WORDS=['I','Love','You'];
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
-function size(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);layout();}
-/* ---- geometry helpers ---- */
+/* ---- geometry ---- */
 function polyLen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L;}
-function resample(p,n){const out=[];const total=polyLen(p);if(n<2){return [p[0]];}let seg=1,acc=0,segLen=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]);
+function resample(p,n){const out=[];const total=polyLen(p);let seg=1,acc=0,segLen=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]);
   for(let k=0;k<n;k++){const d=total*k/(n-1);while(acc+segLen<d-1e-9&&seg<p.length-1){acc+=segLen;seg++;segLen=Math.hypot(p[seg][0]-p[seg-1][0],p[seg][1]-p[seg-1][1]);}
     const t=segLen?Math.min(1,Math.max(0,(d-acc)/segLen)):0;out.push([p[seg-1][0]+(p[seg][0]-p[seg-1][0])*t,p[seg-1][1]+(p[seg][1]-p[seg-1][1])*t]);}
   return out;}
-/* Parse a Hershey path (M x,y L x,y x,y ... M ...) into strokes, then join a glyph's strokes into one line. */
 function glyphStrokes(d){const strokes=[];let cur=null;for(const tok of d.replace(/([ML])/g,' $1 ').trim().split(/\s+/)){if(tok==='M'){cur=[];strokes.push(cur);}else if(tok==='L'){}else{const [x,y]=tok.split(',').map(Number);cur.push([x,y]);}}return strokes;}
-const SP=+(new URLSearchParams(location.search).get('sp')||6);
-/* Hershey script exit strokes overshoot the advance so letters link; add a little air so they stay legible on a phone. */
-function wordLine(word){const pts=[];let x=0;for(const ch of word){const g=GLYPHS[ch];for(const s of glyphStrokes(g.d))for(const p of s)pts.push([p[0]+x,p[1]]);x+=g.w+SP;}x-=SP;const xs=pts.map(p=>p[0]);const minX=Math.min(...xs),maxX=Math.max(...xs);return {pts:pts.map(p=>[p[0]-minX,p[1]]),adv:maxX-minX};}
-/* ---- targets: the three words laid out on one baseline ---- */
-let spiral=[],target=[],hue=[],breaks=[];
+const SP=6; /* Hershey script exit strokes overshoot the advance; a little air keeps it legible on a phone */
+function wordLine(word){const pts=[];let x=0;for(const ch of word){const g=GLYPHS[ch];for(const s of glyphStrokes(g.d))for(const p of s)pts.push([p[0]+x,p[1]]);x+=g.w+SP;}const xs=pts.map(p=>p[0]);const minX=Math.min(...xs),maxX=Math.max(...xs);return {pts:pts.map(p=>[p[0]-minX,p[1]]),adv:maxX-minX};}
+/* ---- layout: spiral in the upper part, a tray strip below it, text across the middle ---- */
+let spiral=[],target=[],hue=[],breaks=[],per=N/PIECES,pieces=[],trayY=0;
 function layout(){
   const words=WORDS.map(wordLine);const gap=7;const totalAdv=words.reduce((a,w)=>a+w.adv,0)+gap*(words.length-1);
-  const scale=Math.min((W-40)/totalAdv,(H*0.28)/22);const textW=totalAdv*scale;let x0=(W-textW)/2;const y0=H*0.52-11*scale;
+  const scale=Math.min((W-40)/totalAdv,(H*0.22)/22);const textW=totalAdv*scale;let x0=(W-textW)/2;const y0=H*0.45-11*scale;
   const lens=words.map(w=>polyLen(w.pts));const sumLen=lens.reduce((a,b)=>a+b,0);
   target=[];breaks=[];let used=0;
   words.forEach((w,i)=>{const n=i===words.length-1?N-used:Math.round(N*lens[i]/sumLen);const pts=resample(w.pts.map(p=>[x0+p[0]*scale,y0+p[1]*scale]),n);target.push(...pts);used+=n;if(i<words.length-1)breaks.push(used);x0+=(w.adv+gap)*scale;});
-  /* spiral: Archimedean, centred, 3.6 turns, resampled by arc length so the eight pieces are equal */
-  const cx=W/2,cy=H*0.5,turns=3.6,rmax=Math.min(W,H)*0.42,raw=[];
+  const cx=W/2,cy=H*0.40,turns=3.6,rmax=Math.min(W,H*0.77)*0.42,raw=[];
   for(let k=0;k<=2000;k++){const th=turns*2*Math.PI*k/2000;const r=rmax*(0.06+0.94*k/2000);raw.push([cx+r*Math.cos(th-Math.PI/2),cy+r*Math.sin(th-Math.PI/2)]);}
-  spiral=resample(raw,N);
-  hue=spiral.map((_,i)=>280*(i/(N-1)));
+  spiral=resample(raw,N);hue=spiral.map((_,i)=>280*(i/(N-1)));trayY=H*0.88;
+  /* pieces: local points about the slot centroid */
+  pieces=[];for(let k=0;k<PIECES;k++){const a=Math.floor(k*per),b=Math.min(N,Math.floor((k+1)*per));let sx=0,sy=0;for(let i=a;i<b;i++){sx+=spiral[i][0];sy+=spiral[i][1];}sx/=(b-a);sy/=(b-a);
+    pieces.push({k,a,b,slot:[sx,sy],local:spiral.slice(a,b).map(p=>[p[0]-sx,p[1]-sy]),state:'closed',x:sx,y:sy,rot:0,drop:null,grab:null});}
 }
-/* ---- state ---- */
-let released=0,morph=0,animating=false,revealStart=0;const dropAt=new Array(PIECES).fill(0),clicked=new Array(PIECES).fill(false);const DROP_MS=950;
-/* a soft wooden click when a piece seats (WebAudio, no file) */
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);const keep=pieces.map(p=>({state:p.state,rot:p.rot,fx:p.x/W,fy:p.y/H}));layout();keep.forEach((s,k)=>{const p=pieces[k];p.state=s.state;p.rot=s.rot;if(s.state==='loose'){p.x=s.fx*W;p.y=s.fy*H;}});}
+/* ---- sound ---- */
 let AC=null;function click(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;o.type='square';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(220,t+.05);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(f).connect(g).connect(AC.destination);o.start(t);o.stop(t+.08);}catch(e){}}
-/* gravity fall, then one small bounce as it seats */
-const backOut=t=>{t=t<0?0:t>1?1:t;if(t<0.7){const q=t/0.7;return q*q;}const r=(t-0.7)/0.3;return 1+0.05*Math.sin(r*Math.PI)*(1-r);};
-const piecesEl=document.getElementById('pieces');for(let i=0;i<PIECES;i++){piecesEl.appendChild(document.createElement('i'));}
-const pieceBtn=document.getElementById('piece'),goBtn=document.getElementById('go');
-function ui(){[...piecesEl.children].forEach((el,i)=>el.style.background=i<released?'hsl('+(280*(i+0.5)/PIECES)+' 90% 62%)':'');pieceBtn.disabled=released>=PIECES||animating;goBtn.disabled=released<PIECES||animating||morph>0;}
+/* ---- doors ---- */
+const doorsEl=document.getElementById('doors');
+for(let k=0;k<PIECES;k++){const d=document.createElement('button');d.className='door';d.type='button';d.innerHTML='<span class="in">&hearts;</span><span class="leaf">'+(k+1)+'</span>';d.addEventListener('click',()=>openDoor(k));doorsEl.appendChild(d);}
+function doorPos(k){const d=doorsEl.children[k].getBoundingClientRect(),c=cv.getBoundingClientRect();return [d.left+d.width/2-c.left,d.top+d.height/2-c.top];}
+function openDoor(k){const p=pieces[k];if(p.state!=='closed')return;const el=doorsEl.children[k];el.classList.add('open');
+  const [dx,dy]=doorPos(k);const n=(1+Math.floor(Math.random()*7));const rot=(n*Math.PI/4)+(Math.random()-.5)*0.28; /* a multiple of 45 degrees plus a little jitter: taps alone can solve it */
+  const slotX=Math.min(W-50,Math.max(50,W*(0.12+0.76*k/(PIECES-1))));
+  const [x1,y1]=clampIn(p,slotX,trayY,rot);const [x0]=clampIn(p,dx,dy,0);
+  p.state='falling';p.drop={t0:performance.now()+350,x0:x0,y0:dy,x1:x1,y1:y1,r1:rot,ms:900};p.x=x0;p.y=dy;p.rot=0;
+  setTimeout(()=>el.classList.add('done'),600);requestAnimationFrame(loop);}
+/* ---- morph ---- */
+let morph=0,animating=false,tStart=0;const MORPH_MS=3200;
 const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
+const fall=t=>{t=t<0?0:t>1?1:t;if(t<0.7){const q=t/0.7;return q*q;}const r=(t-0.7)/0.3;return 1+0.05*Math.sin(r*Math.PI)*(1-r);};
+const goBtn=document.getElementById('go');
+function ui(){goBtn.disabled=animating||morph>0||pieces.some(p=>p.state!=='seated');}
+/* ---- drawing ---- */
+function strokeRun(pts,i0,i1,width,lit,alpha){for(let i=i0+1;i<i1;i++){ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.strokeStyle='hsl('+hue[i]+' 92% '+lit+'%)';ctx.shadowColor='hsla('+hue[i]+' 92% 65% / .5)';ctx.shadowBlur=3;ctx.beginPath();ctx.moveTo(pts[i-1][0],pts[i-1][1]);ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();}}
+/* keep a piece's whole outline inside the canvas for a given rotation */
+function clampIn(p,x,y,rot){const c=Math.cos(rot),s_=Math.sin(rot);let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;for(const q of p.local){const rx=q[0]*c-q[1]*s_,ry=q[0]*s_+q[1]*c;if(rx<minx)minx=rx;if(rx>maxx)maxx=rx;if(ry<miny)miny=ry;if(ry>maxy)maxy=ry;}
+  const M=10;x=Math.min(W-M-maxx,Math.max(M-minx,x));y=Math.min(H-M-maxy,Math.max(M-miny,y));return [x,y];}
+function worldPts(p){const c=Math.cos(p.rot),s=Math.sin(p.rot);return p.local.map(q=>[p.x+q[0]*c-q[1]*s,p.y+q[0]*s+q[1]*c]);}
 function draw(){
-  ctx.clearRect(0,0,W,H);
-  const per=N/PIECES,now=performance.now();
-  ctx.lineCap='round';ctx.lineJoin='round';
-  const m=morph;
-  /* empty slots: a faint dotted trace of the whole spiral, gone once the ribbon starts to move */
-  if(m===0&&released<PIECES){ctx.save();ctx.globalAlpha=.18;ctx.setLineDash([2,7]);ctx.lineWidth=2;ctx.strokeStyle='#aaa7cc';ctx.beginPath();for(let i=0;i<N;i++){const q=spiral[i];i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}ctx.stroke();ctx.restore();}
-  /* per-piece drop: falls from above, a little tilt, overshoots and seats */
-  const xf=[];for(let k=0;k<released;k++){const u=backOut((now-dropAt[k])/DROP_MS);if(u>=1&&!clicked[k]){clicked[k]=true;click();}
-    const a=Math.floor(k*per),b=Math.min(N,Math.floor((k+1)*per));let cx=0,cy=0;for(let i=a;i<b;i++){cx+=spiral[i][0];cy+=spiral[i][1];}cx/=(b-a);cy/=(b-a);
-    xf.push({u,cx,cy,dy:-(H*0.75)*(1-u),rot:(k%2?1:-1)*0.5*(1-u),alpha:Math.min(1,Math.max(0,(now-dropAt[k])/160))});}
-  const place=(q,k)=>{if(m>0)return q;const f=xf[k];if(!f||f.u>=1)return q;const dx=q[0]-f.cx,dyy=q[1]-f.cy,c=Math.cos(f.rot),s_=Math.sin(f.rot);return [f.cx+dx*c-dyy*s_,f.cy+dx*s_+dyy*c+f.dy];};
-  const shown=Math.min(N,Math.floor(released*per));
-  for(let i=1;i<shown;i++){
-    const k=Math.min(PIECES-1,Math.floor(i/per));if(Math.floor((i-1)/per)!==k)continue; /* no segment across a piece seam while pieces are apart */
-    /* unwind: the outer end leaves first, sweeping inward along the ribbon */
-    const lead=(N-1-i)/(N-1);const t=ease((m*1.6-lead*0.6));
-    const a=place(spiral[i-1],k),b=place(spiral[i],k),ta=target[i-1],tb=target[i];const seamAlpha=xf[k]?xf[k].alpha:1;
+  ctx.clearRect(0,0,W,H);ctx.lineCap='round';ctx.lineJoin='round';
+  const now=performance.now(),m=morph;
+  if(m===0){
+    if(pieces.some(p=>p.state!=='seated')){ctx.save();ctx.globalAlpha=.18;ctx.setLineDash([2,7]);ctx.lineWidth=2;ctx.strokeStyle='#aaa7cc';ctx.beginPath();for(let i=0;i<N;i++){const q=spiral[i];i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}ctx.stroke();
+      ctx.setLineDash([]);ctx.globalAlpha=.1;ctx.beginPath();ctx.moveTo(20,trayY-34);ctx.lineTo(W-20,trayY-34);ctx.stroke();ctx.restore();}
+    /* seated pieces, with seams joined to seated neighbours */
+    for(const p of pieces){if(p.state!=='seated')continue;strokeRun(spiral,p.a,p.b,3.2,62,1);
+      if(p.k>0&&pieces[p.k-1].state==='seated'){const i=p.a;ctx.globalAlpha=1;ctx.lineWidth=3.2;ctx.strokeStyle='hsl('+hue[i]+' 92% 62%)';ctx.beginPath();ctx.moveTo(spiral[i-1][0],spiral[i-1][1]);ctx.lineTo(spiral[i][0],spiral[i][1]);ctx.stroke();}}
+    /* falling and loose pieces */
+    for(const p of pieces){if(p.state==='seated'||p.state==='closed')continue;
+      if(p.state==='falling'){const u=fall((now-p.drop.t0)/p.drop.ms);if(now<p.drop.t0)continue;p.x=p.drop.x0+(p.drop.x1-p.drop.x0)*u;p.y=p.drop.y0+(p.drop.y1-p.drop.y0)*u;p.rot=p.drop.r1*Math.min(1,u);if(u>=1&&now-p.drop.t0>=p.drop.ms){p.state='loose';p.x=p.drop.x1;p.y=p.drop.y1;p.rot=p.drop.r1;}}
+      if(p.state==='settling'){const u=ease((now-p.settle.t0)/220);p.x=p.settle.x0+(p.slot[0]-p.settle.x0)*u;p.y=p.settle.y0+(p.slot[1]-p.settle.y0)*u;p.rot=p.settle.r0*(1-u);if(u>=1){p.state='seated';p.x=p.slot[0];p.y=p.slot[1];p.rot=0;click();ui();}}
+      const w=worldPts(p);const lift=p.grab?1:0;ctx.save();if(lift){ctx.shadowBlur=14;}
+      const pts=[];for(let i=0;i<w.length;i++)pts.push(w[i]);
+      for(let i=1;i<pts.length;i++){const gi=p.a+i;ctx.globalAlpha=1;ctx.lineWidth=3.2+lift*1.2;ctx.strokeStyle='hsl('+hue[gi]+' 92% '+(62+lift*8)+'%)';ctx.shadowColor='hsla('+hue[gi]+' 92% 65% / .6)';ctx.shadowBlur=3+lift*10;ctx.beginPath();ctx.moveTo(pts[i-1][0],pts[i-1][1]);ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();}
+      ctx.restore();}
+    ctx.globalAlpha=1;ctx.shadowBlur=0;return;}
+  /* unwind: the outer end leaves first, sweeping inward */
+  for(let i=1;i<N;i++){const lead=(N-1-i)/(N-1);const t=ease(m*1.6-lead*0.6);const a=spiral[i-1],b=spiral[i],ta=target[i-1],tb=target[i];
     const x1=a[0]+(ta[0]-a[0])*t,y1=a[1]+(ta[1]-a[1])*t,x2=b[0]+(tb[0]-b[0])*t,y2=b[1]+(tb[1]-b[1])*t;
-    ctx.globalAlpha=(breaks.includes(i)?1-t:1)*seamAlpha;
-    const w=3.2+0.8*t;ctx.lineWidth=w;ctx.strokeStyle='hsl('+hue[i]+' 92% '+(62+6*t)+'%)';
-    ctx.shadowColor='hsla('+hue[i]+' 92% 65% / .5)';ctx.shadowBlur=4*t+3;
-    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-  }
-  /* join seated neighbours across each seam */
-  if(m===0)for(let k=1;k<released;k++){if(xf[k].u<1||xf[k-1].u<1)continue;const i=Math.floor(k*per);const a=spiral[i-1],b=spiral[i];ctx.lineWidth=3.2;ctx.strokeStyle='hsl('+hue[i]+' 92% 62%)';ctx.shadowBlur=3;ctx.shadowColor='hsla('+hue[i]+' 92% 65% / .5)';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
+    ctx.globalAlpha=breaks.includes(i)?1-t:1;ctx.lineWidth=3.2+0.8*t;ctx.strokeStyle='hsl('+hue[i]+' 92% '+(62+6*t)+'%)';ctx.shadowColor='hsla('+hue[i]+' 92% 65% / .5)';ctx.shadowBlur=4*t+3;
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
   ctx.globalAlpha=1;ctx.shadowBlur=0;
 }
-let tStart=0;const MORPH_MS=3200;
-function loop(){draw();if(animating){morph=Math.min(1,(performance.now()-tStart)/MORPH_MS);if(morph>=1){animating=false;ui();}}
-  if(animating||performance.now()-revealStart<DROP_MS+100)requestAnimationFrame(loop);}
-pieceBtn.addEventListener('click',()=>{if(released>=PIECES)return;dropAt[released]=performance.now();clicked[released]=false;released++;revealStart=performance.now();ui();requestAnimationFrame(loop);});
-goBtn.addEventListener('click',()=>{if(released<PIECES)return;animating=true;tStart=performance.now();ui();requestAnimationFrame(loop);});
-document.getElementById('reset').addEventListener('click',()=>{released=0;morph=0;animating=false;clicked.fill(false);revealStart=performance.now();ui();requestAnimationFrame(loop);});
-cv.addEventListener('click',()=>{if(released<PIECES)pieceBtn.click();else if(!animating&&morph===0)goBtn.click();});
-window.addEventListener('resize',()=>{size();draw();});
+let raf=0;
+function loop(){raf=0;draw();if(animating){morph=Math.min(1,(performance.now()-tStart)/MORPH_MS);if(morph>=1){animating=false;ui();}}
+  const busy=animating||pieces.some(p=>p.state==='falling'||p.state==='settling'||p.grab);if(busy)raf=requestAnimationFrame(loop);}
+function kick(){if(!raf)raf=requestAnimationFrame(loop);}
+/* ---- touch: one finger drags, two fingers twist, a tap turns 45 degrees ---- */
+const ptrs=new Map();let active=null;
+function canvasXY(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+function hit(x,y){let best=null,bd=26;for(const p of [...pieces].reverse()){if(p.state!=='loose')continue;for(const q of worldPts(p)){const d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=p;}}}return best;}
+function norm(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;}
+function trySnap(p){const d=Math.hypot(p.x-p.slot[0],p.y-p.slot[1]);const r=Math.abs(norm(p.rot));if(d<24&&r<12*Math.PI/180){p.state='settling';p.settle={t0:performance.now(),x0:p.x,y0:p.y,r0:norm(p.rot)};p.grab=null;kick();return true;}return false;}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const [x,y]=canvasXY(e);ptrs.set(e.pointerId,{x,y,x0:x,y0:y,t0:performance.now()});
+  if(!active){const p=hit(x,y);if(p){active=p;p.grab={dx:p.x-x,dy:p.y-y,moved:0};}}
+  if(active&&ptrs.size===2){const [a,b]=[...ptrs.values()];active.twist={ang:Math.atan2(b.y-a.y,b.x-a.x),rot:active.rot,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,px:active.x,py:active.y};}
+  kick();});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const [x,y]=canvasXY(e);const q=ptrs.get(e.pointerId);q.x=x;q.y=y;if(!active)return;
+  if(ptrs.size>=2&&active.twist){const [a,b]=[...ptrs.values()];const ang=Math.atan2(b.y-a.y,b.x-a.x);active.rot=active.twist.rot+(ang-active.twist.ang);active.x=active.twist.px+((a.x+b.x)/2-active.twist.mx);active.y=active.twist.py+((a.y+b.y)/2-active.twist.my);active.grab.moved=99;}
+  else if(active.grab){active.x=x+active.grab.dx;active.y=y+active.grab.dy;active.grab.moved+=Math.hypot(x-q.x0,y-q.y0)>6?1:0;}
+  kick();});
+function up(e){const q=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);if(!active)return;
+  if(ptrs.size===1){const [a]=[...ptrs.values()];active.twist=null;active.grab={dx:active.x-a.x,dy:active.y-a.y,moved:99};return;}
+  if(ptrs.size>0)return;
+  const tap=q&&performance.now()-q.t0<300&&Math.hypot(q.x-q.x0,q.y-q.y0)<8&&active.grab&&active.grab.moved===0;
+  if(tap){active.rot=norm(active.rot+Math.PI/4);}
+  active.twist=null;if(!trySnap(active))active.grab=null;active=null;kick();}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+/* ---- buttons ---- */
+goBtn.addEventListener('click',()=>{if(pieces.some(p=>p.state!=='seated'))return;animating=true;tStart=performance.now();ui();kick();});
+document.getElementById('reset').addEventListener('click',()=>{morph=0;animating=false;[...doorsEl.children].forEach(d=>d.classList.remove('open','done'));layout();ui();kick();});
+window.addEventListener('resize',()=>{size();kick();});
 size();ui();draw();
 </script>
 </body>
