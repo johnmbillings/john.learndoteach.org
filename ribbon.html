@@ -151,6 +151,25 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 document.getElementById('reset').addEventListener('click',()=>{finale=0;[...doorsEl.children].forEach(d=>d.classList.remove('open','done'));layout();kick();});
 window.addEventListener('resize',()=>{size();kick();});
 size();draw();
+/* ---------- self-update: Pages and Safari cache this file; reload once when a newer copy lands ---------- */
+let selfTag=null;const SELF_CHECK_MS=2*60000;
+function selfReload(why){const k='ribbon-reloaded-for';if(sessionStorage.getItem(k)===why)return;sessionStorage.setItem(k,why);setTimeout(()=>location.reload(),800);}
+async function checkSelf(){
+  if(location.protocol==='file:'||document.hidden)return;
+  try{
+    const u=location.pathname+'?v='+Date.now();
+    if(selfTag===null){
+      const r=await fetch(u,{cache:'no-store'});if(!r.ok)return;const txt=await r.text();selfTag=r.headers.get('etag')||r.headers.get('last-modified')||'x';
+      const doc=new DOMParser().parseFromString(txt,'text/html');const mine=[...document.scripts].filter(x=>!x.src),theirs=[...doc.scripts].filter(x=>!x.src);
+      if(mine.length!==theirs.length||mine.some((x,i)=>x.textContent!==theirs[i].textContent))selfReload(selfTag);
+      return;
+    }
+    const r=await fetch(u,{method:'HEAD',cache:'no-store'});if(!r.ok)return;const e=r.headers.get('etag')||r.headers.get('last-modified')||'x';
+    if(e!==selfTag){selfTag=e;selfReload(e);}
+  }catch(e){}
+}
+setTimeout(checkSelf,4000);setInterval(checkSelf,SELF_CHECK_MS);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkSelf,1500);});
 </script>
 </body>
 </html>
