@@ -20,15 +20,22 @@ mount(el,api){
 }};
 
 /* ---------- 2. lights 5x5 ---------- */
-P[1]={title:'String lights',intro:'Half the lights on the string are out. Tap a bulb and it flips, along with its four neighbours. Get every bulb glowing.',
+P[1]={title:'String lights',intro:'Half the lights on the string are out. Tapping a bulb flips that bulb and every neighbour it has: the ones above, below, left and right. A bulb on the edge has only three neighbours and a corner only two, so those taps flip fewer. Get every bulb glowing. The trick: work from the top row down. For every dark bulb, tap the bulb directly beneath it. That lights everything but the bottom row; then the bottom row tells you which top bulbs to tap first. Or just press nudge and tap whatever rings.',
 mount(el,api){
   const N=5;let on;const saved=api.load();
   if(saved&&saved.on&&saved.on.length===25)on=saved.on;
   else{on=new Array(25).fill(1);const r=rng(api.seed);const picks=new Set();while(picks.size<9)picks.add(Math.floor(r()*25));for(const p of picks)flip(p);if(on.every(x=>x))flip(12);}
   function flip(i){const rr=Math.floor(i/N),c=i%N;[[0,0],[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr,dc])=>{const r2=rr+dr,c2=c+dc;if(r2>=0&&r2<N&&c2>=0&&c2<N)on[r2*N+c2]^=1;});}
   const grid=h('div','pz-lights');el.appendChild(grid);const HUES=[0,40,60,120,200,280,320];
-  function render(){grid.innerHTML='';on.forEach((v,i)=>{const d=h('button','pz-bulb'+(v?' on':''));d.type='button';d.style.setProperty('--h',HUES[(i%5*2+Math.floor(i/5)*3)%HUES.length]);d.addEventListener('click',()=>{flip(i);render();api.save({on});if(on.every(x=>x))api.solved();});grid.appendChild(d);});}
-  render();
+  /* a nudge: the shortest set of presses from here, by chasing the lights down from each of the 32 top-row choices */
+  function solution(){let best=null;for(let top=0;top<32;top++){const s=on.slice(),press=[];const pr=i=>{press.push(i);const rr=Math.floor(i/N),c=i%N;[[0,0],[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr,dc])=>{const r2=rr+dr,c2=c+dc;if(r2>=0&&r2<N&&c2>=0&&c2<N)s[r2*N+c2]^=1;});};
+      for(let c=0;c<N;c++)if(top&(1<<c))pr(c);for(let r=1;r<N;r++)for(let c=0;c<N;c++)if(!s[(r-1)*N+c])pr(r*N+c);
+      if(s.every(x=>x)&&(!best||press.length<best.length))best=press;}return best||[];}
+  let nudge=-1;
+  const tools=h('div','pz-ntools');const bN=h('button','pz-key','nudge');bN.type='button';bN.addEventListener('click',()=>{const sol=solution();nudge=sol.length?sol[0]:-1;render();});tools.appendChild(bN);
+  const note=h('p','pz-note','Stuck? Tap nudge and one bulb will glow with a ring: tap that one. Tapping a bulb that is already part of the plan never hurts; tapping the same bulb twice undoes it.');
+  function render(){grid.innerHTML='';on.forEach((v,i)=>{const d=h('button','pz-bulb'+(v?' on':'')+(i===nudge?' nudge':''));d.type='button';d.style.setProperty('--h',HUES[(i%5*2+Math.floor(i/5)*3)%HUES.length]);d.addEventListener('click',()=>{flip(i);if(nudge>=0){const sol=solution();nudge=sol.length?sol[0]:-1;}render();api.save({on});if(on.every(x=>x))api.solved();});grid.appendChild(d);});}
+  render();el.appendChild(tools);el.appendChild(note);
 }};
 
 /* ---------- sudoku (3 and 6) ---------- */
