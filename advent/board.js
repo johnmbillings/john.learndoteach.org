@@ -98,8 +98,9 @@ window.TwigBoard=function(cv,opts){
   /* ---- touch ---- */
   const ptrs=new Map();let active=null;
   function canvasXY(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
-  function hit(x,y){let best=null,bd=26;for(const p of [...pieces].reverse()){if(p.state!=='loose')continue;for(const q of p.polys)for(const v of worldPts(p,q)){const d=Math.hypot(v[0]-x,v[1]-y);if(d<bd){bd=d;best=p;}}}return best;}
-  const SNAP_D=44,SNAP_R=20*Math.PI/180;
+  function segD(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const L=dx*dx+dy*dy;let t=L?((x-a[0])*dx+(y-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(a[0]+dx*t-x,a[1]+dy*t-y);}
+  function hit(x,y){let best=null,bd=48;for(const p of [...pieces].reverse()){if(p.state!=='loose')continue;for(const q of p.polys){const w=worldPts(p,q);for(let i=0;i<w.length;i++){const d=i?segD(x,y,w[i-1],w[i]):Math.hypot(w[0][0]-x,w[0][1]-y);if(d<bd){bd=d;best=p;}}}}return best;}
+  const SNAP_D=64,SNAP_R=35*Math.PI/180;
   function near(p){return Math.hypot(p.x-p.slot[0],p.y-p.slot[1])<SNAP_D&&Math.abs(norm(p.rot))<SNAP_R;}
   function trySnap(p){if(near(p)){p.state='settling';p.settle={t0:performance.now(),x0:p.x,y0:p.y,r0:norm(p.rot)};p.grab=null;kick();return true;}return false;}
   cv.addEventListener('pointerdown',e=>{if(finale)return;const [x,y]=canvasXY(e);const p0=active?null:hit(x,y);
@@ -116,7 +117,7 @@ window.TwigBoard=function(cv,opts){
   function up(e){const q=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);if(!active)return;
     if(ptrs.size===1){const [a]=[...ptrs.values()];active.twist=null;active.grab={dx:active.x-a.x,dy:active.y-a.y,moved:99};return;}
     if(ptrs.size>0)return;
-    const tap=q&&performance.now()-q.t0<300&&Math.hypot(q.x-q.x0,q.y-q.y0)<8&&active.grab&&active.grab.moved===0;
+    const tap=q&&performance.now()-q.t0<450&&Math.hypot(q.x-q.x0,q.y-q.y0)<14&&active.grab;
     if(tap){active.rot=norm(active.rot+Math.PI/4);}
     active.twist=null;if(!trySnap(active)){active.grab=null;const [x,y]=clampIn(active,active.x,active.y,active.rot);active.x=x;active.y=y;}active=null;save();kick();}
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
