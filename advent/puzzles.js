@@ -31,11 +31,17 @@ mount(el,api){
   function solution(){let best=null;for(let top=0;top<32;top++){const s=on.slice(),press=[];const pr=i=>{press.push(i);const rr=Math.floor(i/N),c=i%N;[[0,0],[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr,dc])=>{const r2=rr+dr,c2=c+dc;if(r2>=0&&r2<N&&c2>=0&&c2<N)s[r2*N+c2]^=1;});};
       for(let c=0;c<N;c++)if(top&(1<<c))pr(c);for(let r=1;r<N;r++)for(let c=0;c<N;c++)if(!s[(r-1)*N+c])pr(r*N+c);
       if(s.every(x=>x)&&(!best||press.length<best.length))best=press;}return best||[];}
-  let nudge=-1;
-  const tools=h('div','pz-ntools');const bN=h('button','pz-key','nudge');bN.type='button';bN.addEventListener('click',()=>{const sol=solution();nudge=sol.length?sol[0]:-1;render();});tools.appendChild(bN);
-  const note=h('p','pz-note','Stuck? Tap nudge and one bulb will glow with a ring: tap that one. Tapping a bulb that is already part of the plan never hurts; tapping the same bulb twice undoes it.');
-  function render(){grid.innerHTML='';on.forEach((v,i)=>{const d=h('button','pz-bulb'+(v?' on':'')+(i===nudge?' nudge':''));d.type='button';d.style.setProperty('--h',HUES[(i%5*2+Math.floor(i/5)*3)%HUES.length]);d.addEventListener('click',()=>{flip(i);if(nudge>=0){const sol=solution();nudge=sol.length?sol[0]:-1;}render();api.save({on});if(on.every(x=>x))api.solved();});grid.appendChild(d);});}
-  render();el.appendChild(tools);el.appendChild(note);
+  let nudge=-1,tickle=false,lastD=null;
+  const tools=h('div','pz-ntools');const bT=h('button','pz-key','tickle');const bN=h('button','pz-key','nudge');bT.type=bN.type='button';
+  bT.addEventListener('click',()=>{tickle=!tickle;lastD=null;bT.classList.toggle('on',tickle);say(tickle?'Tickle mode. Touch a bulb: nothing flips, it just tells you warmer or colder.':'');render();});
+  bN.addEventListener('click',()=>{const sol=solution();nudge=sol.length?sol[0]:-1;render();});tools.appendChild(bT);tools.appendChild(bN);
+  const note=h('p','pz-note','Stuck? Tickle lets you touch bulbs without flipping them: each one says warmer or colder, and hot means tap it for real. Nudge rings the one to tap. Tapping the same bulb twice undoes it.');
+  const talk=h('p','pz-note pz-talk','');function say(t){talk.textContent=t;}
+  function dist(i){const sol=solution();if(!sol.length)return 0;const r=Math.floor(i/N),c=i%N;return Math.min(...sol.map(j=>Math.abs(Math.floor(j/N)-r)+Math.abs(j%N-c)));}
+  function tickled(i,d){const el=grid.children[i];el.classList.remove('tickled');void el.offsetWidth;el.classList.add('tickled');const dd=dist(i);let t;
+    if(dd===0)t='Hot! This one. Flip tickle off and tap it for real.';else if(lastD===null)t=dd===1?'Warm.':dd===2?'Cool.':'Cold.';else if(dd<lastD)t='Warmer.';else if(dd>lastD)t='Colder.';else t='Same.';lastD=dd;say(t);}
+  function render(){grid.innerHTML='';on.forEach((v,i)=>{const d=h('button','pz-bulb'+(v?' on':'')+(i===nudge?' nudge':''));d.type='button';d.style.setProperty('--h',HUES[(i%5*2+Math.floor(i/5)*3)%HUES.length]);d.addEventListener('click',()=>{if(tickle){tickled(i);return;}flip(i);lastD=null;if(nudge>=0){const sol=solution();nudge=sol.length?sol[0]:-1;}render();api.save({on});if(on.every(x=>x))api.solved();});grid.appendChild(d);});}
+  render();el.appendChild(tools);el.appendChild(talk);el.appendChild(note);
 }};
 
 /* ---------- sudoku (3 and 6) ---------- */
