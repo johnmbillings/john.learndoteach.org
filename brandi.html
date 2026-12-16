@@ -129,6 +129,8 @@ footer a{color:var(--muted)}
 .pz-lights{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:min(100%,330px);margin:0 auto}
 .pz-bulb{aspect-ratio:1;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border:1px solid var(--line);background:hsl(var(--h) 30% 22%);cursor:pointer;position:relative;transition:.2s}
 .pz-bulb::before{content:"";position:absolute;left:50%;top:-7px;width:12px;height:9px;margin-left:-6px;border-radius:3px 3px 0 0;background:#5a5a6a}
+.pz-bulb.nudge{animation:nudge 1s ease-in-out infinite}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 3px #fff,0 0 18px #fff}50%{box-shadow:0 0 0 6px var(--gold),0 0 28px var(--gold)}}
 .pz-bulb.on{background:radial-gradient(circle at 40% 35%,hsl(var(--h) 100% 92%),hsl(var(--h) 95% 62%) 65%);box-shadow:0 0 18px hsl(var(--h) 95% 65% / .8)}
 .pz-sudoku{display:flex;flex-direction:column;gap:12px;align-items:center}
 .pz-sgrid{display:grid;grid-template-columns:repeat(9,1fr);width:min(100%,380px);border:2px solid rgba(255,255,255,.5);border-radius:6px;overflow:hidden}
@@ -285,7 +287,7 @@ footer a{color:var(--muted)}
 <div class="toast" id="toast"></div>
 
 <script src="advent/board.js?v=1"></script>
-<script src="advent/puzzles.js?v=1"></script>
+<script src="advent/puzzles.js?v=2"></script>
 <script src="advent/cube.js?v=1" defer></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -336,6 +338,7 @@ const EGGS=[
  {riddle:'Scroll to the very bottom. Tradition demands it.',warm:'Tap the mistletoe under the page.'},
  {riddle:'Draw what you feel on the night sky. One finger, one line, all the way around.',warm:'Draw a heart on the dark sky above the tree, in one stroke, and close it.'},
  {riddle:'Someone by the tree has been asleep for a week. It is Tuesday. Wake him.',warm:'Tap the sleeping man by the window. Keep tapping.'}];
+const WARM_NOW=[1];
 const ICONS=['\u{1F9E9}','\u{1F4A1}','\u{1F522}','\u{1F49F}','\u{1F524}','\u{1F522}','\u{1F3B2}','\u{1F3B2}'];
 const DATES=['Dec 15','Dec 16','Dec 17','Dec 18','Dec 19','Dec 20','Dec 21','Dec 22'];
 function foundEgg(k){if(S.eggs[k])return;const di=dayIndex();
@@ -387,13 +390,13 @@ function doorState(k){if(S.solved[k])return 'solved';if(S.eggs[k])return 'open';
 function renderDoors(){const di=dayIndex();for(let k=0;k<8;k++){const el=doorEl(k),st=doorState(k);el.className='door '+st;const ic=el.querySelector('.ic'),t=el.querySelector('.t');
   if(st==='solved'){ic.textContent='✔';t.textContent=window.PUZZLES[k].title;}else if(st==='open'){ic.textContent=ICONS[k];t.textContent='tap to play';}else{ic.textContent='';t.textContent='';}}
   const ready=[];for(let k=0;k<8;k++)if(doorState(k)==='ready')ready.push(k);const r=$('#riddle');
-  if(ready.length){const k=ready[ready.length-1];if(!S.seen[k]){S.seen[k]=Date.now();save();}r.innerHTML='<span class="hand">Door '+(k+1)+'</span> is shut tight. <b>'+EGGS[k].riddle+'</b>'+(ready.length>1?' <br><span style="font-size:12px">(Doors '+ready.map(x=>x+1).join(', ')+' are all waiting.)</span>':'');}
+  if(ready.length){const k=ready[ready.length-1];if(!S.seen[k]){S.seen[k]=Date.now();save();}r.innerHTML='<span class="hand">Door '+(k+1)+'</span> is shut tight. <b>'+EGGS[k].riddle+'</b>'+(WARM_NOW.includes(k)?'<br><span style="color:var(--ink)">A nudge from John: '+EGGS[k].warm+'</span>':'')+(ready.length>1?' <br><span style="font-size:12px">(Doors '+ready.map(x=>x+1).join(', ')+' are all waiting.)</span>':'');}
   else if(di<0)r.textContent='The first door opens at midnight on Tuesday the 15th.';
   else if(S.solved.every(x=>x))r.textContent='';
   else{const nextK=S.eggs.findIndex((e,k)=>!e&&k>di);r.textContent=nextK>=0?'Door '+(nextK+1)+' opens '+DAYN[nextK]+' at midnight.':'';}}
 function tapDoor(k){const st=doorState(k);const el=doorEl(k);
   if(st==='locked'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');snd.thud();toast('Door '+(k+1)+' opens '+DAYN[k]+' at midnight, in '+fmtWait(opensAt(k)-Date.now())+'.');return;}
-  if(st==='ready'){if(!S.seen[k]){S.seen[k]=Date.now();save();}toast('Door '+(k+1)+': '+EGGS[k].riddle,4200);return;}
+  if(st==='ready'){if(!S.seen[k]){S.seen[k]=Date.now();save();}toast('Door '+(k+1)+': '+EGGS[k].riddle+(WARM_NOW.includes(k)?' ('+EGGS[k].warm+')':''),5200);return;}
   if(st==='open'){openPuzzle(k);return;}
   if(st==='solved'){toast('Done. Its thread is on the board below.');$('#c').scrollIntoView({behavior:'smooth',block:'center'});}}
 /* ---------- puzzles ---------- */
@@ -417,7 +420,7 @@ $$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.overlay
 $('#hintBtn').addEventListener('click',()=>{renderHints();$('#hintOv').classList.add('on');});
 function renderHints(){const di=dayIndex();const now=Date.now();$('#hintList').innerHTML=EGGS.map((e,k)=>{const st=doorState(k);let s='<li><b>Door '+(k+1)+' · '+DATES[k]+'</b>';
   if(st==='locked')s+='<span class="st">Opens '+DAYN[k]+' at midnight.</span>';
-  else if(st==='ready'){const seen=S.seen[k]||now;if(!S.seen[k]){S.seen[k]=now;save();}const left=seen+15*60000-now;s+='<span class="st">Shut. Find its secret.</span>'+e.riddle+(left<=0?'<span class="warm">Warmer: '+e.warm+'</span>':'<span class="wait">A warmer hint arrives in '+Math.ceil(left/60000)+' min.</span>');}
+  else if(st==='ready'){const seen=S.seen[k]||now;if(!S.seen[k]){S.seen[k]=now;save();}const left=WARM_NOW.includes(k)?0:seen+15*60000-now;s+='<span class="st">Shut. Find its secret.</span>'+e.riddle+(left<=0?'<span class="warm">Warmer: '+e.warm+'</span>':'<span class="wait">A warmer hint arrives in '+Math.ceil(left/60000)+' min.</span>');}
   else if(st==='open')s+='<span class="st">Open. Its puzzle: '+window.PUZZLES[k].title+'.</span>Tap the door to play. Your progress is kept if you close it.';
   else s+='<span class="st">Solved.</span>Its thread is on the board. Drag it toward the dots of its colour.';
   return s+'</li>';}).join('');}
