@@ -174,6 +174,29 @@ footer a{color:var(--muted)}
 .pz-xclue b{color:var(--ink)}.pz-xclue.on{background:rgba(255,207,92,.18)}.pz-xclue.done{text-decoration:line-through;opacity:.6}
 .pz-cube{width:100%;max-width:360px;margin:0 auto;touch-action:none}
 .pz-note{color:var(--muted);font-size:13px;text-align:center;margin:10px 0 0}
+.pz-sgrid.six{grid-template-columns:repeat(6,1fr);width:min(100%,330px)}
+.pz-sgrid.six .pz-scell{font-size:24px}
+.pz-pad.six{grid-template-columns:repeat(4,1fr);width:min(100%,330px)}
+.pz-mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(100%,340px);margin:0 auto}
+.pz-card{aspect-ratio:.8;border:0;padding:0;background:none;perspective:400px;cursor:pointer;position:relative}
+.pz-card span{position:absolute;inset:0;border-radius:12px;display:grid;place-items:center;backface-visibility:hidden;transition:transform .45s;font-size:34px}
+.pz-card .back{background:linear-gradient(160deg,#b3243f,#7a1430);border:1px solid rgba(255,255,255,.25);color:rgba(255,215,120,.8);font-size:26px}
+.pz-card .face{background:#f5f2ff;transform:rotateY(180deg)}
+.pz-card.up .back{transform:rotateY(180deg)}.pz-card.up .face{transform:rotateY(0)}
+.pz-card.done .face{background:#e8ffe9;box-shadow:0 0 14px rgba(73,209,122,.6)}
+.pz-ws{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:100%;margin:0 auto}
+.pz-wcell{aspect-ratio:1;display:grid;place-items:center;font:600 17px "Fredoka",sans-serif;background:rgba(255,255,255,.07);border-radius:6px;cursor:pointer;color:var(--ink)}
+.pz-wcell.on{background:hsl(var(--h) 85% 62%);color:#1a1030}
+.pz-wcell.sel{background:var(--gold);color:#2a1d00}
+.pz-wlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.pz-word{font:600 13px "Fredoka",sans-serif;letter-spacing:.06em;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pz-word.done{background:hsl(var(--h) 85% 62%);color:#1a1030;border-color:transparent;text-decoration:line-through}
+.pz-note-text{font-size:17px;line-height:1.9;color:var(--ink)}
+.pz-blank{appearance:none;border:0;border-bottom:2px dashed var(--gold);background:rgba(255,207,92,.12);color:var(--gold);font:700 16px "Fredoka",sans-serif;padding:2px 8px;margin:0 2px;border-radius:6px 6px 0 0;cursor:pointer;letter-spacing:.04em}
+.pz-blank.open{background:rgba(255,207,92,.3)}.pz-blank.ok{color:#8ff0b0;border-color:#49d17a}.pz-blank.bad{color:var(--coral);border-color:var(--coral)}
+.pz-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;min-height:44px}
+.pz-chips .pz-key{padding:8px 16px;font-size:15px}
+
 </style>
 </head>
 <body>
@@ -289,7 +312,7 @@ footer a{color:var(--muted)}
 <div class="toast" id="toast"></div>
 
 <script src="advent/board.js?v=1"></script>
-<script src="advent/puzzles.js?v=4"></script>
+<script src="advent/puzzles.js?v=5"></script>
 <script src="advent/cube.js?v=1" defer></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -341,7 +364,7 @@ const EGGS=[
  {riddle:'Draw what you feel on the night sky. One finger, one line, all the way around.',warm:'Draw a heart on the dark sky above the tree, in one stroke, and close it.'},
  {riddle:'Someone by the tree has been asleep for a week. It is Tuesday. Wake him.',warm:'Tap the sleeping man by the window. Keep tapping.'}];
 const WARM_NOW=[1];
-const ICONS=['\u{1F9E9}','\u{1F4A1}','\u{1F522}','\u{1F49F}','\u{1F524}','\u{1F522}','\u{1F3B2}','\u{1F3B2}'];
+const ICONS=['\u{1F9E9}','\u{1F4A1}','\u{1F522}','\u{1F3B4}','\u{1F524}','\u{1F50D}','\u{1F3B2}','\u{1F48C}'];
 const DATES=['Dec 15','Dec 16','Dec 17','Dec 18','Dec 19','Dec 20','Dec 21','Dec 22'];
 function foundEgg(k){if(S.eggs[k])return;const di=dayIndex();
   if(k>di){toast('That one is for '+DAYN[k]+'. Patience, it is a calendar.');return;}
