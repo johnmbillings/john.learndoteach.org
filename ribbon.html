@@ -129,6 +129,8 @@ footer a{color:var(--muted)}
 .pz-lights{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:min(100%,330px);margin:0 auto}
 .pz-bulb{aspect-ratio:1;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border:1px solid var(--line);background:hsl(var(--h) 30% 22%);cursor:pointer;position:relative;transition:.2s}
 .pz-bulb::before{content:"";position:absolute;left:50%;top:-7px;width:12px;height:9px;margin-left:-6px;border-radius:3px 3px 0 0;background:#5a5a6a}
+.pz-bulb.tickled{animation:wiggle .35s}
+.pz-talk{color:var(--gold);font-size:16px;font-weight:700;min-height:22px}
 .pz-bulb.nudge{animation:nudge 1s ease-in-out infinite}
 @keyframes nudge{0%,100%{box-shadow:0 0 0 3px #fff,0 0 18px #fff}50%{box-shadow:0 0 0 6px var(--gold),0 0 28px var(--gold)}}
 .pz-bulb.on{background:radial-gradient(circle at 40% 35%,hsl(var(--h) 100% 92%),hsl(var(--h) 95% 62%) 65%);box-shadow:0 0 18px hsl(var(--h) 95% 65% / .8)}
@@ -287,7 +289,7 @@ footer a{color:var(--muted)}
 <div class="toast" id="toast"></div>
 
 <script src="advent/board.js?v=1"></script>
-<script src="advent/puzzles.js?v=2"></script>
+<script src="advent/puzzles.js?v=3"></script>
 <script src="advent/cube.js?v=1" defer></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
