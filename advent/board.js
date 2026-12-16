@@ -120,6 +120,9 @@ window.TwigBoard=function(cv,opts){
     if(tap){active.rot=norm(active.rot+Math.PI/4);}
     active.twist=null;if(!trySnap(active)){active.grab=null;const [x,y]=clampIn(active,active.x,active.y,active.rot);active.x=x;active.y=y;}active=null;save();kick();}
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  /* iOS starts a page scroll on the first finger move unless touchstart itself says no; pointer events cannot stop it */
+  cv.addEventListener('touchstart',e=>{if(finale)return;const t=e.touches[0];const r=cv.getBoundingClientRect();if(active||hit(t.clientX-r.left,t.clientY-r.top))e.preventDefault();},{passive:false});
+  cv.addEventListener('touchmove',e=>{if(active)e.preventDefault();},{passive:false});
   /* ---- auto ---- */
   function autoPlace(k){const p=pieces[k];if(!p||p.state!=='loose')return;p.grab=null;p.state='settling';p.settle={t0:performance.now(),x0:p.x,y0:p.y,r0:norm(p.rot),ms:800};kick();}
   async function runAll(){if(autoTimer)return;const wait=ms=>new Promise(r=>autoTimer=setTimeout(r,ms));
