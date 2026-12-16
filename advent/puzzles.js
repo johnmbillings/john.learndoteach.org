@@ -44,65 +44,47 @@ mount(el,api){
   render();el.appendChild(tools);el.appendChild(talk);el.appendChild(note);
 }};
 
-/* ---------- sudoku (3 and 6) ---------- */
-function sudokuSolve(g,countOnly){/* g: array 81 (0 empty). returns solution count up to 2; fills g with first solution when !countOnly */
-  const grid=g.slice();let count=0,first=null;
-  function cands(i){const r=Math.floor(i/9),c=i%9,br=r-r%3,bc=c-c%3;let m=0;for(let k=0;k<9;k++){m|=1<<grid[r*9+k];m|=1<<grid[k*9+c];m|=1<<grid[(br+Math.floor(k/3))*9+bc+k%3];}const out=[];for(let v=1;v<=9;v++)if(!(m&(1<<v)))out.push(v);return out;}
-  function rec(){let best=-1,bc=null;for(let i=0;i<81;i++){if(grid[i])continue;const cs=cands(i);if(!cs.length)return;if(!bc||cs.length<bc.length){best=i;bc=cs;if(cs.length===1)break;}}
+/* ---------- 3. sudoku 6x6 ---------- */
+function sudokuSolve(g,N,BR,BC,countOnly){const grid=g.slice();let count=0,first=null;
+  function cands(i){const r=Math.floor(i/N),c=i%N,br=r-r%BR,bc=c-c%BC;let m=0;for(let k=0;k<N;k++){m|=1<<grid[r*N+k];m|=1<<grid[k*N+c];m|=1<<grid[(br+Math.floor(k/BC))*N+bc+k%BC];}const out=[];for(let v=1;v<=N;v++)if(!(m&(1<<v)))out.push(v);return out;}
+  function rec(){let best=-1,bc=null;for(let i=0;i<N*N;i++){if(grid[i])continue;const cs=cands(i);if(!cs.length)return;if(!bc||cs.length<bc.length){best=i;bc=cs;if(cs.length===1)break;}}
     if(best<0){count++;if(!first)first=grid.slice();return;}
     for(const v of bc){grid[best]=v;rec();if(count>=2)return;}grid[best]=0;}
-  rec();if(first&&!countOnly)for(let i=0;i<81;i++)g[i]=first[i];return count;}
-function sudokuMake(seed,givens){const r=rng(seed);const g=new Array(81).fill(0);
-  /* seed the three diagonal boxes, then solve for a full grid */
-  for(let b=0;b<3;b++){const vals=[1,2,3,4,5,6,7,8,9];for(let i=vals.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[vals[i],vals[j]]=[vals[j],vals[i]];}for(let k=0;k<9;k++)g[(b*3+Math.floor(k/3))*9+b*3+k%3]=vals[k];}
-  sudokuSolve(g,false);const sol=g.slice();
-  const order=[];for(let i=0;i<81;i++)order.push(i);for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
-  let left=81;for(const i of order){if(left<=givens)break;const keep=g[i];g[i]=0;if(sudokuSolve(g,true)!==1){g[i]=keep;}else left--;}
+  rec();if(first&&!countOnly)for(let i=0;i<N*N;i++)g[i]=first[i];return count;}
+function sudokuMake(seed,N,BR,BC,givens){const r=rng(seed);const g=new Array(N*N).fill(0);
+  const vals=[];for(let v=1;v<=N;v++)vals.push(v);for(let i=vals.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[vals[i],vals[j]]=[vals[j],vals[i]];}
+  for(let k=0;k<N;k++)g[k]=vals[k]; /* a random first row, then solve for a full grid */
+  sudokuSolve(g,N,BR,BC,false);const sol=g.slice();
+  const order=[];for(let i=0;i<N*N;i++)order.push(i);for(let i=order.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  let left=N*N;for(const i of order){if(left<=givens)break;const keep=g[i];g[i]=0;if(sudokuSolve(g,N,BR,BC,true)!==1){g[i]=keep;}else left--;}
   return {puzzle:g,sol};}
-function sudokuPuzzle(givens,intro){return {title:'Sudoku',intro,mount(el,api){
-  const made=sudokuMake(api.seed,givens);const puzzle=made.puzzle,sol=made.sol;
-  const saved=api.load();let cells=(saved&&saved.c&&saved.c.length===81)?saved.c:puzzle.slice();let sel=-1;
-  const wrap=h('div','pz-sudoku');const grid=h('div','pz-sgrid');const pad=h('div','pz-pad');wrap.appendChild(grid);wrap.appendChild(pad);el.appendChild(wrap);
-  const cellEls=[];for(let i=0;i<81;i++){const d=h('div','pz-scell'+(puzzle[i]?' given':''));if(i%3===2&&i%9!==8)d.classList.add('br');if(Math.floor(i/9)%3===2&&i<72)d.classList.add('bb');d.addEventListener('click',()=>{sel=i;render();});grid.appendChild(d);cellEls.push(d);}
-  for(let v=1;v<=9;v++){const b=h('button','pz-key',String(v));b.type='button';b.addEventListener('click',()=>enter(v));pad.appendChild(b);}
+P[2]={title:'Little sudoku',intro:'Six by six. Every row, every column and every 2 by 3 box gets the digits 1 to 6 once. Tap a square, then a number. A wrong digit turns red. If a square has you stuck, the fill one button writes it in for you.',mount(el,api){
+  const N=6,BR=2,BC=3;const made=sudokuMake(api.seed,N,BR,BC,18);const puzzle=made.puzzle,sol=made.sol;
+  const saved=api.load();let cells=(saved&&saved.c&&saved.c.length===N*N)?saved.c:puzzle.slice();let sel=-1;
+  const wrap=h('div','pz-sudoku');const grid=h('div','pz-sgrid six');const pad=h('div','pz-pad six');wrap.appendChild(grid);wrap.appendChild(pad);el.appendChild(wrap);
+  const cellEls=[];for(let i=0;i<N*N;i++){const d=h('div','pz-scell'+(puzzle[i]?' given':''));if(i%BC===BC-1&&i%N!==N-1)d.classList.add('br');if(Math.floor(i/N)%BR===BR-1&&i<N*(N-1))d.classList.add('bb');d.addEventListener('click',()=>{sel=i;render();});grid.appendChild(d);cellEls.push(d);}
+  for(let v=1;v<=N;v++){const b=h('button','pz-key',String(v));b.type='button';b.addEventListener('click',()=>enter(v));pad.appendChild(b);}
   const er=h('button','pz-key erase','erase');er.type='button';er.addEventListener('click',()=>enter(0));pad.appendChild(er);
-  function conflicts(i){const v=cells[i];if(!v)return false;const r=Math.floor(i/9),c=i%9,br=r-r%3,bc=c-c%3;for(let k=0;k<9;k++){const a=r*9+k,b=k*9+c,d=(br+Math.floor(k/3))*9+bc+k%3;if((a!==i&&cells[a]===v)||(b!==i&&cells[b]===v)||(d!==i&&cells[d]===v))return true;}return false;}
-  function enter(v){if(sel<0||puzzle[sel])return;cells[sel]=v;api.save({c:cells});render();if(cells.every((x,i)=>x===sol[i]))setTimeout(api.solved,250);}
-  function render(){const sv=sel>=0?cells[sel]:0;const sr=Math.floor(sel/9),sc=sel%9;for(let i=0;i<81;i++){const d=cellEls[i];d.textContent=cells[i]||'';d.classList.toggle('sel',i===sel);d.classList.toggle('peer',sel>=0&&i!==sel&&(Math.floor(i/9)===sr||i%9===sc));d.classList.toggle('same',!!sv&&cells[i]===sv&&i!==sel);d.classList.toggle('bad',conflicts(i));}}
+  const fill=h('button','pz-key erase','fill one');fill.type='button';fill.addEventListener('click',()=>{let i=sel;if(i<0||cells[i]===sol[i]){const empties=[];for(let k=0;k<N*N;k++)if(cells[k]!==sol[k])empties.push(k);if(!empties.length)return;i=empties[Math.floor(Math.random()*empties.length)];}sel=i;cells[i]=sol[i];after();});pad.appendChild(fill);
+  function conflicts(i){const v=cells[i];if(!v)return false;const r=Math.floor(i/N),c=i%N,br=r-r%BR,bc=c-c%BC;for(let k=0;k<N;k++){const a=r*N+k,b=k*N+c,d=(br+Math.floor(k/BC))*N+bc+k%BC;if((a!==i&&cells[a]===v)||(b!==i&&cells[b]===v)||(d!==i&&cells[d]===v))return true;}return false;}
+  function enter(v){if(sel<0||puzzle[sel])return;cells[sel]=v;after();}
+  function after(){api.save({c:cells});render();if(cells.every((x,i)=>x===sol[i]))setTimeout(api.solved,250);}
+  function render(){const sv=sel>=0?cells[sel]:0;const sr=Math.floor(sel/N),sc=sel%N;for(let i=0;i<N*N;i++){const d=cellEls[i];d.textContent=cells[i]||'';d.classList.toggle('sel',i===sel);d.classList.toggle('peer',sel>=0&&i!==sel&&(Math.floor(i/N)===sr||i%N===sc));d.classList.toggle('same',!!sv&&cells[i]===sv&&i!==sel);d.classList.toggle('bad',conflicts(i)||(!!cells[i]&&cells[i]!==sol[i]));}}
   render();
-}};}
-P[2]=sudokuPuzzle(40,'Every row, every column and every 3 by 3 box gets the digits 1 to 9 once. Tap a square, then a number. Plenty of givens today.');
-P[5]=sudokuPuzzle(29,'Same rules as Thursday, fewer givens. Take your time. Wrong digits turn red, so you will know.');
+}};
 
-/* ---------- 4. nonogram 10x10 ---------- */
-P[3]={title:'Picture by numbers',intro:'The numbers tell you how many squares in a row are filled, in order, with at least one gap between groups. Tap to fill. Hold a square or switch to the X to mark one you know is empty. The picture is the answer.',
-mount(el,api){
-  const PIC=['..XX..XX..','.XXXXXXXX.','XXXXXXXXXX','XXXXXXXXXX','XXXXXXXXXX','XXXXXXXXXX','.XXXXXXXX.','..XXXXXX..','...XXXX...','....XX....'].map(s=>[...s].map(ch=>ch==='X'?1:0));
-  const N=10;const clue=line=>{const out=[];let run=0;for(const v of line){if(v)run++;else if(run){out.push(run);run=0;}}if(run)out.push(run);return out.length?out:[0];};
-  const rows=PIC.map(clue),cols=Array.from({length:N},(_,c)=>clue(PIC.map(r=>r[c])));
-  const saved=api.load();let st=(saved&&saved.s&&saved.s.length===100)?saved.s:new Array(100).fill(0); /* 0 empty, 1 filled, 2 marked */
-  let mode=1;
-  const wrap=h('div','pz-nono');const top=h('div','pz-ncols');const left=h('div','pz-nrows');const grid=h('div','pz-ngrid');const corner=h('div','pz-ncorner');
-  wrap.appendChild(corner);wrap.appendChild(top);wrap.appendChild(left);wrap.appendChild(grid);el.appendChild(wrap);
-  cols.forEach(c=>{const d=h('div','pz-nclue col');c.forEach(n=>d.appendChild(h('span',null,n)));top.appendChild(d);});
-  rows.forEach(c=>{const d=h('div','pz-nclue row');c.forEach(n=>d.appendChild(h('span',null,n)));left.appendChild(d);});
-  const cellEls=[];let pressT=null,longed=false;
-  for(let i=0;i<100;i++){const d=h('div','pz-ncell');if(i%5===4&&i%10!==9)d.classList.add('br');if(Math.floor(i/10)===4)d.classList.add('bb');
-    d.addEventListener('pointerdown',e=>{longed=false;pressT=setTimeout(()=>{longed=true;set(i,st[i]===2?0:2);},450);});
-    const end=()=>{if(pressT){clearTimeout(pressT);pressT=null;}};
-    d.addEventListener('pointerup',()=>{end();});d.addEventListener('pointercancel',end);d.addEventListener('pointerleave',end);
-    d.addEventListener('click',()=>{if(longed){longed=false;return;}set(i,st[i]===mode?0:mode);});
-    grid.appendChild(d);cellEls.push(d);}
-  const tools=h('div','pz-ntools');const bFill=h('button','pz-key on','fill');const bX=h('button','pz-key','mark X');bFill.type=bX.type='button';
-  bFill.addEventListener('click',()=>{mode=1;bFill.classList.add('on');bX.classList.remove('on');});bX.addEventListener('click',()=>{mode=2;bX.classList.add('on');bFill.classList.remove('on');});
-  tools.appendChild(bFill);tools.appendChild(bX);el.appendChild(tools);
-  function set(i,v){st[i]=v;api.save({s:st});render();check();}
-  function lineOk(line,cl){const got=clue(line.map(v=>v===1?1:0));return got.length===cl.length&&got.every((v,k)=>v===cl[k]);}
-  function render(){for(let i=0;i<100;i++){cellEls[i].className='pz-ncell'+(st[i]===1?' on':st[i]===2?' x':'')+(i%5===4&&i%10!==9?' br':'')+(Math.floor(i/10)===4?' bb':'');}
-    for(let r=0;r<N;r++)left.children[r].classList.toggle('done',lineOk(st.slice(r*10,r*10+10),rows[r]));
-    for(let c=0;c<N;c++)top.children[c].classList.toggle('done',lineOk(Array.from({length:N},(_,r)=>st[r*10+c]),cols[c]));}
-  function check(){for(let r=0;r<N;r++)if(!lineOk(st.slice(r*10,r*10+10),rows[r]))return;for(let c=0;c<N;c++)if(!lineOk(Array.from({length:N},(_,r)=>st[r*10+c]),cols[c]))return;setTimeout(api.solved,300);}
-  render();
+/* ---------- 4. memory match ---------- */
+P[3]={title:'Memory',intro:'Sixteen cards, eight pairs. Turn over two at a time. Find every pair and the door is done. Twig is in there somewhere.',mount(el,api){
+  const FACES=['\u{1F384}','\u2B50','\u{1F381}','\u{1F514}','\u2744\uFE0F','\u{1F9E6}','\u{1F98C}','\u{1F415}'];
+  const r=rng(api.seed);let order=[];for(let i=0;i<16;i++)order.push(i%8);for(let i=15;i>0;i--){const j=Math.floor(r()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  const saved=api.load();let matched=new Set((saved&&saved.m)||[]);let up=[],lock=false,tries=(saved&&saved.t)||0;
+  const grid=h('div','pz-mem');el.appendChild(grid);const cards=[];
+  order.forEach((f,i)=>{const c=h('button','pz-card'+(matched.has(f)?' up done':''));c.type='button';c.innerHTML='<span class="back">\u2727</span><span class="face">'+FACES[f]+'</span>';c.addEventListener('click',()=>tap(i));grid.appendChild(c);cards.push(c);});
+  const note=h('p','pz-note','');el.appendChild(note);say();
+  function say(){note.textContent=(matched.size)+' of 8 pairs found'+(tries?', '+tries+' turns':'')+'.';}
+  function tap(i){if(lock||matched.has(order[i])||up.includes(i))return;cards[i].classList.add('up');up.push(i);
+    if(up.length===2){tries++;lock=true;const [a,b]=up;if(order[a]===order[b]){matched.add(order[a]);cards[a].classList.add('done');cards[b].classList.add('done');up=[];lock=false;api.save({m:[...matched],t:tries});say();if(matched.size===8)setTimeout(api.solved,400);}
+      else setTimeout(()=>{cards[a].classList.remove('up');cards[b].classList.remove('up');up=[];lock=false;api.save({m:[...matched],t:tries});say();},900);}}
 }};
 
 /* ---------- 5. crossword ---------- */
@@ -139,16 +121,61 @@ mount(el,api){
   sel='0,0';dir='A';render();
 }};
 
-/* ---------- 7 and 8. the cubes ---------- */
-function cubePuzzle(size,moves,intro){return {title:size===2?'Pocket cube':"Rubik's cube",intro,mount(el,api){
+/* ---------- 6. word search ---------- */
+P[5]={title:'Word search',intro:'Ten words about us are hiding in the grid, reading across, down or diagonally. Tap the first letter of a word, then its last letter. Found words light up in colour.',mount(el,api){
+  const WORDS=['BRANDI','TWIG','SANTA','TUESDAY','SWEATER','SLEEPS','CURB','JOHN','KISS','HOME'];const N=10;const r=rng(api.seed);
+  const DIRS=[[0,1],[1,0],[1,1]];let grid;
+  function place(){grid=Array.from({length:N},()=>new Array(N).fill(''));const spots={};
+    for(const w of WORDS){let ok=false;for(let t=0;t<400&&!ok;t++){const [dr,dc]=DIRS[Math.floor(r()*3)];const r0=Math.floor(r()*(N-(dr?w.length-1:0))),c0=Math.floor(r()*(N-(dc?w.length-1:0)));let fits=true;for(let i=0;i<w.length;i++){const ch=grid[r0+dr*i][c0+dc*i];if(ch&&ch!==w[i]){fits=false;break;}}
+      if(fits){for(let i=0;i<w.length;i++)grid[r0+dr*i][c0+dc*i]=w[i];spots[w]=[r0,c0,r0+dr*(w.length-1),c0+dc*(w.length-1)];ok=true;}}
+      if(!ok)return null;}
+    return spots;}
+  let spots=null;for(let t=0;t<50&&!spots;t++)spots=place();
+  const AL='ABCDEFGHIJKLMNOPQRSTUVWXYZ';for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(!grid[i][j])grid[i][j]=AL[Math.floor(r()*26)];
+  const saved=api.load();let found=new Set((saved&&saved.f)||[]);let first=null;const HUE={};WORDS.forEach((w,i)=>HUE[w]=i*36);
+  const g=h('div','pz-ws');el.appendChild(g);const cells=[];
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const d=h('div','pz-wcell',grid[i][j]);d.addEventListener('click',()=>tap(i,j));g.appendChild(d);cells.push(d);}
+  const list=h('div','pz-wlist');WORDS.forEach(w=>{const sp=h('span','pz-word',w);sp.style.setProperty('--h',HUE[w]);list.appendChild(sp);});el.appendChild(list);
+  const note=h('p','pz-note','');el.appendChild(note);
+  function tap(i,j){if(!first){first=[i,j];render();note.textContent='Now tap the last letter.';return;}
+    const [a,b]=first;first=null;const dr=Math.sign(i-a),dc=Math.sign(j-b);const len=Math.max(Math.abs(i-a),Math.abs(j-b))+1;
+    if(!(dr===0||dc===0||Math.abs(i-a)===Math.abs(j-b))){render();note.textContent='That is not a straight line. Try again.';return;}
+    let str='';for(let k=0;k<len;k++)str+=grid[a+dr*k][b+dc*k];const rev=[...str].reverse().join('');const w=WORDS.find(x=>x===str||x===rev);
+    if(w){found.add(w);api.save({f:[...found]});note.textContent=w+'. '+found.size+' of '+WORDS.length+'.';if(found.size===WORDS.length)setTimeout(api.solved,400);}else note.textContent='Not one of the ten. Tap a first letter to try again.';render();}
+  function render(){cells.forEach(d=>{d.className='pz-wcell';d.style.removeProperty('--h');});
+    for(const w of found){const [r0,c0,r1,c1]=spots[w];const dr=Math.sign(r1-r0),dc=Math.sign(c1-c0);for(let k=0;k<w.length;k++){const d=cells[(r0+dr*k)*N+c0+dc*k];d.classList.add('on');d.style.setProperty('--h',HUE[w]);}}
+    if(first)cells[first[0]*N+first[1]].classList.add('sel');
+    [...list.children].forEach((sp,i)=>sp.classList.toggle('done',found.has(WORDS[i])));}
+  render();
+}};
+
+/* ---------- 7. the pocket cube, two turns out ---------- */
+P[6]={title:'Pocket cube',intro:'A little cube, just two turns out of place. Swipe across a sticker to turn its layer; drag the dark space around it to look at the other sides. Every face one colour and you are done. The show me button plays one turn of the way back, as many times as you like.',mount(el,api){
   const box=h('div','pz-cube');el.appendChild(box);
-  const tools=h('div','pz-ntools');const undo=h('button','pz-key','undo');const again=h('button','pz-key','start over');undo.type=again.type='button';tools.appendChild(undo);tools.appendChild(again);el.appendChild(tools);
-  const note=h('p','pz-note','Swipe across a sticker to turn its layer. Drag the dark space around the cube to look at the other sides.');el.appendChild(note);
+  const tools=h('div','pz-ntools');const show=h('button','pz-key','show me a turn');const again=h('button','pz-key','start over');show.type=again.type='button';tools.appendChild(show);tools.appendChild(again);el.appendChild(tools);
   if(!window.Cube3D){box.textContent='The cube is still loading. Close and try again in a moment.';return;}
-  const cube=window.Cube3D(box,{size,scramble:moves,seed:api.seed,onSolved(){setTimeout(api.solved,400);}});
-  undo.addEventListener('click',()=>cube.undo());again.addEventListener('click',()=>cube.scramble());
+  const cube=window.Cube3D(box,{size:2,scramble:0,onSolved(){setTimeout(api.solved,400);}});
+  const r=rng(api.seed);const FACES='UDFBLR';let m1=FACES[Math.floor(r()*6)],m2=m1;while(m2===m1)m2=FACES[Math.floor(r()*6)];const d1=r()<.5?1:-1,d2=r()<.5?1:-1;
+  function scramble(){cube.reset();cube.turn(m1,d1);cube.turn(m2,d2);}
+  setTimeout(scramble,300);
+  show.addEventListener('click',()=>{cube.undo();});again.addEventListener('click',scramble);
   return {destroy(){cube.destroy();}};
-}};}
-P[6]=cubePuzzle(2,4,'A little cube, a few turns out of place. Swipe a sticker to turn its layer; drag the space around it to look at the other sides. Every face one colour and you are done.');
-P[7]=cubePuzzle(3,3,'The real one, but gently scrambled: only three turns from solved. Find them. He will be landing by the time you do.');
+}};
+
+/* ---------- 8. the note, with blanks ---------- */
+P[7]={title:'Fill in the blanks',intro:'Landing day. One short note with six blanks. Tap a blank and pick the word. Every answer is something this week already told you.',mount(el,api){
+  const PARTS=[
+    'Dear Brandi. Eight days ago I flew home from you and left behind a dog named ',{a:'TWIG',o:['TWIG','RUDOLPH','SANTA']},
+    ' and a page with ',{a:'EIGHT',o:['EIGHT','SEVEN','TWELVE']},
+    ' doors. Every midnight a new one opened, and every puzzle was secretly about us. ',{a:'SANTA',o:['SANTA','SAINT','SNOWY']},
+    ' Barbara is warmer than Minnesota, but not by as much as you would think. Tonight, ',{a:'TUESDAY',o:['TUESDAY','FRIDAY','MONDAY']},
+    ', my plane lands at 10:02. Meet me at the ',{a:'CURB',o:['CURB','GATE','TREE']},
+    '. I ',{a:'LOVE',o:['LOVE','MISS','ADORE']},' you. All three of those are true. Only one of them finishes the thread.'];
+  const saved=api.load();let picks=(saved&&saved.p)||{};let open=-1;
+  const note=h('div','pz-note-text');el.appendChild(note);const chips=h('div','pz-chips');el.appendChild(chips);
+  const blanks=PARTS.filter(x=>typeof x!=='string');
+  function render(){note.innerHTML='';let bi=0;PARTS.forEach(x=>{if(typeof x==='string'){note.appendChild(document.createTextNode(x));return;}const k=bi++;const b=h('button','pz-blank'+(picks[k]?(picks[k]===x.a?' ok':' bad'):'')+(open===k?' open':''),picks[k]||'\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0');b.type='button';b.addEventListener('click',()=>{open=open===k?-1:k;render();});note.appendChild(b);});
+    chips.innerHTML='';if(open>=0){blanks[open].o.forEach(w=>{const c=h('button','pz-key',w);c.type='button';c.addEventListener('click',()=>{picks[open]=w;api.save({p:picks});open=-1;render();if(blanks.every((b,i)=>picks[i]===b.a))setTimeout(api.solved,500);});chips.appendChild(c);});}}
+  render();
+}};
 })();
