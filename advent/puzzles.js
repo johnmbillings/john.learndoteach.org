@@ -20,7 +20,7 @@ mount(el,api){
 }};
 
 /* ---------- 2. lights 5x5 ---------- */
-P[1]={title:'String lights',intro:'Half the lights on the string are out. Tap a bulb and it flips, along with its four neighbours. Get every bulb glowing. The trick: work from the top row down. For every dark bulb, tap the bulb directly beneath it. That lights everything but the bottom row; then the bottom row tells you which top bulbs to tap first.',
+P[1]={title:'String lights',intro:'Half the lights on the string are out. Tapping a bulb flips that bulb and every neighbour it has: the ones above, below, left and right. A bulb on the edge has only three neighbours and a corner only two, so those taps flip fewer. Get every bulb glowing. The trick: work from the top row down. For every dark bulb, tap the bulb directly beneath it. That lights everything but the bottom row; then the bottom row tells you which top bulbs to tap first. Or just press nudge and tap whatever rings.',
 mount(el,api){
   const N=5;let on;const saved=api.load();
   if(saved&&saved.on&&saved.on.length===25)on=saved.on;
