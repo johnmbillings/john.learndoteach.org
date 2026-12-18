@@ -23,10 +23,23 @@ button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);col
 <p class="cap">Up, up and away.</p>
 <button type="button" id="again">Draw it again</button>
 <canvas id="trail"></canvas><div id="tip"></div>
-<script src="advent/balloon.js?v=6"></script>
+<script src="advent/balloon.js?v=7"></script>
+<script src="advent/carol.js?v=1"></script>
 <script>
-let inst=null;function go(){document.body.classList.remove('drawn','away','fade');if(inst)inst.destroy();inst=Balloon.mount(document.getElementById('w'),{onDrawn(){document.body.classList.add('drawn');},onAway(){document.body.classList.add('away');},onGone(){document.body.classList.add('fade');setTimeout(()=>{document.body.classList.remove('up','drawn','away','fade');if(inst)inst.destroy();inst=null;},950);}});}
-document.getElementById('again').addEventListener('click',go);
+let inst=null,actx=null,song=null;
+/* The song and the flight share one timeline: harp from the enso, melody when the drawing finishes,
+   burner at verse two, lift-off on the last "sleep in heavenly peace", gone with the final chord. */
+function go(){document.body.classList.remove('drawn','away','fade');if(inst)inst.destroy();if(song)song.stop();
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){actx=null;}
+  const dms=Balloon.drawMs();const P=Carol.plan();const introBars=Math.max(1,Math.ceil((dms/1000+0.3)/P.bar));
+  const base=introBars*P.bar*1000; /* ms after the enso when the melody starts */
+  const v2=P.notes.find(n=>n.verse===1).t*1000,lastPh=P.notes[P.notes.length-15].t*1000;
+  const t0=actx?actx.currentTime+0.12:0;song=actx?Carol.play(actx,t0,{introBars}):null;
+  const total=song?song.total*1000:base+P.end*1000+4500;
+  inst=Balloon.mount(document.getElementById('w'),{fireAt:base+v2-dms,awayAt:base+lastPh-dms,awayMs:total-(base+lastPh)+(dms-dms),
+    onDrawn(){document.body.classList.add('drawn');},onAway(){document.body.classList.add('away');},
+    onGone(){document.body.classList.add('fade');if(song){song.stop();song=null;}setTimeout(()=>{document.body.classList.remove('up','drawn','away','fade');if(inst)inst.destroy();inst=null;},950);}});}
+document.getElementById('again').addEventListener('click',reveal);
 /* Nothing shows until a clockwise enso is drawn. */
 function reveal(){document.body.classList.add('up');go();}
 /* Draw an enso clockwise anywhere on this page to run it again */

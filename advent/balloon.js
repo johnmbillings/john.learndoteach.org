@@ -1,5 +1,5 @@
 /* Balloon: a line drawing of John and Brandi rising in a hot air balloon.
-   window.Balloon.mount(el,{onDrawn,onFire,onAway,onGone}) draws it on stroke by stroke, lights the burner, then lifts it off the top of the page. Returns {destroy}. */
+   window.Balloon.mount(el,{onDrawn,onFire,onAway,onGone,fireAt,awayAt,awayMs}) draws it on stroke by stroke, lights the burner, then lifts it off the top of the page; the three timings are ms after the drawing finishes. Returns {destroy,drawMs,goneMs}. Balloon.drawMs() gives the drawing time without mounting. */
 (function(){
 const INNER=`<g id="envelope">
  <path d="M300,90 C420,90 490,190 490,300 C490,420 380,500 345,560 L255,560 C220,500 110,420 110,300 C110,190 180,90 300,90 Z" stroke-width="4"/>
@@ -125,7 +125,8 @@ function mount(el,opts){opts=opts||{};el.innerHTML=SVG;const svg=el.querySelecto
       const ms=Math.min(1400,Math.max(220,L*1.6));const at=t;
       timers.push(setTimeout(()=>{s.style.visibility='';s.style.transition='stroke-dashoffset '+ms+'ms ease-in-out';s.style.strokeDashoffset=0;},at));
       t+=ms*(id==='envelope'?0.55:0.35);}}
-  const drawn=t+300,FIRE=drawn+3200,AWAY=drawn+5800,GONE=AWAY+16200;
+  const drawn=t+300,FIRE=drawn+(opts.fireAt==null?3200:opts.fireAt),AWAY=drawn+(opts.awayAt==null?5800:opts.awayAt),awayMs=opts.awayMs||16000,GONE=AWAY+awayMs+200;
+  svg.querySelector('.bal-lift').style.animationDuration=awayMs+'ms';
   timers.push(setTimeout(()=>{svg.classList.add('bal-go');if(opts.onDrawn)opts.onDrawn();},drawn));
   timers.push(setTimeout(()=>{svg.classList.add('bal-fire');if(opts.onFire)opts.onFire();},FIRE));
   timers.push(setTimeout(()=>{svg.classList.add('bal-away');if(opts.onAway)opts.onAway();},AWAY));
@@ -137,5 +138,6 @@ function isEnso(p){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);const x0=Math.min(.
   const cx=xs.reduce((a,b)=>a+b)/p.length,cy=ys.reduce((a,b)=>a+b)/p.length;const d=p.map(q=>Math.hypot(q[0]-cx,q[1]-cy));const m=d.reduce((a,b)=>a+b)/d.length;const sd=Math.sqrt(d.reduce((a,b)=>a+(b-m)*(b-m),0)/d.length);if(sd/m>.22||Math.min(...d)/m<.5)return false;
   let turn=0;for(let i=2;i<p.length;i++){const a1=Math.atan2(p[i-1][1]-p[i-2][1],p[i-1][0]-p[i-2][0]),a2=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0]);let dd=a2-a1;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;turn+=dd;}
   if(Math.abs(turn)<4.6||Math.abs(turn)>8.2)return false;return turn>0?'cw':'ccw';}
-window.Balloon={mount,SVG,isEnso};
+function drawMs(){const el=document.createElement('div');el.style.cssText='position:absolute;left:-9999px;top:0;width:600px;height:900px';document.body.appendChild(el);const m=mount(el,{});const ms=m.drawMs;m.destroy();el.remove();return ms;}
+window.Balloon={mount,SVG,isEnso,drawMs};
 })();
