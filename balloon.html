@@ -27,30 +27,15 @@ button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);col
 <button type="button" id="again">Draw it again</button>
 <canvas id="fog" aria-hidden="true"></canvas><canvas id="trail"></canvas><p id="whisper">enso</p><button type="button" id="reset">Reset</button><div id="tip"></div>
 <script src="advent/balloon.js?v=8"></script>
-<script src="advent/cheer.js?v=3"></script>
 <script>
-let inst=null,actx=null;
-/* iOS unlocks a brand-new AudioContext only from inside a touch: resume it there and start a silent one-sample
-   buffer, the classic nudge. Any touch on the page primes it, so the woo-hoo and the kisses find it running. */
-function audio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();
-  if(!actx.__primed){actx.__primed=1;const b=actx.createBuffer(1,1,actx.sampleRate),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0);}
-  dbg();return actx;}catch(e){dbg(e);return null;}}
-addEventListener('touchend',()=>audio(),{passive:true});addEventListener('pointerdown',()=>audio(),{passive:true});
-/* ?debug shows the audio state in the corner */
-const DBG=/[?&]debug/.test(location.search);let dbgEl=null,dbgErr='';
-function dbg(e){if(!DBG)return;if(e)dbgErr=String(e&&e.message||e);if(!dbgEl){dbgEl=document.createElement('div');dbgEl.style.cssText='position:fixed;left:8px;top:8px;z-index:9;font:12px monospace;color:#9f9;background:rgba(0,0,0,.6);padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre';document.body.appendChild(dbgEl);}
-  dbgEl.textContent='audio '+(actx?actx.state+' '+actx.sampleRate+'Hz t='+actx.currentTime.toFixed(1):'none')+' cheer '+(window.Cheer?'ok':'missing')+' build '+((document.querySelector('meta[name="site-build"]')||{}).content||'?')+(dbgErr?'\nerr '+dbgErr:'');}
-if(DBG)setInterval(()=>dbg(),500);
-/* No music for now: just the woo-hoo when the enso lands and a smooch for every kiss. */
+let inst=null;
 function go(){document.body.classList.remove('drawn','away','fade');if(inst)inst.destroy();
   inst=Balloon.mount(document.getElementById('w'),{
-    onKiss(k){const c=audio();if(c&&window.Cheer)try{Cheer.smooch(c,c.currentTime,null,k);}catch(e){dbg(e);}},
     onDrawn(){document.body.classList.add('drawn');},onAway(){document.body.classList.add('away');},
     onGone(){document.body.classList.add('fade');setTimeout(()=>{document.body.classList.remove('up','drawn','away','fade');if(inst)inst.destroy();inst=null;},950);}});}
 document.getElementById('again').addEventListener('click',reveal);
 /* Nothing shows until a clockwise enso is drawn on clear glass. */
 function reveal(){document.body.classList.add('up');go();}
-function woohoo(){const c=audio();if(c&&window.Cheer)try{Cheer.woohoo(c,c.currentTime+.05);}catch(e){dbg(e);}}
 /* The glass starts fogged. The first clockwise enso clears it for good (remembered on this device); the second,
    on clear glass, brings the woo-hoo and the balloon. Reset fogs it again and forgets. */
 const FOGKEY='balloon-fog';
@@ -72,7 +57,7 @@ const FOGKEY='balloon-fog';
   addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drawing=true;pts=[[e.clientX,e.clientY]];});
   addEventListener('pointermove',e=>{if(!drawing)return;const l=pts[pts.length-1];if(Math.hypot(e.clientX-l[0],e.clientY-l[1])<3)return;pts.push([e.clientX,e.clientY]);render();if(fogState==='foggy'){wipe(l,pts[pts.length-1]);budget=Math.min(budget+1,40);}});
   function end(){if(!drawing)return;drawing=false;if(pts.length>25){const r=Balloon.isEnso(pts);
-    if(r==='cw'){if(fogState==='foggy')clearFog();else if(!document.body.classList.contains('up')){woohoo();setTimeout(reveal,700);}else reveal();}
+    if(r==='cw'){if(fogState==='foggy')clearFog();else reveal();}
     else if(r==='ccw')say('A circle. Try it the way the clock goes.');}
     let a=1;const fade=()=>{a-=.06;render(a);if(a>0)requestAnimationFrame(fade);else{pts=[];tx.clearRect(0,0,tc.width,tc.height);}};fade();}
   addEventListener('pointerup',end);addEventListener('pointercancel',end);
