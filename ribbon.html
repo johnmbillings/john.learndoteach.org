@@ -421,7 +421,7 @@ if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity'
   scene.addEventListener('pointerup',end);scene.addEventListener('pointercancel',end);scene.addEventListener('pointerleave',end);
   /* Foggy glass. A finger wipes it clear; it slowly frosts over again. A faint enso with an arrowhead is breathed into it as the hint. */
   const fc=$('#fog'),fx=fc.getContext('2d');let FW=0,FH=0;
-  function fogSize(){const r=scene.getBoundingClientRect();if(r.width===FW&&r.height===FH)return;FW=r.width;FH=r.height;fc.width=FW*2;fc.height=FH*2;fx.setTransform(2,0,0,2,0,0);if(fogState!=='clear')fogFill(1);} /* iOS fires resize when the address bar collapses; only redraw when the pane really changed size */
+  function fogSize(){const r=scene.getBoundingClientRect();if(r.width===FW&&r.height===FH)return;FW=r.width;FH=r.height;fc.width=FW*2;fc.height=FH*2;fx.setTransform(2,0,0,2,0,0);if(fogState==='foggy')fogFill(1);} /* iOS fires resize when the address bar collapses; only redraw when the pane really changed size */
   function frost(alpha){fx.save();fx.globalCompositeOperation='source-over';fx.globalAlpha=alpha;
     const g=fx.createRadialGradient(FW*.5,FH*.45,FH*.15,FW*.5,FH*.5,FW*.75);g.addColorStop(0,'rgba(214,224,255,.30)');g.addColorStop(1,'rgba(226,234,255,.62)');fx.fillStyle=g;fx.fillRect(0,0,FW,FH);
     fx.restore();}
@@ -432,12 +432,10 @@ if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity'
   function fogFill(a){frost(a);if(a>=.5)ghost();}
   function wipe(a,b){fx.save();fx.globalCompositeOperation='destination-out';fx.strokeStyle='rgba(0,0,0,1)';fx.lineCap='round';fx.lineJoin='round';fx.lineWidth=46;fx.shadowColor='rgba(0,0,0,1)';fx.shadowBlur=10;fx.beginPath();fx.moveTo(a[0],a[1]);fx.lineTo(b[0],b[1]);fx.stroke();fx.restore();}
   scene.addEventListener('pointermove',e=>{if(!drawing||pts.length<2)return;wipe(pts[pts.length-2],pts[pts.length-1]);if(fogState==='foggy')budget=Math.min(budget+1,40);});
-  /* fogState: 'foggy' until an enso clears the pane; 'clear' for half a minute after, then the frost fades back in over twenty seconds (an enso during the fade still counts as clear glass) */
-  let fogState='foggy',fogT=0,budget=0;const HOLD=30000,REFROST=20000;
-  function clearFog(){fogState='clear';clearTimeout(fogT);fc.style.transition='opacity 1.3s ease-out';fc.style.opacity=0;
-    setTimeout(()=>{fx.clearRect(0,0,fc.width,fc.height);fc.style.transition='';fc.style.opacity=1;},1400);fogT=setTimeout(refrost,HOLD);}
-  function refrost(){fx.clearRect(0,0,fc.width,fc.height);fc.style.transition='';fc.style.opacity=0;fogFill(1);budget=0;void fc.offsetWidth;
-    fc.style.transition='opacity '+REFROST+'ms linear';fc.style.opacity=1;fogT=setTimeout(()=>{fogState='foggy';fc.style.transition='';},REFROST);}
+  /* fogState: 'foggy' until an enso clears the pane, then 'clear' for good (remembered across visits): the clue is gone, and the second enso is hers to find */
+  let fogState=S.wiped?'clear':'foggy',budget=0;
+  function clearFog(){fogState='clear';S.wiped=1;save();fc.style.transition='opacity 1.3s ease-out';fc.style.opacity=0;
+    setTimeout(()=>{fx.clearRect(0,0,fc.width,fc.height);fc.style.transition='';fc.style.opacity=1;},1400);}
   fogSize();addEventListener('resize',fogSize);
   /* finger wipes on foggy glass frost back over slowly; the budget keeps the pane from thickening without end */
   setInterval(()=>{if(document.hidden||fogState!=='foggy'||budget<=0)return;budget--;frost(.028);},700);
