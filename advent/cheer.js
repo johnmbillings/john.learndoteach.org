@@ -29,7 +29,7 @@
       [[.05,1],[.3,1],[.45,.8],[.62,0]],true);
   }
   function woohoo(ctx,t0,out){
-    out=out||ctx.destination;
+    out=out||ctx.destination;t0=Math.max(t0||0,ctx.currentTime+.1); /* the voices start a little before t0, which must never land before time zero on a fresh context */
     const master=ctx.createGain();master.gain.value=.55;
     const warm=ctx.createBiquadFilter();warm.type='lowpass';warm.frequency.value=4200;
     const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
