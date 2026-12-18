@@ -64,7 +64,7 @@ const CORAL='#ff6f91',GOLD='#ffcf5c';
 const pr=k=>{let x=Math.sin(k*127.1+311.7)*43758.5453;return x-Math.floor(x);};
 const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 function baseJohn(t){const p=pose();idle(t,p);p.x=266;p.y=742;p.s=1.9;p.flip=1;p.mouth='big';p.head+=0.12;p.ua[0]=1.4;p.fa[0]=1.85;p.ua[1]=-2.8;p.fa[1]=-2.8-0.5*Math.sin(t*9);return p;}
-function baseBrandi(t){const p=pose();idle(t+1.7,p);p.x=336;p.y=742;p.s=1.9;p.flip=-1;p.color=CORAL;p.hair=true;p.mouth='big';p.head+=0.12;p.ua[0]=0.55;p.fa[0]=0.75;p.ua[1]=-2.8;p.fa[1]=-2.8-0.5*Math.sin(t*9+2.1);return p;}
+function baseBrandi(t){const p=pose();idle(t+1.7,p);p.x=328;p.y=742;p.s=1.9;p.flip=-1;p.color=CORAL;p.hair=true;p.mouth='big';p.head+=0.12;p.ua[0]=0.55;p.fa[0]=0.75;p.ua[1]=-2.8;p.fa[1]=-2.8-0.5*Math.sin(t*9+2.1);return p;}
 /* Pick lean and head angle so John's head centre lands on T (viewBox units) */
 function aimJohn(p,T){let best=null;for(let i=0;i<=48;i++){const lean=i/48*1.25;const sx=p.x+Math.sin(lean)*LEN.torso*p.s,sy=p.y-Math.cos(lean)*LEN.torso*p.s;const dx=T[0]-sx,dy=T[1]-sy;const d=Math.abs(Math.hypot(dx,dy)-(6+LEN.head)*p.s);if(best===null||d<best.d)best={d,lean,ha:Math.atan2(dx,-dy)};}p.lean=best.lean;p.head=best.ha-best.lean;}
 const PAUSE=1.6,FLURRY=4.4,CYCLE=PAUSE+FLURRY,KISS=0.46;
@@ -73,7 +73,7 @@ function scene(tt,ft,st){/* ft: seconds since the figures appeared; st: particle
   if(!(ft>=0)||(ft%CYCLE)<PAUSE){bb.ua[0]=1.1;bb.fa[0]=1.3;const B=figParts(bb),J=figParts(jb);return {svg:B.svg+J.svg,kiss:null};}
   const kt=(ft%CYCLE)-PAUSE;const k=Math.floor(ft/CYCLE)*100+Math.floor(kt/KISS);const u=(kt%KISS)/KISS;const w=u<.5?ease(u*2):ease((1-u)*2);
   /* Brandi: leaning back, eyes shut, beaming, arms fluttering */
-  const fl=Math.sin(tt*14);bb.lean=-0.32+0.04*fl;bb.head=-0.3;bb.eyes='closed';bb.mouth='big';
+  const fl=Math.sin(tt*14);bb.lean=-0.15+0.03*fl; /* a gentle lean back, inside the basket */bb.head=-0.3;bb.eyes='closed';bb.mouth='big';
   bb.ua=[2.1+0.25*fl,-(2.3+0.25*Math.sin(tt*14+1.3))];bb.fa=[bb.ua[0]+0.5,bb.ua[1]-0.5];bb.x+=1.5*Math.sin(tt*20);
   const B=figParts(bb);
   /* the kiss lands somewhere on her face, forehead to chin, on John's side */
