@@ -7,7 +7,8 @@
 html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font-family:Nunito,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 #trail,#fog{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #whisper{position:fixed;left:0;right:0;bottom:max(54px,calc(env(safe-area-inset-bottom) + 40px));text-align:center;font-style:italic;font-size:13px;letter-spacing:.35em;color:#b9bfe6;opacity:.42;pointer-events:none;transition:opacity 1.2s}
-body.up #whisper{opacity:0}
+body.up #whisper,#whisper.gone{opacity:0}
+#whisper.now{transition:none}
 #reset{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;margin:0;padding:5px 11px;font-size:12px;opacity:.35}
 #tip{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,24,64,.92);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 14px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 #tip.on{opacity:1}
@@ -42,12 +43,13 @@ const FOGKEY='balloon-fog';
 (function(){const tc=document.getElementById('trail'),tx=tc.getContext('2d'),tip=document.getElementById('tip');let pts=[],drawing=false,tipT=0;
   const fc=document.getElementById('fog'),fx=fc.getContext('2d');let FW=0,FH=0,budget=0;
   let fogState='foggy';try{if(localStorage.getItem(FOGKEY)==='clear')fogState='clear';}catch(e){}
+  const whisper=document.getElementById('whisper');if(fogState==='clear')whisper.classList.add('gone','now'); /* the word goes with the fog */
   function frost(alpha){fx.save();fx.globalCompositeOperation='source-over';fx.globalAlpha=alpha;
     const g=fx.createRadialGradient(FW*.5,FH*.42,FH*.12,FW*.5,FH*.5,FH*.8);g.addColorStop(0,'rgba(214,224,255,.30)');g.addColorStop(1,'rgba(226,234,255,.62)');fx.fillStyle=g;fx.fillRect(0,0,FW,FH);fx.restore();}
   function wipe(a,b){fx.save();fx.globalCompositeOperation='destination-out';fx.strokeStyle='rgba(0,0,0,1)';fx.lineCap='round';fx.lineJoin='round';fx.lineWidth=46;fx.shadowColor='rgba(0,0,0,1)';fx.shadowBlur=10;fx.beginPath();fx.moveTo(a[0],a[1]);fx.lineTo(b[0],b[1]);fx.stroke();fx.restore();}
-  function clearFog(){fogState='clear';try{localStorage.setItem(FOGKEY,'clear');}catch(e){}fc.style.transition='opacity 1.3s ease-out';fc.style.opacity=0;
+  function clearFog(){fogState='clear';whisper.classList.add('gone');try{localStorage.setItem(FOGKEY,'clear');}catch(e){}fc.style.transition='opacity 1.3s ease-out';fc.style.opacity=0;
     setTimeout(()=>{fx.clearRect(0,0,fc.width,fc.height);fc.style.transition='';fc.style.opacity=1;},1400);}
-  function refog(){fogState='foggy';budget=0;try{localStorage.removeItem(FOGKEY);}catch(e){}fc.style.transition='';fc.style.opacity=1;fx.clearRect(0,0,fc.width,fc.height);frost(1);}
+  function refog(){fogState='foggy';budget=0;whisper.classList.remove('gone','now');try{localStorage.removeItem(FOGKEY);}catch(e){}fc.style.transition='';fc.style.opacity=1;fx.clearRect(0,0,fc.width,fc.height);frost(1);}
   function sz(){tc.width=innerWidth*2;tc.height=innerHeight*2;tx.setTransform(2,0,0,2,0,0);
     if(innerWidth===FW&&innerHeight===FH)return;FW=innerWidth;FH=innerHeight;fc.width=FW*2;fc.height=FH*2;fx.setTransform(2,0,0,2,0,0);if(fogState==='foggy')frost(1);}sz();addEventListener('resize',sz);
   setInterval(()=>{if(document.hidden||fogState!=='foggy'||budget<=0)return;budget--;frost(.028);},700); /* finger wipes frost back over slowly */
