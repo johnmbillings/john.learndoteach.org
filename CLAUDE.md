@@ -28,3 +28,12 @@ to regular merge commits (preserves history but clutters `main`).
 Engraved sheet music lives in `tools/scores/*.ly` (absolute octaves) and builds to
 `scores/<piece>/*.svg` via `tools/scores/build_scores.py`. See the `score-workflow`
 skill in `.claude/skills/` for the full process.
+
+## Self-update
+
+Every page includes `<script src="self-update.js" defer></script>` in its `<head>`
+(the two archived trackers, `brandi-dec11.html` and `brandi-dec14.html`, keep their
+own older checker). It watches the page and its same-origin scripts and stylesheets
+and reloads when the server copy changes, because GitHub Pages lets browsers cache
+HTML for ten minutes. New pages must include it. A page can define
+`window.selfUpdateHold = () => true` to postpone a reload mid-interaction.

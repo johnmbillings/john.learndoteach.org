@@ -214,6 +214,7 @@ footer a{color:var(--muted)}
 #balOv.drawn .bal-cap{opacity:1}
 #balOv .bal-x{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Nunito,sans-serif}
 </style>
+<script src="self-update.js" defer></script>
 </head>
 <body>
 <canvas id="sky"></canvas>
@@ -486,12 +487,8 @@ function tick(){const now=Date.now();const di=dayIndex();const sleeps=Math.max(0
   if(tick.di!==di){tick.di=di;renderDoors();}}
 tick();setInterval(tick,1000);
 /* ---------- self-update: reload once when a newer copy of the page or its scripts lands, never mid-puzzle ---------- */
-const FILES=['brandi.html','advent/board.js','advent/puzzles.js','advent/cube.js','advent/balloon.js'];let selfTag=null,pendingTag=null;
-async function tagOf(){const parts=[];for(const f of FILES){try{const r=await fetch(f+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});parts.push(r.headers.get('etag')||r.headers.get('last-modified')||'x');}catch(e){parts.push('?');}}return parts.join('|');}
-async function checkSelf(){if(location.protocol==='file:'||document.hidden)return;const t=await tagOf();if(t.includes('?'))return;if(selfTag===null){selfTag=t;return;}if(t!==selfTag)pendingTag=t;tryReload();}
-function tryReload(){if(!pendingTag)return;if(curK>=0||board.busy())return;const k='advent-reloaded-for';if(sessionStorage.getItem(k)===pendingTag){pendingTag=null;return;}sessionStorage.setItem(k,pendingTag);setTimeout(()=>location.reload(),600);}
-setTimeout(checkSelf,5000);setInterval(checkSelf,3*60000);setInterval(tryReload,15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkSelf,1500);});
+/* Self-update lives in self-update.js; hold a reload while a puzzle is open or the board is moving. */
+window.selfUpdateHold=()=>curK>=0||board.busy();
 </script>
 <script>
 /* Balloon overlay. showBalloon(caption) draws it on; the trigger is still to be decided, ?balloon previews it. */

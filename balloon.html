@@ -22,7 +22,8 @@ body{display:flex;flex-direction:column;align-items:center;padding:max(14px,env(
 .cap{font-family:Caveat,cursive;font-size:30px;color:var(--gold);text-align:center;margin:4px 0 6px;opacity:0;transition:opacity 1.2s}
 .drawn .cap{opacity:1}
 button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Nunito,sans-serif;margin-top:8px}
-</style></head>
+</style><script src="self-update.js" defer></script>
+</head>
 <body>
 <div class="bal-wrap" id="w"></div>
 <p class="cap">Up, up and away.</p>
@@ -44,10 +45,6 @@ document.getElementById('again').addEventListener('click',go);go();
   addEventListener('touchmove',e=>{if(drawing)e.preventDefault();},{passive:false});
   function render(a){tx.clearRect(0,0,tc.width,tc.height);if(pts.length<2)return;tx.globalAlpha=a==null?1:a;tx.lineCap='round';tx.lineJoin='round';for(let i=1;i<pts.length;i++){tx.strokeStyle='hsl('+(i*6%360)+' 90% 70%)';tx.shadowColor=tx.strokeStyle;tx.shadowBlur=8;tx.lineWidth=3;tx.beginPath();tx.moveTo(pts[i-1][0],pts[i-1][1]);tx.lineTo(pts[i][0],pts[i][1]);tx.stroke();}}
 })();
-/* Self-update: GitHub Pages lets browsers cache this page for ten minutes; check every three and reload when it changes. */
-(function(){const FILES=['balloon.html','advent/balloon.js'];let tag=null;
-  async function tagOf(){const parts=[];for(const f of FILES){try{const r=await fetch(f+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});parts.push(r.headers.get('etag')||r.headers.get('last-modified')||'x');}catch(e){parts.push('?');}}return parts.join('|');}
-  async function check(){if(location.protocol==='file:'||document.hidden)return;const t=await tagOf();if(t.includes('?'))return;if(tag===null){tag=t;return;}if(t===tag)return;const k='balloon-reloaded-for';if(sessionStorage.getItem(k)===t)return;sessionStorage.setItem(k,t);location.reload();}
-  setTimeout(check,4000);setInterval(check,3*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,1500);});})();
+/* Self-update lives in self-update.js */
 </script>
 </body></html>
