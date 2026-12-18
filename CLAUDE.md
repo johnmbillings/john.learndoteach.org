@@ -35,5 +35,8 @@ Every page includes `<script src="self-update.js" defer></script>` in its `<head
 (the two archived trackers, `brandi-dec11.html` and `brandi-dec14.html`, keep their
 own older checker). It watches the page and its same-origin scripts and stylesheets
 and reloads when the server copy changes, because GitHub Pages lets browsers cache
-HTML for ten minutes. New pages must include it. A page can define
+HTML for ten minutes. The deploy workflow also stamps every page's `<head>` with the
+commit (`<meta name="site-build">`) and writes the same stamp to `version.txt`, so a
+page served stale from a browser cache reloads at its first check. New pages must
+include the script; the stamp is added at deploy, not in the source. A page can define
 `window.selfUpdateHold = () => true` to postpone a reload mid-interaction.
