@@ -12,25 +12,13 @@ const INNER=`<g id="envelope">
   <path d="M255,560 L248,592 L352,592 L345,560"/>
 </g>
 <g id="ropes" stroke-width="2.2">
- <path d="M248,592 L238,714"/><path d="M258,592 L247,714"/>
- <path d="M352,592 L362,714"/><path d="M342,592 L353,714"/>
+ <path d="M247,592 L231,714"/><path d="M255,592 L239,714"/>
+ <path d="M353,592 L369,714"/><path d="M345,592 L361,714"/>
 </g>
 <g id="people">
-  <circle cx="272" cy="648" r="27"/>
- <path d="M245,648 C243,614 300,610 299,646 C302,668 306,692 312,706 M245,648 C242,668 238,692 232,706" stroke-width="3"/>
- <circle cx="263" cy="646" r="2" fill="#f3efff" stroke="none"/><circle cx="281" cy="646" r="2" fill="#f3efff" stroke="none"/>
- <path d="M263,659 Q272,667 281,659"/>
- <path d="M260,675 C250,686 244,700 243,714"/>
- <path d="M284,675 C292,684 296,700 296,714"/>
- <path d="M252,690 C232,680 216,662 210,640" stroke-width="3"/><circle cx="207" cy="633" r="6.5"/>
-  <circle cx="330" cy="646" r="27"/>
- <path d="M303,640 C306,614 354,612 357,642" stroke-width="3.5"/>
- <circle cx="321" cy="644" r="2" fill="#f3efff" stroke="none"/><circle cx="339" cy="644" r="2" fill="#f3efff" stroke="none"/>
- <path d="M321,657 Q330,665 339,657"/>
- <path d="M318,673 C310,684 305,700 304,714"/>
- <path d="M342,673 C352,682 358,700 359,714"/>
- <path d="M350,690 C370,680 386,662 392,640" stroke-width="3"/><circle cx="395" cy="633" r="6.5"/>
-  <path d="M301,612 c-5,-8 -16,-4 -12,5 c2,6 12,12 12,12 c0,0 10,-6 12,-12 c4,-9 -7,-13 -12,-5 z" stroke="#ff6f91" stroke-width="2.5"/>
+ <clipPath id="balClip"><rect x="0" y="0" width="600" height="716"/></clipPath>
+ <g id="figs" clip-path="url(#balClip)"></g>
+ <path d="M301,586 c-5,-8 -16,-4 -12,5 c2,6 12,12 12,12 c0,0 10,-6 12,-12 c4,-9 -7,-13 -12,-5 z" stroke="#ff6f91" stroke-width="2.5"/>
 </g>
 <g id="basket">
  <path d="M232,714 L368,714 L378,804 Q300,818 222,804 Z" stroke-width="4"/>
@@ -47,17 +35,44 @@ const INNER=`<g id="envelope">
 </g>
 `;
 const SVG=`<svg class="bal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" fill="none" stroke="#f3efff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g class="bal-rise"><g class="bal-sway">${INNER.replace(/<g id="(clouds|birds)"[\s\S]*?<\/g>\n?/g,'')}</g></g>${INNER.match(/<g id="clouds"[\s\S]*?<\/g>/)[0]}${INNER.match(/<g id="birds"[\s\S]*?<\/g>/)[0]}</svg>`;
-const ORDER=['envelope','ropes','basket','people','clouds','birds'];
+
+/* ---- the stick figure rig from the flight tracker, drawn as SVG ---- */
+const PI=Math.PI,LEN={torso:42,ua:22,fa:20,th:26,sh:26,head:12};
+function pose(){return {x:0,y:0,s:1,rot:0,flip:1,lean:0,head:0,ua:[0.15,-0.15],fa:[0.25,-0.25],th:[0.1,-0.1],sh:[0.1,-0.1],eyes:'open',mouth:'smile',color:'#f5f2ff',hair:false};}
+function idle(t,p){p.lean=0.03*Math.sin(t*2);p.head=0.06*Math.sin(t*1.3);p.ua=[0.15+0.05*Math.sin(t*2),-0.15-0.05*Math.sin(t*2)];p.fa=[0.3,-0.3];if(t%4<0.15)p.eyes='closed';return p;}
+const f2=n=>Math.round(n*100)/100;
+function figSVG(p){const D=(a,l)=>[Math.sin(a)*l,Math.cos(a)*l];let back='',front='';
+  const seg=(x,y,a,l,b)=>{const[dx,dy]=D(a,l);const o=`M${f2(x)},${f2(y)}L${f2(x+dx)},${f2(y+dy)}`;if(b)back+=o;else front+=o;return[x+dx,y+dy];};
+  const sx=Math.sin(p.lean)*LEN.torso,sy=-Math.cos(p.lean)*LEN.torso;
+  let k=seg(sx,sy,p.ua[1],LEN.ua,1);seg(k[0],k[1],p.fa[1],LEN.fa,1);
+  k=seg(0,0,p.th[1],LEN.th,1);k=seg(k[0],k[1],p.sh[1],LEN.sh,1);seg(k[0],k[1],p.sh[1]+PI/2,9,1);
+  k=seg(0,0,p.th[0],LEN.th);k=seg(k[0],k[1],p.sh[0],LEN.sh);seg(k[0],k[1],p.sh[0]+PI/2,9);
+  front+=`M0,0L${f2(sx)},${f2(sy)}`;
+  k=seg(sx,sy,p.ua[0],LEN.ua);seg(k[0],k[1],p.fa[0],LEN.fa);
+  const ha=p.lean+p.head,hx=sx+Math.sin(ha)*(6+LEN.head),hy=sy-Math.cos(ha)*(6+LEN.head);
+  const hair=p.hair?'<path d="M-4,-12Q-16,-10 -14,6M2,-12Q-12,-14 -20,0M-11,-2Q-22,8 -16,22"/>':'';
+  const eyes=p.eyes==='closed'?'<path d="M0,-3L4,-3M6,-3L10,-3"/>':`<circle cx="2" cy="-3.5" r="${p.eyes==='wide'?2.4:1.7}" fill="${p.color}" stroke="none"/><circle cx="8" cy="-3.5" r="${p.eyes==='wide'?2.4:1.7}" fill="${p.color}" stroke="none"/>`;
+  const mouth=p.mouth==='smile'?'<path d="M8.56,3.82A4,4 0 0 1 1.44,3.82"/>':p.mouth==='big'?'<path d="M9.94,2.78A5,5 0 0 1 0.06,2.78Z"/>':p.mouth==='o'?'<circle cx="6" cy="4" r="2"/>':'<path d="M2,4L9,4"/>';
+  return `<g transform="translate(${f2(p.x)} ${f2(p.y)}) rotate(${f2(p.rot*180/PI)}) scale(${f2(p.s*p.flip)} ${f2(p.s)})" stroke="${p.color}" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">`+
+    `<path d="${back}" opacity=".7"/><path d="${front}"/><circle cx="${f2(hx)}" cy="${f2(hy)}" r="${LEN.head}" fill="#0e1130"/>`+
+    `<g transform="translate(${f2(hx)} ${f2(hy)}) rotate(${f2(ha*180/PI)})" stroke-width="2.4">${hair}${eyes}${mouth}</g></g>`;}
+function john(t){const p=pose();idle(t,p);p.x=266;p.y=742;p.s=1.9;p.flip=1;p.mouth='big';p.head+=0.12;
+  p.ua[0]=1.4;p.fa[0]=1.85;p.ua[1]=-2.8;p.fa[1]=-2.8-0.5*Math.sin(t*9);return p;}
+function brandi(t){const p=pose();idle(t+1.7,p);p.x=336;p.y=742;p.s=1.9;p.flip=-1;p.color='#ff6f91';p.hair=true;p.mouth='big';p.head+=0.12;
+  p.ua[0]=0.55;p.fa[0]=0.75;p.ua[1]=-2.8;p.fa[1]=-2.8-0.5*Math.sin(t*9+2.1);return p;}
+const ORDER=['envelope','ropes','people','basket','clouds','birds'];
 function mount(el,opts){opts=opts||{};el.innerHTML=SVG;const svg=el.querySelector('svg');
-  let t=200;const timers=[];
+  let t=200;const timers=[];const figs=svg.querySelector('#figs');figs.style.opacity=0;const t0=performance.now();let raf=0;
+  (function frame(){const tt=(performance.now()-t0)/1000;figs.innerHTML=figSVG(john(tt))+figSVG(brandi(tt));raf=requestAnimationFrame(frame);})();
   for(const id of ORDER){const g=svg.querySelector('#'+id);if(!g)continue;
-    for(const s of g.querySelectorAll('path,circle')){
+    if(id==='people'){const at=t;timers.push(setTimeout(()=>{figs.style.transition='opacity .9s';figs.style.opacity=1;},at));t+=900;}
+    for(const s of g.querySelectorAll('path,circle')){if(s.closest('#figs'))continue;
       if(s.getAttribute('fill')&&s.getAttribute('fill')!=='none'){s.style.opacity=0;const at=t;timers.push(setTimeout(()=>{s.style.transition='opacity .4s';s.style.opacity=1;},at));t+=60;continue;}
       const L=s.getTotalLength();s.style.strokeDasharray=L+' '+L;s.style.strokeDashoffset=L;s.style.visibility='hidden';
       const ms=Math.min(1400,Math.max(220,L*1.6));const at=t;
       timers.push(setTimeout(()=>{s.style.visibility='';s.style.transition='stroke-dashoffset '+ms+'ms ease-in-out';s.style.strokeDashoffset=0;},at));
       t+=ms*(id==='envelope'?0.55:0.35);}}
   timers.push(setTimeout(()=>{svg.classList.add('bal-go');if(opts.onDrawn)opts.onDrawn();},t+300));
-  return {destroy(){timers.forEach(clearTimeout);el.innerHTML='';},drawMs:t+300};}
+  return {destroy(){timers.forEach(clearTimeout);cancelAnimationFrame(raf);el.innerHTML='';},drawMs:t+300};}
 window.Balloon={mount,SVG};
 })();

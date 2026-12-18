@@ -24,7 +24,7 @@ button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);col
 <div class="bal-wrap" id="w"></div>
 <p class="cap">Up, up and away.</p>
 <button type="button" id="again">Draw it again</button>
-<script src="advent/balloon.js?v=1"></script>
+<script src="advent/balloon.js?v=2"></script>
 <script>
 let inst=null;function go(){document.body.classList.remove('drawn');if(inst)inst.destroy();inst=Balloon.mount(document.getElementById('w'),{onDrawn(){document.body.classList.add('drawn');}});}
 document.getElementById('again').addEventListener('click',go);go();
