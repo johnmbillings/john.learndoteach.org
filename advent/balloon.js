@@ -1,5 +1,5 @@
 /* Balloon: a line drawing of John and Brandi rising in a hot air balloon.
-   window.Balloon.mount(el,{caption}) draws it on stroke by stroke, then lets it climb. Returns {destroy}. */
+   window.Balloon.mount(el,{onDrawn,onFire,onAway,onGone}) draws it on stroke by stroke, lights the burner, then lifts it off the top of the page. Returns {destroy}. */
 (function(){
 const INNER=`<g id="envelope">
  <path d="M300,90 C420,90 490,190 490,300 C490,420 380,500 345,560 L255,560 C220,500 110,420 110,300 C110,190 180,90 300,90 Z" stroke-width="4"/>
@@ -34,7 +34,9 @@ const INNER=`<g id="envelope">
  <path d="M500,200 q10,-8 20,0 q10,-8 20,0"/><path d="M540,240 q7,-6 14,0 q7,-6 14,0"/>
 </g>
 `;
-const SVG=`<svg class="bal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" fill="none" stroke="#f3efff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g class="bal-rise"><g class="bal-sway">${INNER.replace(/<g id="(clouds|birds)"[\s\S]*?<\/g>\n?/g,'')}</g></g>${INNER.match(/<g id="clouds"[\s\S]*?<\/g>/)[0]}${INNER.match(/<g id="birds"[\s\S]*?<\/g>/)[0]}</svg>`;
+/* burner and flame, lit a few seconds after the drawing finishes */
+const FLAME=`<g id="flame"><circle class="fl-glow" cx="300" cy="660" r="70" fill="#ffcf5c" opacity=".16"/><g class="fl"><path d="M300,698 C266,668 276,636 300,604 C324,636 334,668 300,698 Z" fill="#ffcf5c" opacity=".9"/><path d="M300,696 C284,676 287,654 300,634 C313,654 316,676 300,696 Z" fill="#ff8a3c"/><path d="M300,694 C293,682 294,670 300,660 C306,670 307,682 300,694 Z" fill="#fff3c4"/></g><rect x="286" y="698" width="28" height="16" rx="3" fill="#0e1130" stroke="#f3efff" stroke-width="2.5"/></g>`;
+const SVG=`<svg class="bal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" fill="none" stroke="#f3efff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g class="bal-lift"><g class="bal-rise"><g class="bal-sway">${INNER.replace(/<g id="(clouds|birds)"[\s\S]*?<\/g>\n?/g,'').replace('<g id="people">',FLAME+'<g id="people">')}</g></g></g>${INNER.match(/<g id="clouds"[\s\S]*?<\/g>/)[0]}${INNER.match(/<g id="birds"[\s\S]*?<\/g>/)[0]}</svg>`;
 
 /* ---- the stick figure rig from the flight tracker, drawn as SVG ---- */
 const PI=Math.PI,LEN={torso:42,ua:22,fa:20,th:26,sh:26,head:12};
@@ -92,6 +94,25 @@ function particles(st,dt){let out='';st.ps=st.ps.filter(q=>q.life<q.max);for(con
   const a=q.life<0.1?q.life/0.1:Math.max(0,1-(q.life-q.max*0.55)/(q.max*0.45));
   out+=`<g transform="translate(${f2(q.x)} ${f2(q.y)}) rotate(${f2(q.rot)}) scale(${f2(q.sc)})" opacity="${f2(a)}" fill="${q.col||CORAL}">${q.kind==='lips'?LIPS:HEART}</g>`;}
   return out;}
+const CSS=`.bal{display:block;width:100%;height:100%;overflow:visible}
+.bal-go .bal-rise{animation:bal-rise 14s ease-in-out infinite alternate}
+.bal-go .bal-sway{transform-origin:300px 300px;animation:bal-sway 7s ease-in-out infinite alternate}
+.bal-go #clouds{animation:bal-clouds 16s linear infinite}
+.bal-go #birds{animation:bal-birds 22s linear infinite}
+#flame{opacity:0;transition:opacity 1.6s}
+.bal-fire #flame{opacity:1}
+.bal-fire .fl{transform-origin:300px 698px;animation:bal-flick .14s ease-in-out infinite alternate}
+.bal-fire .fl-glow{transform-origin:300px 660px;animation:bal-glow .9s ease-in-out infinite alternate}
+.bal-away .bal-lift{animation:bal-away 16s cubic-bezier(.45,0,.85,1) forwards}
+.bal-away #clouds{animation-duration:6s}
+@keyframes bal-rise{from{transform:translateY(26px)}to{transform:translateY(-54px)}}
+@keyframes bal-sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+@keyframes bal-clouds{0%{transform:translateY(-40px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(160px);opacity:0}}
+@keyframes bal-birds{from{transform:translate(0,0)}to{transform:translate(-140px,60px)}}
+@keyframes bal-flick{from{transform:scale(.92,.86)}to{transform:scale(1.06,1.12)}}
+@keyframes bal-glow{from{transform:scale(.9);opacity:.1}to{transform:scale(1.15);opacity:.22}}
+@keyframes bal-away{from{transform:translateY(0)}to{transform:translateY(-1250px)}}`;
+if(!document.getElementById('bal-css')){const st=document.createElement('style');st.id='bal-css';st.textContent=CSS;document.head.appendChild(st);}
 const ORDER=['envelope','ropes','people','basket','clouds','birds'];
 function mount(el,opts){opts=opts||{};el.innerHTML=SVG;const svg=el.querySelector('svg');
   let t=200;const timers=[];const figs=svg.querySelector('#figs'),sm=svg.querySelector('#smooch');figs.style.opacity=0;const t0=performance.now();let raf=0,figsAt=Infinity,last=0;const st={ps:[],n:1,lastK:null};
@@ -104,8 +125,12 @@ function mount(el,opts){opts=opts||{};el.innerHTML=SVG;const svg=el.querySelecto
       const ms=Math.min(1400,Math.max(220,L*1.6));const at=t;
       timers.push(setTimeout(()=>{s.style.visibility='';s.style.transition='stroke-dashoffset '+ms+'ms ease-in-out';s.style.strokeDashoffset=0;},at));
       t+=ms*(id==='envelope'?0.55:0.35);}}
-  timers.push(setTimeout(()=>{svg.classList.add('bal-go');if(opts.onDrawn)opts.onDrawn();},t+300));
-  return {destroy(){timers.forEach(clearTimeout);cancelAnimationFrame(raf);el.innerHTML='';},drawMs:t+300};}
+  const drawn=t+300,FIRE=drawn+3200,AWAY=drawn+5800,GONE=AWAY+16200;
+  timers.push(setTimeout(()=>{svg.classList.add('bal-go');if(opts.onDrawn)opts.onDrawn();},drawn));
+  timers.push(setTimeout(()=>{svg.classList.add('bal-fire');if(opts.onFire)opts.onFire();},FIRE));
+  timers.push(setTimeout(()=>{svg.classList.add('bal-away');if(opts.onAway)opts.onAway();},AWAY));
+  timers.push(setTimeout(()=>{if(opts.onGone)opts.onGone();},GONE));
+  return {destroy(){timers.forEach(clearTimeout);cancelAnimationFrame(raf);el.innerHTML='';},drawMs:drawn,goneMs:GONE};}
 /* Enso: one round brushstroke. 'cw' when drawn clockwise, 'ccw' the other way, false otherwise. */
 function isEnso(p){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const w=x1-x0,h=y1-y0;if(w<60||h<60||w/h<.6||w/h>1.65)return false;
   const first=p[0],last=p[p.length-1];if(Math.hypot(first[0]-last[0],first[1]-last[1])>.75*Math.max(w,h))return false;
