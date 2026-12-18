@@ -22,7 +22,12 @@
   function tryReload(){if(!pending)return;try{if(typeof window.selfUpdateHold==='function'&&window.selfUpdateHold())return;}catch(e){}
     const k='site-reloaded-for:'+own;if(sessionStorage.getItem(k)===pending){pending=null;return;}sessionStorage.setItem(k,pending);
     /* refresh the HTTP cache's copy of this page first, so the reload gets the new one even where reload alone would not */
-    setTimeout(()=>{fetch(own,{cache:'reload'}).catch(()=>{}).then(()=>location.reload());},600);}
+    setTimeout(()=>{try{sessionStorage.setItem('site-just-reloaded','1');}catch(e){}fetch(own,{cache:'reload'}).catch(()=>{}).then(()=>location.reload());},600);}
+  /* a small note after a self-reload, so it is visible that it happened */
+  try{if(sessionStorage.getItem('site-just-reloaded')){sessionStorage.removeItem('site-just-reloaded');const show=()=>{const n=document.createElement('div');n.textContent='Updated'+(built?' \u00b7 '+built.slice(0,7):'');
+    n.style.cssText='position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483647;font:12px/1 system-ui,sans-serif;letter-spacing:.04em;color:#fff;background:rgba(20,22,40,.82);padding:7px 12px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .4s';
+    document.body.appendChild(n);requestAnimationFrame(()=>n.style.opacity=1);setTimeout(()=>{n.style.opacity=0;setTimeout(()=>n.remove(),500);},2600);};
+    if(document.body)show();else document.addEventListener('DOMContentLoaded',show);}}catch(e){}
   setTimeout(check,5000);setInterval(check,3*60000);setInterval(tryReload,15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,1500);});
   window.SelfUpdate={check,files};
