@@ -26,27 +26,21 @@ button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);col
 <p class="cap">Up, up and away.</p>
 <button type="button" id="again">Draw it again</button>
 <canvas id="fog" aria-hidden="true"></canvas><canvas id="trail"></canvas><p id="whisper">enso</p><button type="button" id="reset">Reset</button><div id="tip"></div>
-<script src="advent/balloon.js?v=7"></script>
-<script src="advent/carol.js?v=2"></script>
-<script src="advent/cheer.js?v=2"></script>
+<script src="advent/balloon.js?v=8"></script>
+<script src="advent/cheer.js?v=3"></script>
 <script>
-let inst=null,actx=null,song=null;
-/* The song and the flight share one timeline: harp from the enso, melody when the drawing finishes,
-   burner at verse two, lift-off on the last "sleep in heavenly peace", gone with the final chord. */
-function go(){document.body.classList.remove('drawn','away','fade');if(inst)inst.destroy();if(song)song.stop();
-  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){actx=null;}
-  const dms=Balloon.drawMs();const P=Carol.plan();const introBars=Math.max(1,Math.ceil((dms/1000+0.3)/P.bar));
-  const base=introBars*P.bar*1000; /* ms after the enso when the melody starts */
-  const v2=P.notes.find(n=>n.verse===1).t*1000,lastPh=P.notes[P.notes.length-15].t*1000;
-  const t0=actx?actx.currentTime+0.12:0;song=actx?Carol.play(actx,t0,{introBars}):null;
-  const total=song?song.total*1000:base+P.end*1000+4500;
-  inst=Balloon.mount(document.getElementById('w'),{fireAt:base+v2-dms,awayAt:base+lastPh-dms,awayMs:total-(base+lastPh)+(dms-dms),
+let inst=null,actx=null;
+function audio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}catch(e){return null;}}
+/* No music for now: just the woo-hoo when the enso lands and a smooch for every kiss. */
+function go(){document.body.classList.remove('drawn','away','fade');if(inst)inst.destroy();
+  inst=Balloon.mount(document.getElementById('w'),{
+    onKiss(k){const c=audio();if(c&&window.Cheer)Cheer.smooch(c,c.currentTime,null,k);},
     onDrawn(){document.body.classList.add('drawn');},onAway(){document.body.classList.add('away');},
-    onGone(){document.body.classList.add('fade');if(song){song.stop();song=null;}setTimeout(()=>{document.body.classList.remove('up','drawn','away','fade');if(inst)inst.destroy();inst=null;},950);}});}
+    onGone(){document.body.classList.add('fade');setTimeout(()=>{document.body.classList.remove('up','drawn','away','fade');if(inst)inst.destroy();inst=null;},950);}});}
 document.getElementById('again').addEventListener('click',reveal);
 /* Nothing shows until a clockwise enso is drawn on clear glass. */
 function reveal(){document.body.classList.add('up');go();}
-function woohoo(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();if(window.Cheer)Cheer.woohoo(actx,actx.currentTime+.05);}catch(e){}}
+function woohoo(){const c=audio();if(c&&window.Cheer)Cheer.woohoo(c,c.currentTime+.05);}
 /* The glass starts fogged. The first clockwise enso clears it for good (remembered on this device); the second,
    on clear glass, brings the woo-hoo and the balloon. Reset fogs it again and forgets. */
 const FOGKEY='balloon-fog';
@@ -62,7 +56,7 @@ const FOGKEY='balloon-fog';
   function sz(){tc.width=innerWidth*2;tc.height=innerHeight*2;tx.setTransform(2,0,0,2,0,0);
     if(innerWidth===FW&&innerHeight===FH)return;FW=innerWidth;FH=innerHeight;fc.width=FW*2;fc.height=FH*2;fx.setTransform(2,0,0,2,0,0);if(fogState==='foggy')frost(1);}sz();addEventListener('resize',sz);
   setInterval(()=>{if(document.hidden||fogState!=='foggy'||budget<=0)return;budget--;frost(.028);},700); /* finger wipes frost back over slowly */
-  document.getElementById('reset').addEventListener('click',()=>{if(song){song.stop();song=null;}if(inst){inst.destroy();inst=null;}document.body.classList.remove('up','drawn','away','fade');refog();say('Fogged again.');});
+  document.getElementById('reset').addEventListener('click',()=>{if(inst){inst.destroy();inst=null;}document.body.classList.remove('up','drawn','away','fade');refog();say('Fogged again.');});
   window.__fogState=()=>fogState;
   function say(m){tip.textContent=m;tip.classList.add('on');clearTimeout(tipT);tipT=setTimeout(()=>tip.classList.remove('on'),2200);}
   addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drawing=true;pts=[[e.clientX,e.clientY]];});

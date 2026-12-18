@@ -39,5 +39,26 @@
     voice(ctx,master,t0+.06,.89,.35);    /* a lower one */
     return 1.1;
   }
-  window.Cheer={woohoo};
+  /* a smooch, "mwah": a hum with the lips pressed, the smack as they part, and a short bright "wah" */
+  function smooch(ctx,t0,out,seed){
+    out=out||ctx.destination;t0=Math.max(t0||0,ctx.currentTime+.03);const p=1+(((seed||0)*7919%13)/13-.5)*.18; /* a little pitch variety kiss to kiss */
+    const bus=ctx.createGain();bus.gain.value=.7;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5000;bus.connect(lp);lp.connect(out);
+    /* mm: closed-lip hum */
+    const h=ctx.createOscillator();h.type='sine';h.frequency.setValueAtTime(190*p,t0);h.frequency.linearRampToValueAtTime(230*p,t0+.11);
+    const hg=ctx.createGain();hg.gain.setValueAtTime(0,t0);hg.gain.linearRampToValueAtTime(.16,t0+.03);hg.gain.linearRampToValueAtTime(.12,t0+.1);hg.gain.linearRampToValueAtTime(0,t0+.125);h.connect(hg);hg.connect(bus);h.start(t0);h.stop(t0+.14);
+    /* the smack: a sharp puff of noise and a tiny pitched pop */
+    const S=t0+.12;const n=ctx.createBufferSource(),b=ctx.createBuffer(1,ctx.sampleRate*.05,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;
+    const nb=ctx.createBiquadFilter();nb.type='bandpass';nb.frequency.value=1900*p;nb.Q.value=1.1;const ng=ctx.createGain();ng.gain.setValueAtTime(0,S);ng.gain.linearRampToValueAtTime(.9,S+.004);ng.gain.exponentialRampToValueAtTime(.001,S+.045);
+    n.connect(nb);nb.connect(ng);ng.connect(bus);n.start(S);
+    const pop=ctx.createOscillator();pop.type='sine';pop.frequency.setValueAtTime(1100*p,S);pop.frequency.exponentialRampToValueAtTime(260*p,S+.05);
+    const pg=ctx.createGain();pg.gain.setValueAtTime(.5,S);pg.gain.exponentialRampToValueAtTime(.001,S+.06);pop.connect(pg);pg.connect(bus);pop.start(S);pop.stop(S+.08);
+    /* wah: a short open vowel falling away */
+    const W=S+.012;const v=ctx.createOscillator();v.type='sawtooth';v.frequency.setValueAtTime(340*p,W);v.frequency.exponentialRampToValueAtTime(215*p,W+.17);
+    const f1=ctx.createBiquadFilter();f1.type='bandpass';f1.Q.value=6;f1.frequency.setValueAtTime(650,W);f1.frequency.linearRampToValueAtTime(1050,W+.07);f1.frequency.linearRampToValueAtTime(800,W+.17);
+    const f2=ctx.createBiquadFilter();f2.type='bandpass';f2.Q.value=8;f2.frequency.setValueAtTime(1300,W);f2.frequency.linearRampToValueAtTime(1500,W+.17);
+    const vg=ctx.createGain();vg.gain.setValueAtTime(0,W);vg.gain.linearRampToValueAtTime(.55,W+.02);vg.gain.setValueAtTime(.55,W+.07);vg.gain.linearRampToValueAtTime(0,W+.19);
+    v.connect(vg);const g1=ctx.createGain();g1.gain.value=1;const g2=ctx.createGain();g2.gain.value=.4;vg.connect(f1);f1.connect(g1);g1.connect(bus);vg.connect(f2);f2.connect(g2);g2.connect(bus);v.start(W);v.stop(W+.22);
+    return .34;
+  }
+  window.Cheer={woohoo,smooch};
 })();
