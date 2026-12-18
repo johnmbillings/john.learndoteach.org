@@ -40,6 +40,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
+      # Stamp every page with this deploy's commit and publish the same stamp in
+      # version.txt. self-update.js compares the two, so a page a browser kept
+      # from its cache knows it is stale the moment it checks, instead of only
+      # noticing the *next* deploy after the one it missed.
+      - name: Stamp build
+        run: |
+          B="${GITHUB_SHA::12}"
+          perl -0pi -e 's/(<head[^>]*>)/$1<meta name="site-build" content="'"$B"'">/' *.html
+          printf '%s\n' "$B" > version.txt
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
