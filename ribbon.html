@@ -34,7 +34,8 @@ header{text-align:center;padding-top:62px;position:relative}
 /* scene */
 .scene{position:relative;width:100%;aspect-ratio:36/23;touch-action:none;user-select:none;-webkit-user-select:none}
 .scene svg{width:100%;height:100%;display:block;overflow:visible}
-#trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#trail,#fog{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fog{border-radius:inherit}
 .orn{cursor:pointer;transition:transform .15s}
 .orn.hit{filter:drop-shadow(0 0 8px currentColor) brightness(1.4)}
 .orn.bad{animation:wiggle .4s}
@@ -266,6 +267,7 @@ footer a{color:var(--muted)}
     <path d="M236 200 l12 -6 M240 196 l-6 -12" id="arm" stroke="#f7d9c4" stroke-width="4" stroke-linecap="round" opacity="0"/>
   </g>
 </svg>
+<canvas id="fog" aria-hidden="true"></canvas>
 <canvas id="trail"></canvas>
 </section>
 
@@ -414,6 +416,21 @@ if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity'
       else if(e==='ccw')toast('A circle. Try it the way the clock goes.');}
     const fadeOut=()=>{fade+=.06;render(1-fade);if(fade<1)requestAnimationFrame(fadeOut);else{pts=[];fade=0;tx.clearRect(0,0,tc.width,tc.height);}};fadeOut();}
   scene.addEventListener('pointerup',end);scene.addEventListener('pointercancel',end);scene.addEventListener('pointerleave',end);
+  /* Foggy glass. A finger wipes it clear; it slowly frosts over again. A faint enso with an arrowhead is breathed into it as the hint. */
+  const fc=$('#fog'),fx=fc.getContext('2d');let FW=0,FH=0;
+  function fogSize(){const r=scene.getBoundingClientRect();FW=r.width;FH=r.height;fc.width=FW*2;fc.height=FH*2;fx.setTransform(2,0,0,2,0,0);fogFill(1);}
+  function frost(alpha){fx.save();fx.globalCompositeOperation='source-over';fx.globalAlpha=alpha;
+    const g=fx.createRadialGradient(FW*.5,FH*.45,FH*.15,FW*.5,FH*.5,FW*.75);g.addColorStop(0,'rgba(214,224,255,.30)');g.addColorStop(1,'rgba(226,234,255,.62)');fx.fillStyle=g;fx.fillRect(0,0,FW,FH);
+    fx.restore();}
+  function ghost(){/* the hint: a circle slightly clearer than the frost, drawn in one stroke with a small arrowhead showing clockwise */
+    const cx=FW*.5,cy=FH*.5,R=Math.min(FW,FH)*.3;fx.save();fx.globalCompositeOperation='destination-out';fx.strokeStyle='rgba(0,0,0,.42)';fx.lineCap='round';fx.lineWidth=9;
+    fx.beginPath();fx.arc(cx,cy,R,-Math.PI*.42,Math.PI*1.42);fx.stroke();
+    const a=Math.PI*1.42,hx=cx+R*Math.cos(a),hy=cy+R*Math.sin(a);fx.lineWidth=7;fx.beginPath();fx.moveTo(hx-14,hy-4);fx.lineTo(hx+2,hy+2);fx.lineTo(hx-6,hy+16);fx.stroke();fx.restore();}
+  function fogFill(a){frost(a);if(a>=.5)ghost();}
+  fogSize();addEventListener('resize',fogSize);
+  function wipe(a,b){fx.save();fx.globalCompositeOperation='destination-out';fx.strokeStyle='rgba(0,0,0,1)';fx.lineCap='round';fx.lineJoin='round';fx.lineWidth=46;fx.shadowColor='rgba(0,0,0,1)';fx.shadowBlur=10;fx.beginPath();fx.moveTo(a[0],a[1]);fx.lineTo(b[0],b[1]);fx.stroke();fx.restore();}
+  scene.addEventListener('pointermove',e=>{if(!drawing||pts.length<2)return;wipe(pts[pts.length-2],pts[pts.length-1]);});
+  let regrow=0;setInterval(()=>{if(document.hidden)return;regrow++;frost(.028);if(regrow%40===0)ghost();},700); /* frosts back over in a minute or two */
   /* iOS starts a page scroll on the first finger move unless the touch events themselves say no */
   scene.addEventListener('touchstart',e=>{if(e.target.closest('.orn,#star,#john'))return;e.preventDefault();},{passive:false});
   scene.addEventListener('touchmove',e=>{if(drawing)e.preventDefault();},{passive:false});
@@ -472,7 +489,7 @@ function renderHints(){const di=dayIndex();const now=Date.now();$('#hintList').i
   else if(st==='ready'){const seen=S.seen[k]||now;if(!S.seen[k]){S.seen[k]=now;save();}const left=WARM_NOW.includes(k)?0:seen+15*60000-now;s+='<span class="st">Shut. Find its secret.</span>'+e.riddle+(left<=0?'<span class="warm">Warmer: '+e.warm+'</span>':'<span class="wait">A warmer hint arrives in '+Math.ceil(left/60000)+' min.</span>');}
   else if(st==='open')s+='<span class="st">Open. Its puzzle: '+window.PUZZLES[k].title+'.</span>Tap the door to play. Your progress is kept if you close it.';
   else s+='<span class="st">Solved.</span>Its thread is on the board. Drag it toward the dots of its colour.';
-  return s+'</li>';}).join('');}
+  return s+'</li>';}).join('')+'<li><b>And one for no door at all</b><span class="st">The window is fogged.</span>In Zen, a circle drawn in a single breath is called an ensō: whole, unhurried, nothing held back. Wipe one onto the glass with your finger, the way the clock goes, and see what rises.</li>';}
 /* ---------- header ---------- */
 function tick(){const now=Date.now();const di=dayIndex();const sleeps=Math.max(0,Math.ceil((Date.UTC(2026,11,22,8)-now)/864e5));
   if(now>=NEXT)$('#h1').textContent='He is here.';else if(sleeps===0)$('#h1').textContent='Tonight.';else $('#h1').textContent=sleeps+(sleeps===1?' sleep':' sleeps');
