@@ -413,7 +413,9 @@ if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity'
   scene.addEventListener('pointerdown',e=>{if(e.target.closest('.orn,#star,#john'))return;drawing=true;pts=[xy(e)];});
   scene.addEventListener('pointermove',e=>{if(!drawing)return;const p=xy(e);const l=pts[pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<3)return;pts.push(p);render();});
   function end(){if(!drawing)return;drawing=false;window.__lastPts=pts.slice();if(pts.length>25&&isHeart(pts)){const r=scene.getBoundingClientRect();const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cy=pts.reduce((a,p)=>a+p[1],0)/pts.length;burst(r.left+cx,r.top+cy,70,[340,350,0,20]);snd.note(2);snd.note(4);foundEgg(6);}
-    else if(pts.length>25){const e=isEnso(pts);if(e==='cw'){const r=scene.getBoundingClientRect();const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cy=pts.reduce((a,p)=>a+p[1],0)/pts.length;burst(r.left+cx,r.top+cy,90,[40,45,50,340]);snd.note(0);snd.note(4);snd.note(7);setTimeout(()=>showBalloon(),500);}
+    else if(pts.length>25){const e=isEnso(pts);if(e==='cw'){const r=scene.getBoundingClientRect();const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cy=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+        if(fogState==='foggy'){clearFog();snd.note(4);snd.note(7);} /* first enso: the glass clears */
+        else{burst(r.left+cx,r.top+cy,90,[40,45,50,340]);snd.note(0);snd.note(4);snd.note(7);setTimeout(()=>showBalloon(),500);}} /* second, on clear glass: the balloon */
       else if(e==='ccw')toast('A circle. Try it the way the clock goes.');}
     const fadeOut=()=>{fade+=.06;render(1-fade);if(fade<1)requestAnimationFrame(fadeOut);else{pts=[];fade=0;tx.clearRect(0,0,tc.width,tc.height);}};fadeOut();}
   scene.addEventListener('pointerup',end);scene.addEventListener('pointercancel',end);scene.addEventListener('pointerleave',end);
@@ -431,7 +433,11 @@ if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity'
   fogSize();addEventListener('resize',fogSize);
   function wipe(a,b){fx.save();fx.globalCompositeOperation='destination-out';fx.strokeStyle='rgba(0,0,0,1)';fx.lineCap='round';fx.lineJoin='round';fx.lineWidth=46;fx.shadowColor='rgba(0,0,0,1)';fx.shadowBlur=10;fx.beginPath();fx.moveTo(a[0],a[1]);fx.lineTo(b[0],b[1]);fx.stroke();fx.restore();}
   scene.addEventListener('pointermove',e=>{if(!drawing||pts.length<2)return;wipe(pts[pts.length-2],pts[pts.length-1]);});
-  let regrow=0;setInterval(()=>{if(document.hidden)return;regrow++;frost(.028);if(regrow%40===0)ghost();},700); /* frosts back over in a minute or two */
+  /* fogState: 'foggy' until an enso clears the pane; 'clear' for a while after, then it slowly frosts over again */
+  let fogState='foggy',holdUntil=0,regrow=0;
+  function clearFog(){fogState='clear';holdUntil=Date.now()+90000;regrow=0;fc.style.transition='opacity 1.3s ease-out';fc.style.opacity=0;setTimeout(()=>{fx.clearRect(0,0,fc.width,fc.height);fc.style.transition='';fc.style.opacity=1;},1400);}
+  setInterval(()=>{if(document.hidden||Date.now()<holdUntil)return;regrow++;frost(fogState==='clear'?.012:.028);if(fogState==='clear'&&regrow>=70){fogState='foggy';ghost();}else if(fogState==='foggy'&&regrow%40===0)ghost();},700);
+  window.__fogState=()=>fogState;
   /* iOS starts a page scroll on the first finger move unless the touch events themselves say no */
   scene.addEventListener('touchstart',e=>{if(e.target.closest('.orn,#star,#john'))return;e.preventDefault();},{passive:false});
   scene.addEventListener('touchmove',e=>{if(drawing)e.preventDefault();},{passive:false});
