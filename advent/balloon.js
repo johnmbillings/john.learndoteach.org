@@ -35,7 +35,7 @@ const INNER=`<g id="envelope">
 </g>
 `;
 /* burner and flame, lit a few seconds after the drawing finishes */
-const FLAME=`<g id="flame"><circle class="fl-glow" cx="300" cy="660" r="70" fill="#ffcf5c" opacity=".16"/><g class="fl"><path d="M300,698 C266,668 276,636 300,604 C324,636 334,668 300,698 Z" fill="#ffcf5c" opacity=".9"/><path d="M300,696 C284,676 287,654 300,634 C313,654 316,676 300,696 Z" fill="#ff8a3c"/><path d="M300,694 C293,682 294,670 300,660 C306,670 307,682 300,694 Z" fill="#fff3c4"/></g><rect x="286" y="698" width="28" height="16" rx="3" fill="#0e1130" stroke="#f3efff" stroke-width="2.5"/></g>`;
+const FLAME=`<g id="flame"><circle class="fl-glow" cx="300" cy="566" r="54" fill="#ffcf5c" opacity=".16"/><g class="fl"><path d="M300,600 C281,580 285,554 300,530 C315,554 319,580 300,600 Z" fill="#ffcf5c" opacity=".9"/><path d="M300,598 C290,584 292,566 300,550 C308,566 310,584 300,598 Z" fill="#ff8a3c"/><path d="M300,596 C296,588 296,578 300,570 C304,578 304,588 300,596 Z" fill="#fff3c4"/></g><rect x="288" y="598" width="24" height="11" rx="3" fill="#0e1130" stroke="#f3efff" stroke-width="2.5"/></g>`;
 const SVG=`<svg class="bal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" fill="none" stroke="#f3efff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g class="bal-lift"><g class="bal-rise"><g class="bal-sway">${INNER.replace(/<g id="(clouds|birds)"[\s\S]*?<\/g>\n?/g,'').replace('<g id="people">',FLAME+'<g id="people">')}</g></g></g>${INNER.match(/<g id="clouds"[\s\S]*?<\/g>/)[0]}${INNER.match(/<g id="birds"[\s\S]*?<\/g>/)[0]}</svg>`;
 
 /* ---- the stick figure rig from the flight tracker, drawn as SVG ---- */
@@ -101,8 +101,8 @@ const CSS=`.bal{display:block;width:100%;height:100%;overflow:visible}
 .bal-go #birds{animation:bal-birds 22s linear infinite}
 #flame{opacity:0;transition:opacity 1.6s}
 .bal-fire #flame{opacity:1}
-.bal-fire .fl{transform-origin:300px 698px;animation:bal-flick .14s ease-in-out infinite alternate}
-.bal-fire .fl-glow{transform-origin:300px 660px;animation:bal-glow .9s ease-in-out infinite alternate}
+.bal-fire .fl{transform-origin:300px 600px;animation:bal-flick .14s ease-in-out infinite alternate}
+.bal-fire .fl-glow{transform-origin:300px 566px;animation:bal-glow .9s ease-in-out infinite alternate}
 .bal-away .bal-lift{animation:bal-away 16s cubic-bezier(.45,0,.85,1) forwards}
 .bal-away #clouds{animation-duration:6s}
 @keyframes bal-rise{from{transform:translateY(26px)}to{transform:translateY(-54px)}}

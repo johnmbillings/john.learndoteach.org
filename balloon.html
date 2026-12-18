@@ -23,7 +23,7 @@ button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);col
 <p class="cap">Up, up and away.</p>
 <button type="button" id="again">Draw it again</button>
 <canvas id="trail"></canvas><div id="tip"></div>
-<script src="advent/balloon.js?v=5"></script>
+<script src="advent/balloon.js?v=6"></script>
 <script>
 let inst=null;function go(){document.body.classList.remove('drawn','away','fade');if(inst)inst.destroy();inst=Balloon.mount(document.getElementById('w'),{onDrawn(){document.body.classList.add('drawn');},onAway(){document.body.classList.add('away');},onGone(){document.body.classList.add('fade');setTimeout(()=>{document.body.classList.remove('up','drawn','away','fade');if(inst)inst.destroy();inst=null;},950);}});}
 document.getElementById('again').addEventListener('click',go);
