@@ -329,8 +329,8 @@ footer a{color:var(--muted)}
 <script src="advent/board.js?v=3"></script>
 <script src="advent/puzzles.js?v=5"></script>
 <script src="advent/cube.js?v=1" defer></script>
-<script src="advent/balloon.js?v=7" defer></script>
-<script src="advent/cheer.js?v=2" defer></script>
+<script src="advent/balloon.js?v=8" defer></script>
+<script src="advent/cheer.js?v=3" defer></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KS='advent-2026';const PT='America/Los_Angeles';const NEXT=Date.UTC(2026,11,23,6,2);
@@ -347,7 +347,7 @@ const opensAt=k=>Date.UTC(2026,11,15+k,8,0,0);
 function fmtWait(ms){const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h?h+' h '+m+' min':m+' min';}
 /* ---------- sound ---------- */
 let AC=null;function tone(f,t0,dur,type,g0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+t0;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(g0||.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05);}catch(e){}}
-const snd={woohoo(){if(!S.sound||!window.Cheer)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();Cheer.woohoo(AC,AC.currentTime+.05);}catch(e){}},chime(){if(!S.sound)return;tone(880,0,.5);tone(1320,.12,.6);},fanfare(){if(!S.sound)return;[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.5,'triangle',.1));tone(1319,.5,.9,'triangle',.08);},note(i){if(!S.sound)return;tone([523,587,659,698,784,880][i],0,.35,'triangle');},thud(){if(!S.sound)return;tone(140,0,.25,'sine',.2);},snap(){if(!S.sound)return;tone(900,0,.08,'square',.05);}};
+const snd={smooch(k){if(!S.sound||!window.Cheer)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();Cheer.smooch(AC,AC.currentTime,null,k);}catch(e){}},woohoo(){if(!S.sound||!window.Cheer)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();Cheer.woohoo(AC,AC.currentTime+.05);}catch(e){}},chime(){if(!S.sound)return;tone(880,0,.5);tone(1320,.12,.6);},fanfare(){if(!S.sound)return;[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.5,'triangle',.1));tone(1319,.5,.9,'triangle',.08);},note(i){if(!S.sound)return;tone([523,587,659,698,784,880][i],0,.35,'triangle');},thud(){if(!S.sound)return;tone(140,0,.25,'sine',.2);},snap(){if(!S.sound)return;tone(900,0,.08,'square',.05);}};
 $('#mute').textContent=S.sound?'\u{1F514}':'\u{1F515}';
 $('#mute').addEventListener('click',()=>{S.sound=S.sound?0:1;save();$('#mute').textContent=S.sound?'\u{1F514}':'\u{1F515}';if(S.sound)snd.note(4);});
 /* ---------- toast ---------- */
@@ -511,7 +511,7 @@ window.selfUpdateHold=()=>curK>=0||board.busy();
 /* Balloon overlay. A clockwise enso on the scene calls showBalloon(). */
 let balInst=null;
 window.showBalloon=function(cap){const ov=$('#balOv');if(cap)$('#balCap').textContent=cap;ov.classList.add('on');ov.classList.remove('drawn');ov.setAttribute('aria-hidden','false');
-  if(balInst)balInst.destroy();ov.classList.remove('away');balInst=window.Balloon.mount($('#balWrap'),{onDrawn(){ov.classList.add('drawn');},onAway(){ov.classList.add('away');},onGone(){ov.classList.add('fade');setTimeout(hideBalloon,950);}});};
+  if(balInst)balInst.destroy();ov.classList.remove('away');balInst=window.Balloon.mount($('#balWrap'),{onKiss(k){snd.smooch(k);},onDrawn(){ov.classList.add('drawn');},onAway(){ov.classList.add('away');},onGone(){ov.classList.add('fade');setTimeout(hideBalloon,950);}});};
 window.hideBalloon=function(){const ov=$('#balOv');ov.classList.remove('on','fade','drawn','away');ov.setAttribute('aria-hidden','true');if(balInst){balInst.destroy();balInst=null;}};
 $('#balX').addEventListener('click',hideBalloon);
 /* no preview parameter here: the enso is the only way in */

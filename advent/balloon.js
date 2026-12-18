@@ -1,5 +1,5 @@
 /* Balloon: a line drawing of John and Brandi rising in a hot air balloon.
-   window.Balloon.mount(el,{onDrawn,onFire,onAway,onGone,fireAt,awayAt,awayMs}) draws it on stroke by stroke, lights the burner, then lifts it off the top of the page; the three timings are ms after the drawing finishes. Returns {destroy,drawMs,goneMs}. Balloon.drawMs() gives the drawing time without mounting. */
+   window.Balloon.mount(el,{onDrawn,onFire,onAway,onGone,onKiss,fireAt,awayAt,awayMs}) draws it on stroke by stroke, lights the burner, then lifts it off the top of the page; the three timings are ms after the drawing finishes. Returns {destroy,drawMs,goneMs}. Balloon.drawMs() gives the drawing time without mounting. */
 (function(){
 const INNER=`<g id="envelope">
  <path d="M300,90 C420,90 490,190 490,300 C490,420 380,500 345,560 L255,560 C220,500 110,420 110,300 C110,190 180,90 300,90 Z" stroke-width="4"/>
@@ -116,7 +116,7 @@ if(!document.getElementById('bal-css')){const st=document.createElement('style')
 const ORDER=['envelope','ropes','people','basket','clouds','birds'];
 function mount(el,opts){opts=opts||{};el.innerHTML=SVG;const svg=el.querySelector('svg');
   let t=200;const timers=[];const figs=svg.querySelector('#figs'),sm=svg.querySelector('#smooch');figs.style.opacity=0;const t0=performance.now();let raf=0,figsAt=Infinity,last=0;const st={ps:[],n:1,lastK:null};
-  (function frame(){const tt=(performance.now()-t0)/1000;const dt=Math.min(0.05,tt-last);last=tt;const sc=scene(tt,tt-figsAt,st);figs.innerHTML=sc.svg;if(sc.kiss)spawn(st,sc.kiss);sm.innerHTML=particles(st,dt);raf=requestAnimationFrame(frame);})();
+  (function frame(){const tt=(performance.now()-t0)/1000;const dt=Math.min(0.05,tt-last);last=tt;const sc=scene(tt,tt-figsAt,st);figs.innerHTML=sc.svg;if(sc.kiss){spawn(st,sc.kiss);if(opts.onKiss)try{opts.onKiss(st.n);}catch(e){}}sm.innerHTML=particles(st,dt);raf=requestAnimationFrame(frame);})();
   for(const id of ORDER){const g=svg.querySelector('#'+id);if(!g)continue;
     if(id==='people'){const at=t;timers.push(setTimeout(()=>{figs.style.transition='opacity .9s';figs.style.opacity=1;figsAt=(performance.now()-t0)/1000+1.2;},at));t+=900;}
     for(const s of g.querySelectorAll('path,circle')){if(s.closest('#figs'))continue;
