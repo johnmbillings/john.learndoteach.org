@@ -30,17 +30,27 @@ button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);col
 <script src="advent/cheer.js?v=3"></script>
 <script>
 let inst=null,actx=null;
-function audio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}catch(e){return null;}}
+/* iOS unlocks a brand-new AudioContext only from inside a touch: resume it there and start a silent one-sample
+   buffer, the classic nudge. Any touch on the page primes it, so the woo-hoo and the kisses find it running. */
+function audio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();
+  if(!actx.__primed){actx.__primed=1;const b=actx.createBuffer(1,1,actx.sampleRate),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0);}
+  dbg();return actx;}catch(e){dbg(e);return null;}}
+addEventListener('touchend',()=>audio(),{passive:true});addEventListener('pointerdown',()=>audio(),{passive:true});
+/* ?debug shows the audio state in the corner */
+const DBG=/[?&]debug/.test(location.search);let dbgEl=null,dbgErr='';
+function dbg(e){if(!DBG)return;if(e)dbgErr=String(e&&e.message||e);if(!dbgEl){dbgEl=document.createElement('div');dbgEl.style.cssText='position:fixed;left:8px;top:8px;z-index:9;font:12px monospace;color:#9f9;background:rgba(0,0,0,.6);padding:4px 6px;border-radius:6px;pointer-events:none;white-space:pre';document.body.appendChild(dbgEl);}
+  dbgEl.textContent='audio '+(actx?actx.state+' '+actx.sampleRate+'Hz t='+actx.currentTime.toFixed(1):'none')+' cheer '+(window.Cheer?'ok':'missing')+' build '+((document.querySelector('meta[name="site-build"]')||{}).content||'?')+(dbgErr?'\nerr '+dbgErr:'');}
+if(DBG)setInterval(()=>dbg(),500);
 /* No music for now: just the woo-hoo when the enso lands and a smooch for every kiss. */
 function go(){document.body.classList.remove('drawn','away','fade');if(inst)inst.destroy();
   inst=Balloon.mount(document.getElementById('w'),{
-    onKiss(k){const c=audio();if(c&&window.Cheer)Cheer.smooch(c,c.currentTime,null,k);},
+    onKiss(k){const c=audio();if(c&&window.Cheer)try{Cheer.smooch(c,c.currentTime,null,k);}catch(e){dbg(e);}},
     onDrawn(){document.body.classList.add('drawn');},onAway(){document.body.classList.add('away');},
     onGone(){document.body.classList.add('fade');setTimeout(()=>{document.body.classList.remove('up','drawn','away','fade');if(inst)inst.destroy();inst=null;},950);}});}
 document.getElementById('again').addEventListener('click',reveal);
 /* Nothing shows until a clockwise enso is drawn on clear glass. */
 function reveal(){document.body.classList.add('up');go();}
-function woohoo(){const c=audio();if(c&&window.Cheer)Cheer.woohoo(c,c.currentTime+.05);}
+function woohoo(){const c=audio();if(c&&window.Cheer)try{Cheer.woohoo(c,c.currentTime+.05);}catch(e){dbg(e);}}
 /* The glass starts fogged. The first clockwise enso clears it for good (remembered on this device); the second,
    on clear glass, brings the woo-hoo and the balloon. Reset fogs it again and forgets. */
 const FOGKEY='balloon-fog';
