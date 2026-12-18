@@ -426,11 +426,7 @@ if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity'
   function frost(alpha){fx.save();fx.globalCompositeOperation='source-over';fx.globalAlpha=alpha;
     const g=fx.createRadialGradient(FW*.5,FH*.45,FH*.15,FW*.5,FH*.5,FW*.75);g.addColorStop(0,'rgba(214,224,255,.30)');g.addColorStop(1,'rgba(226,234,255,.62)');fx.fillStyle=g;fx.fillRect(0,0,FW,FH);
     fx.restore();}
-  function ghost(){/* the hint: a circle slightly clearer than the frost, drawn in one stroke with a small arrowhead showing clockwise */
-    const cx=FW*.5,cy=FH*.5,R=Math.min(FW,FH)*.3;fx.save();fx.globalCompositeOperation='destination-out';fx.strokeStyle='rgba(0,0,0,.42)';fx.lineCap='round';fx.lineWidth=9;
-    fx.beginPath();fx.arc(cx,cy,R,-Math.PI*.42,Math.PI*1.42);fx.stroke();
-    const a=Math.PI*1.42,hx=cx+R*Math.cos(a),hy=cy+R*Math.sin(a);fx.lineWidth=7;fx.beginPath();fx.moveTo(hx-14,hy-4);fx.lineTo(hx+2,hy+2);fx.lineTo(hx-6,hy+16);fx.stroke();fx.restore();}
-  function fogFill(a){frost(a);if(a>=.5)ghost();}
+  function fogFill(a){frost(a);} /* plain frost, no shape in it: the whispered word in the hints is the only clue */
   function wipe(a,b){fx.save();fx.globalCompositeOperation='destination-out';fx.strokeStyle='rgba(0,0,0,1)';fx.lineCap='round';fx.lineJoin='round';fx.lineWidth=46;fx.shadowColor='rgba(0,0,0,1)';fx.shadowBlur=10;fx.beginPath();fx.moveTo(a[0],a[1]);fx.lineTo(b[0],b[1]);fx.stroke();fx.restore();}
   scene.addEventListener('pointermove',e=>{if(!drawing||pts.length<2)return;wipe(pts[pts.length-2],pts[pts.length-1]);if(fogState==='foggy')budget=Math.min(budget+1,40);});
   /* fogState: 'foggy' until an enso clears the pane, then 'clear' for good (remembered across visits): the clue is gone, and the second enso is hers to find */
