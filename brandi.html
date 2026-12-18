@@ -331,7 +331,7 @@ footer a{color:var(--muted)}
 <script src="advent/board.js?v=3"></script>
 <script src="advent/puzzles.js?v=5"></script>
 <script src="advent/cube.js?v=1" defer></script>
-<script src="advent/balloon.js?v=3" defer></script>
+<script src="advent/balloon.js?v=4" defer></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KS='advent-2026';const PT='America/Los_Angeles';const NEXT=Date.UTC(2026,11,23,6,2);
@@ -419,6 +419,9 @@ if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity'
       else if(e==='ccw')toast('A circle. Try it the way the clock goes.');}
     const fadeOut=()=>{fade+=.06;render(1-fade);if(fade<1)requestAnimationFrame(fadeOut);else{pts=[];fade=0;tx.clearRect(0,0,tc.width,tc.height);}};fadeOut();}
   scene.addEventListener('pointerup',end);scene.addEventListener('pointercancel',end);scene.addEventListener('pointerleave',end);
+  /* iOS starts a page scroll on the first finger move unless the touch events themselves say no */
+  scene.addEventListener('touchstart',e=>{if(e.target.closest('.orn,#star,#john'))return;e.preventDefault();},{passive:false});
+  scene.addEventListener('touchmove',e=>{if(drawing)e.preventDefault();},{passive:false});
   function render(a){tx.clearRect(0,0,tc.width,tc.height);if(pts.length<2)return;tx.globalAlpha=a==null?1:a;tx.lineCap='round';tx.lineJoin='round';for(let i=1;i<pts.length;i++){tx.strokeStyle='hsl('+(i*6%360)+' 90% 70%)';tx.shadowColor=tx.strokeStyle;tx.shadowBlur=8;tx.lineWidth=3;tx.beginPath();tx.moveTo(pts[i-1][0],pts[i-1][1]);tx.lineTo(pts[i][0],pts[i][1]);tx.stroke();}}
   function isHeart(p){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const w=x1-x0,h=y1-y0;if(w<50||h<50)return false;
     const cx=(x0+x1)/2;const first=p[0],last=p[p.length-1];if(Math.hypot(first[0]-last[0],first[1]-last[1])>.35*Math.max(w,h))return false;

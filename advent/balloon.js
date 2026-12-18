@@ -106,5 +106,11 @@ function mount(el,opts){opts=opts||{};el.innerHTML=SVG;const svg=el.querySelecto
       t+=ms*(id==='envelope'?0.55:0.35);}}
   timers.push(setTimeout(()=>{svg.classList.add('bal-go');if(opts.onDrawn)opts.onDrawn();},t+300));
   return {destroy(){timers.forEach(clearTimeout);cancelAnimationFrame(raf);el.innerHTML='';},drawMs:t+300};}
-window.Balloon={mount,SVG};
+/* Enso: one round brushstroke. 'cw' when drawn clockwise, 'ccw' the other way, false otherwise. */
+function isEnso(p){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const w=x1-x0,h=y1-y0;if(w<60||h<60||w/h<.6||w/h>1.65)return false;
+  const first=p[0],last=p[p.length-1];if(Math.hypot(first[0]-last[0],first[1]-last[1])>.75*Math.max(w,h))return false;
+  const cx=xs.reduce((a,b)=>a+b)/p.length,cy=ys.reduce((a,b)=>a+b)/p.length;const d=p.map(q=>Math.hypot(q[0]-cx,q[1]-cy));const m=d.reduce((a,b)=>a+b)/d.length;const sd=Math.sqrt(d.reduce((a,b)=>a+(b-m)*(b-m),0)/d.length);if(sd/m>.22||Math.min(...d)/m<.5)return false;
+  let turn=0;for(let i=2;i<p.length;i++){const a1=Math.atan2(p[i-1][1]-p[i-2][1],p[i-1][0]-p[i-2][0]),a2=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0]);let dd=a2-a1;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;turn+=dd;}
+  if(Math.abs(turn)<4.6||Math.abs(turn)>8.2)return false;return turn>0?'cw':'ccw';}
+window.Balloon={mount,SVG,isEnso};
 })();
