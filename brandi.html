@@ -338,6 +338,8 @@ if(q.has('reset')){try{localStorage.removeItem(KS);localStorage.removeItem('adve
 let S={eggs:[0,0,0,0,0,0,0,0],solved:[0,0,0,0,0,0,0,0],seen:{},john:0,sound:1,wish:''};
 try{const s=JSON.parse(localStorage.getItem(KS)||'null');if(s&&s.eggs)S=Object.assign(S,s);}catch(e){}
 function save(){try{localStorage.setItem(KS,JSON.stringify(S));}catch(e){}}
+/* ?fog fogs the glass again without touching anything else, to see the scene as it is before the first enso */
+if(q.has('fog')){S.wiped=0;save();history.replaceState(null,'',location.pathname+(q.has('day')?'?day='+q.get('day'):''));}
 /* ---------- time, Pacific ---------- */
 function ptParts(d){const f=new Intl.DateTimeFormat('en-US',{timeZone:PT,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hour12:false});const p={};for(const x of f.formatToParts(d))p[x.type]=+x.value;return p;}
 function dayIndex(){if(q.has('day'))return Math.max(-1,Math.min(7,+q.get('day')-1));const p=ptParts(new Date());if(p.year>2026)return 7;if(p.year<2026||p.month<12)return -1;if(p.day>=22)return 7;return p.day-15;}
