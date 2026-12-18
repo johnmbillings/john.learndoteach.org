@@ -197,21 +197,15 @@ footer a{color:var(--muted)}
 .pz-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;min-height:44px}
 .pz-chips .pz-key{padding:8px 16px;font-size:15px}
 
-/* balloon line drawing */
-.bal{display:block;width:100%;height:100%;overflow:visible}
-.bal-go .bal-rise{animation:bal-rise 14s ease-in-out infinite alternate}
-.bal-go .bal-sway{transform-origin:300px 300px;animation:bal-sway 7s ease-in-out infinite alternate}
-.bal-go #clouds{animation:bal-clouds 16s linear infinite}
-.bal-go #birds{animation:bal-birds 22s linear infinite}
-@keyframes bal-rise{from{transform:translateY(26px)}to{transform:translateY(-54px)}}
-@keyframes bal-sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
-@keyframes bal-clouds{0%{transform:translateY(-40px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(160px);opacity:0}}
-@keyframes bal-birds{from{transform:translate(0,0)}to{transform:translate(-140px,60px)}}
-#balOv{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,#1a2050 0%,var(--night) 70%);z-index:60;display:none;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 10px 18px}
+/* balloon line drawing: its own styles come from advent/balloon.js */
+#balOv{position:fixed;inset:0;background:rgba(10,13,40,.62);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px);z-index:60;display:none;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 10px 18px}
 #balOv.on{display:flex}
+#balOv{transition:opacity .9s}
+#balOv.fade{opacity:0}
 #balOv .bal-wrap{flex:1;width:100%;max-width:520px;min-height:0}
 #balOv .bal-cap{font-family:Caveat,cursive;font-size:30px;color:var(--gold);text-align:center;margin:4px 0 6px;opacity:0;transition:opacity 1.2s}
 #balOv.drawn .bal-cap{opacity:1}
+#balOv.away .bal-cap{opacity:0;transition:opacity 4s 6s}
 #balOv .bal-x{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Nunito,sans-serif}
 </style>
 <script src="self-update.js" defer></script>
@@ -332,7 +326,7 @@ footer a{color:var(--muted)}
 <script src="advent/board.js?v=3"></script>
 <script src="advent/puzzles.js?v=5"></script>
 <script src="advent/cube.js?v=1" defer></script>
-<script src="advent/balloon.js?v=4" defer></script>
+<script src="advent/balloon.js?v=5" defer></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const KS='advent-2026';const PT='America/Los_Angeles';const NEXT=Date.UTC(2026,11,23,6,2);
@@ -494,8 +488,8 @@ window.selfUpdateHold=()=>curK>=0||board.busy();
 /* Balloon overlay. A clockwise enso on the scene calls showBalloon(). */
 let balInst=null;
 window.showBalloon=function(cap){const ov=$('#balOv');if(cap)$('#balCap').textContent=cap;ov.classList.add('on');ov.classList.remove('drawn');ov.setAttribute('aria-hidden','false');
-  if(balInst)balInst.destroy();balInst=window.Balloon.mount($('#balWrap'),{onDrawn(){ov.classList.add('drawn');}});};
-window.hideBalloon=function(){const ov=$('#balOv');ov.classList.remove('on');ov.setAttribute('aria-hidden','true');if(balInst){balInst.destroy();balInst=null;}};
+  if(balInst)balInst.destroy();ov.classList.remove('away');balInst=window.Balloon.mount($('#balWrap'),{onDrawn(){ov.classList.add('drawn');},onAway(){ov.classList.add('away');},onGone(){ov.classList.add('fade');setTimeout(hideBalloon,950);}});};
+window.hideBalloon=function(){const ov=$('#balOv');ov.classList.remove('on','fade','drawn','away');ov.setAttribute('aria-hidden','true');if(balInst){balInst.destroy();balInst=null;}};
 $('#balX').addEventListener('click',hideBalloon);
 /* no preview parameter here: the enso is the only way in */
 </script>
