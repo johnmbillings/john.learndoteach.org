@@ -494,13 +494,13 @@ setTimeout(checkSelf,5000);setInterval(checkSelf,3*60000);setInterval(tryReload,
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkSelf,1500);});
 </script>
 <script>
-/* Balloon overlay. showBalloon(caption) draws it on; the trigger is still to be decided, ?balloon previews it. */
+/* Balloon overlay. A clockwise enso on the scene calls showBalloon(). */
 let balInst=null;
 window.showBalloon=function(cap){const ov=$('#balOv');if(cap)$('#balCap').textContent=cap;ov.classList.add('on');ov.classList.remove('drawn');ov.setAttribute('aria-hidden','false');
   if(balInst)balInst.destroy();balInst=window.Balloon.mount($('#balWrap'),{onDrawn(){ov.classList.add('drawn');}});};
 window.hideBalloon=function(){const ov=$('#balOv');ov.classList.remove('on');ov.setAttribute('aria-hidden','true');if(balInst){balInst.destroy();balInst=null;}};
 $('#balX').addEventListener('click',hideBalloon);
-if(new URLSearchParams(location.search).has('balloon'))addEventListener('load',()=>showBalloon());
+/* no preview parameter here: the enso is the only way in */
 </script>
 </body>
 </html>
