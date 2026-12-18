@@ -55,6 +55,7 @@ function impulse(ctx,sec,decay){const n=Math.floor(ctx.sampleRate*sec);const b=c
   return b;}
 
 /* ---- the bowed voice ---- */
+let _nb=null;function noiseBuf(ctx){if(_nb&&_nb.sampleRate===ctx.sampleRate)return _nb;_nb=ctx.createBuffer(1,ctx.sampleRate*.6,ctx.sampleRate);const d=_nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return _nb;}
 function bow(ctx,out,n,prev,when){
   const t0=when+n.t,dur=n.dur;const f0=mf(n.m);
   const g=ctx.createGain();g.gain.value=0;
@@ -81,7 +82,7 @@ function bow(ctx,out,n,prev,when){
   lg.gain.setValueAtTime(0,t0);lg.gain.linearRampToValueAtTime(vdepth*.3,t0+vdelay);lg.gain.linearRampToValueAtTime(vdepth,t0+vdelay+Math.min(.5,dur*.3));lg.gain.setValueAtTime(vdepth,t0+dur-.05);lg.gain.linearRampToValueAtTime(vdepth*.4,t0+dur+.2);
   const tl=ctx.createGain();tl.gain.value=.035;lfo.connect(tl);tl.connect(trem.gain);
   /* bow noise at the start and softly throughout */
-  const nb=ctx.createBuffer(1,ctx.sampleRate*.6,ctx.sampleRate);const nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const nb=noiseBuf(ctx);
   const ns=ctx.createBufferSource();ns.buffer=nb;ns.loop=true;const nf=ctx.createBiquadFilter();nf.type='bandpass';nf.frequency.value=2600+f0*.5;nf.Q.value=.8;const ng=ctx.createGain();
   ns.connect(nf);nf.connect(ng);ng.connect(g);
   const nl=n.legato?.012:.05;ng.gain.setValueAtTime(nl,t0);ng.gain.exponentialRampToValueAtTime(.006,t0+.18);ng.gain.setValueAtTime(.006,t0+dur-.05);ng.gain.linearRampToValueAtTime(0,t0+dur+.1);
@@ -118,17 +119,24 @@ function play(ctx,t0,opts){opts=opts||{};const P=plan();
   const bus=ctx.createGain();bus.connect(dry);bus.connect(conv);
   const harp=ctx.createGain();harp.gain.value=.8;harp.connect(bus);const cello=ctx.createGain();cello.gain.value=1;cello.connect(bus);
   const intro=opts.introBars==null?2:opts.introBars;const base=t0+intro*P.bar;
+  /* Every note is an event; nodes are built only a little ahead of time. Building the whole song at once
+     left a few thousand filters running from the first second, which stuttered on a phone. */
+  const ev=[];const at=(t,fn)=>ev.push([t,fn]);
   /* harp: intro bars on C, then one broken chord per bar, a little softer under the quiet phrases */
   const arp=(chord,t,barLen,lvl)=>{const T=TONES[chord];const order=[0,1,2,3,4,5];const step=barLen/6;
-    order.forEach((ix,j)=>{const v=lvl*(j===0?1:j===3?.8:.6)*rnd(.9,1.05);pluck(ctx,harp,T[ix],t+j*step+rnd(-.008,.008)+(j===0?0:.012),v,(j%2?.35:-.35)*(j/6));});};
+    order.forEach((ix,j)=>{const v=lvl*(j===0?1:j===3?.8:.6)*rnd(.9,1.05);const tt=t+j*step+rnd(-.008,.008)+(j===0?0:.012);at(tt,()=>pluck(ctx,harp,T[ix],tt,v,(j%2?.35:-.35)*(j/6)));});};
   for(let b=0;b<intro;b++)arp('C',t0+b*P.bar,P.bar,.75);
   P.bars.forEach((B,i)=>{const next=P.bars[i+1];const len=next?next.t-B.t:P.bar*1.6;arp(B.chord,base+B.t,len,.62+(B.verse?.12:0));});
   /* final chord, let it ring */
-  const endT=base+P.end;[36,43,52,60,64,67].forEach((m,j)=>pluck(ctx,harp,m,endT+j*.06,.7,(j%2?.3:-.3)));
+  const endT=base+P.end;[36,43,52,60,64,67].forEach((m,j)=>{const tt=endT+j*.06;at(tt,()=>pluck(ctx,harp,m,tt,.7,(j%2?.3:-.3)));});
   /* melody */
-  P.notes.forEach((n,i)=>bow(ctx,cello,n,P.notes[i-1],base));
+  P.notes.forEach((n,i)=>at(base+n.t,()=>bow(ctx,cello,n,P.notes[i-1],base)));
+  ev.sort((a,b)=>a[0]-b[0]);let next=0,timer=0;const LOOK=1.8;
+  const offline=typeof OfflineAudioContext!=='undefined'&&ctx instanceof OfflineAudioContext;
+  function pump(){const until=offline?Infinity:ctx.currentTime+LOOK;while(next<ev.length&&ev[next][0]<until){ev[next][1]();next++;}if(next>=ev.length){clearInterval(timer);document.removeEventListener('visibilitychange',pump);}}
+  pump();if(next<ev.length){timer=setInterval(pump,200);document.addEventListener('visibilitychange',pump);}
   const total=intro*P.bar+P.end+4.5;
-  return {total,base,plan:P,stop(){try{outGain.gain.setTargetAtTime(0,ctx.currentTime,.4);}catch(e){}}};
+  return {total,base,plan:P,scheduled:()=>next,stop(){clearInterval(timer);document.removeEventListener('visibilitychange',pump);next=ev.length;try{outGain.gain.setTargetAtTime(0,ctx.currentTime,.4);}catch(e){}}};
 }
 window.Carol={plan,play,EIGHTH};
 })();
