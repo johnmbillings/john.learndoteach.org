@@ -39,7 +39,7 @@ header{text-align:center;padding-top:62px;position:relative}
 #whisper{position:absolute;left:0;right:0;bottom:7px;margin:0;text-align:center;font-style:italic;font-size:13px;letter-spacing:.35em;color:#4a5280;opacity:.6;pointer-events:none;transition:opacity 1.3s}
 #whisper.gone{opacity:0}
 #whisper.now{transition:none}
-.orn{cursor:pointer;transition:transform .15s}
+.orn{cursor:pointer;transition:transform .15s;stroke:transparent;stroke-width:22;pointer-events:all} /* the wide invisible stroke is the touch target: about 38px across */
 .orn.hit{filter:drop-shadow(0 0 8px currentColor) brightness(1.4)}
 .orn.bad{animation:wiggle .4s}
 @keyframes wiggle{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
@@ -401,7 +401,7 @@ wish.addEventListener('input',()=>{S.wish=wish.value;save();const v=wish.value.t
 (function(){const c=$('#count');let t=null;const start=e=>{if(t)return;c.classList.add('holding');t=setTimeout(()=>{t=null;c.classList.remove('holding');foundEgg(2);},3000);};const stop=()=>{if(t){clearTimeout(t);t=null;}c.classList.remove('holding');};
   c.addEventListener('pointerdown',e=>{e.preventDefault();start();});['pointerup','pointercancel','pointerleave'].forEach(ev=>c.addEventListener(ev,stop));c.addEventListener('contextmenu',e=>e.preventDefault());})();
 /* 5 ornaments */
-let seq=[];$$('.orn').forEach(o=>o.addEventListener('click',()=>{const n=+o.dataset.o;if(n===seq.length){seq.push(n);o.classList.add('hit');snd.note(n);if(seq.length===6){setTimeout(()=>{$$('.orn').forEach(x=>x.classList.remove('hit'));},1200);seq=[];foundEgg(4);}}
+let seq=[];$$('.orn').forEach(o=>o.addEventListener('pointerdown',e=>{e.preventDefault(); /* on the touch itself, not the click: a thumb that wobbles still counts */const n=+o.dataset.o;if(n===seq.length){seq.push(n);o.classList.add('hit');snd.note(n);if(seq.length===6){setTimeout(()=>{$$('.orn').forEach(x=>x.classList.remove('hit'));},1200);seq=[];foundEgg(4);}}
   else{seq=[];$$('.orn').forEach(x=>x.classList.remove('hit'));o.classList.remove('bad');void o.offsetWidth;o.classList.add('bad');snd.thud();if(n===0){seq=[0];o.classList.add('hit');snd.note(0);}}}));
 /* 6 mistletoe */
 $('#mistle').addEventListener('click',()=>{const m=$('#mistle');m.classList.remove('kissed');void m.offsetWidth;m.classList.add('kissed');const r=m.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,36,[340,350,0]);snd.note(3);if(S.eggs[5]||dayIndex()<5)toast('Consider yourself kissed.');foundEgg(5);});
@@ -443,7 +443,7 @@ if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity'
   setInterval(()=>{if(document.hidden||fogState!=='foggy'||budget<=0)return;budget--;frost(.028);},700);
   window.__fogState=()=>fogState;
   /* iOS starts a page scroll on the first finger move unless the touch events themselves say no */
-  scene.addEventListener('touchstart',e=>{if(e.target.closest('.orn,#star,#john'))return;e.preventDefault();},{passive:false});
+  scene.addEventListener('touchstart',e=>{if(e.target.closest('#star,#john'))return;e.preventDefault();},{passive:false});
   scene.addEventListener('touchmove',e=>{if(drawing)e.preventDefault();},{passive:false});
   function render(a){tx.clearRect(0,0,tc.width,tc.height);if(pts.length<2)return;tx.globalAlpha=a==null?1:a;tx.lineCap='round';tx.lineJoin='round';for(let i=1;i<pts.length;i++){tx.strokeStyle='hsl('+(i*6%360)+' 90% 70%)';tx.shadowColor=tx.strokeStyle;tx.shadowBlur=8;tx.lineWidth=3;tx.beginPath();tx.moveTo(pts[i-1][0],pts[i-1][1]);tx.lineTo(pts[i][0],pts[i][1]);tx.stroke();}}
   function isHeart(p){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const w=x1-x0,h=y1-y0;if(w<50||h<50)return false;
