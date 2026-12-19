@@ -209,6 +209,11 @@ try{P=JSON.parse(localStorage.getItem(UNLOCK)||'null');}catch(_){}
 if(!P){try{if(window.name.indexOf('brandi-show:')===0)P=JSON.parse(window.name.slice(12));}catch(_){}}
 if(!P&&window.__PREVIEW)P=window.__PREVIEW;
 if(!P||!P.html){document.body.classList.add('locked');return;}
+/* The copy above was saved when the star was drawn. If the plan in brandi.html has been re-sealed since, go through
+   brandi.html once to refresh it; it comes straight back. One try per seal, so a failure can never loop. */
+fetch('brandi.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/<script id="showlock"[^>]*>\s*\{"iv":"([^"]+)"/);if(!m)return;
+  let seal='';try{seal=localStorage.getItem('brandi-show-seal')||'';}catch(_){return;}if(seal===m[1])return;
+  const k='brandi-reseal-tried';if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);location.replace('brandi.html?reseal');}).catch(()=>{});
 deck.insertAdjacentHTML('afterbegin',P.html);
 const slides=$$('.slide'),N=slides.length;
 let W=deck.clientWidth||1;

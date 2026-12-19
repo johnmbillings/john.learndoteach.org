@@ -459,11 +459,7 @@ if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity'
     for(let j=1;j<r.length-1;j++){const a1=Math.atan2(r[j][1]-r[j-1][1],r[j][0]-r[j-1][0]),a2=Math.atan2(r[j+1][1]-r[j][1],r[j+1][0]-r[j][0]);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;turn+=d;}
     return corners>=4&&corners<=6&&Math.abs(sign)>=corners-1&&Math.abs(turn)>8.5&&Math.abs(turn)<16.5;}
   /* A star on the sky opens the presentation. The plan rides in this page sealed (AES-GCM, in #showlock); the star unseals it and hands it to brandi-show.html. */
-  async function openShow(){try{const L=JSON.parse(document.getElementById('showlock').textContent),b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),te=new TextEncoder();
-      const k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',te.encode("five points, one line, all the way around")),'AES-GCM',false,['decrypt']);
-      const pt=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(L.iv)},k,b(L.ct)));
-      try{localStorage.setItem('brandi-show-unlocked-v1',pt);}catch(_){window.name='brandi-show:'+pt;}
-      toast('A star. Something opens\u2026',1600);setTimeout(()=>{location.href='brandi-show.html';},1500);}
+  async function openShow(){try{await unsealShow();toast('A star. Something opens\u2026',1600);setTimeout(()=>{location.href='brandi-show.html';},1500);}
     catch(e){toast('The star flickered. Try once more.');}}
   function isHeart(p){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const w=x1-x0,h=y1-y0;if(w<50||h<50)return false;
     const cx=(x0+x1)/2;const first=p[0],last=p[p.length-1];if(Math.hypot(first[0]-last[0],first[1]-last[1])>.35*Math.max(w,h))return false;
@@ -479,6 +475,18 @@ if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity'
     let turn=0;for(let i=2;i<p.length;i++){const a1=Math.atan2(p[i-1][1]-p[i-2][1],p[i-1][0]-p[i-2][0]),a2=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0]);let dd=a2-a1;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;turn+=dd;}
     if(Math.abs(turn)<4.6||Math.abs(turn)>8.2)return false;return turn>0?'cw':'ccw';}
   window.__isHeart=isHeart;window.__isEnso=isEnso;window.__isStar=isStar;})();
+/* The plan rides in this page sealed (AES-GCM, in #showlock). unsealShow() opens it and hands it to brandi-show.html through
+   localStorage, with the seal's iv beside it so the show page can tell when the copy it holds is older than the one here. */
+const SHOW_KEY='brandi-show-unlocked-v1',SHOW_SEAL='brandi-show-seal';
+async function unsealShow(){const L=JSON.parse(document.getElementById('showlock').textContent),b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),te=new TextEncoder();
+  const k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',te.encode("five points, one line, all the way around")),'AES-GCM',false,['decrypt']);
+  const pt=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(L.iv)},k,b(L.ct)));
+  try{localStorage.setItem(SHOW_KEY,pt);localStorage.setItem(SHOW_SEAL,L.iv);}catch(_){window.name='brandi-show:'+pt;}return pt;}
+/* Once the star has been drawn on this device, every visit refreshes the saved plan, so edits to it reach her without a second star.
+   ?reseal is how brandi-show.html asks for that when its copy is stale: refresh, then go straight back. Never unlocks a device that has not drawn the star. */
+document.addEventListener('DOMContentLoaded',async()=>{let had=false;try{had=!!localStorage.getItem(SHOW_KEY);}catch(_){}
+  const back=q.has('reseal');if(back)history.replaceState(null,'',location.pathname);
+  if(!had)return;try{await unsealShow();}catch(_){}if(back)location.replace('brandi-show.html');});
 /* ---------- doors ---------- */
 const doorsEl=$('#doors');function doorEl(k){return doorsEl.children[k];}
 for(let k=0;k<8;k++){const b=document.createElement('button');b.className='door';b.type='button';b.innerHTML='<span class="in"><span class="ic"></span><span class="t"></span></span><span class="leaf"><span class="n">'+(k+1)+'</span><span class="d">'+DATES[k]+'</span></span>';b.addEventListener('click',()=>tapDoor(k));doorsEl.appendChild(b);}
