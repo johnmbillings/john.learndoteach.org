@@ -825,6 +825,9 @@ async function copyText(s){try{if(navigator.clipboard&&window.isSecureContext){a
   try{const ta=document.createElement('textarea');ta.value=s;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,s.length);const ok=document.execCommand('copy');ta.remove();return ok;}catch(_){return false;}}
 $$('.send').forEach(b=>b.onclick=async()=>{const s=summary(),note=b.nextElementSibling,say=m=>{$$('.sent').forEach(x=>{x.textContent='';});if(note&&note.classList.contains('sent'))note.textContent=m;};
   played(b);window.__lastSummary=s;
+  /* on a phone: open Messages with the summary typed in; she picks John and taps Send */
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),droid=/Android/.test(navigator.userAgent);
+  if(ios||droid){const url=(ios?'sms:&body=':'sms:?body=')+encodeURIComponent(s),l=document.createElement('a');l.href=url;l.target='_top';document.body.appendChild(l);l.click();l.remove();window.__lastSms=url;say(b.dataset.texted||'');R.clap=1.2;return;}
   if(navigator.share){try{await navigator.share({text:s});say(b.dataset.shared||'Sent.');R.clap=1.2;return;}catch(e){if(e&&e.name==='AbortError')return;}}
   if(await copyText(s)){say(b.dataset.copied||'Copied.');R.clap=1.2;R.woof=0.8;return;}
   say('');if(note){const ta=document.createElement('textarea');ta.className='sumbox';ta.readOnly=true;ta.value=s;note.textContent='';note.appendChild(ta);ta.select();}});
