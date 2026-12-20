@@ -200,6 +200,7 @@ body.locked #locked{display:flex}body.locked #deck,body.locked #aud,body.locked 
 .why{display:none;margin-top:4px;font:400 12.5px/1.35 "Nunito",system-ui,sans-serif;color:var(--muted)}
 .why::before{content:"Why: "}
 .task.show .why{display:block}
+.who{display:none;margin-top:3px;font:600 11.5px/1.3 "Fredoka",sans-serif;color:var(--sky)}.task.show .who:not(:empty){display:block}
 .tx{appearance:none;flex:none;width:34px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--coral);border-radius:12px;font:600 19px "Fredoka",sans-serif;cursor:pointer;padding:0}
 .task.next .tk{border-color:rgba(255,207,92,.7);box-shadow:0 0 14px rgba(255,207,92,.16)}
 .task.next .tq::before{content:"next";display:inline-block;margin-right:6px;padding:0 6px;border-radius:999px;background:var(--gold);color:#2a1e00;font:600 10.5px/16px "Fredoka",sans-serif;vertical-align:1px}
@@ -783,8 +784,8 @@ function renderTasks(){const nx=TASKS.find(k=>!tstate[k.id]);setTimeout(()=>{if(
 function setTask(id,st,el){const was=tstate[id]||'';if(st)tstate[id]=st;else delete tstate[id];saveT();renderTasks();
   if(st==='done'&&was!=='done')celebrate();else if(st==='x'&&was!=='x')crossed();if(el)played(el);}
 if(tbox)TASKS.forEach((k,n)=>{const li=document.createElement('li');
-  li.innerHTML='<button class="tk" type="button"><b class="tn"></b><span class="tt"><span class="tq"></span><small class="why"></small></span></button><button class="tx" type="button" aria-label="Doesn\u2019t fit me: cross it off">\u00d7</button>';
-  li.querySelector('.tq').textContent=k.text;li.querySelector('.why').textContent=k.why;
+  li.innerHTML='<button class="tk" type="button"><b class="tn"></b><span class="tt"><span class="tq"></span><small class="why"></small><small class="who"></small></span></button><button class="tx" type="button" aria-label="Doesn\u2019t fit me: cross it off">\u00d7</button>';
+  li.querySelector('.tq').textContent=k.text;li.querySelector('.why').textContent=k.why;li.querySelector('.who').textContent=k.who||'';
   const tk=li.firstChild,cancel=()=>clearTimeout(lp);let lp=0,fired=false,sx=0,sy=0;
   tk.addEventListener('pointerdown',e=>{fired=false;sx=e.clientX;sy=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{fired=true;tOpen=k.id;setTask(k.id,'x',tk);},550);});
   tk.addEventListener('pointerup',cancel);tk.addEventListener('pointercancel',cancel);tk.addEventListener('pointerleave',cancel);
