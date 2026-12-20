@@ -203,6 +203,9 @@ const PI=Math.PI,C={ink:'#f5f2ff',muted:'#aaa7cc',gold:'#ffcf5c',coral:'#ff6f91'
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wrap=$('#wrap'),deck=$('#deck');
 
+/* Opened inside the eight doors page (brandi.html shows this page in an overlay): links back to it close the overlay instead. */
+const EMBED=window.parent!==window;
+if(EMBED){document.documentElement.classList.add('embed');document.addEventListener('click',e=>{const a=e.target.closest('a[href^="brandi.html"]');if(!a)return;e.preventDefault();try{parent.postMessage({brandiShow:'close'},location.origin);}catch(_){}});}
 /* ---------- the plan itself is not in this file. The eight doors page unlocks it with a star and hands it over. ---------- */
 const UNLOCK='brandi-show-unlocked-v1';let P=null;
 try{P=JSON.parse(localStorage.getItem(UNLOCK)||'null');}catch(_){}
@@ -211,7 +214,7 @@ if(!P&&window.__PREVIEW)P=window.__PREVIEW;
 if(!P||!P.html){document.body.classList.add('locked');return;}
 /* The copy above was saved when the star was drawn. If the plan in brandi.html has been re-sealed since, go through
    brandi.html once to refresh it; it comes straight back. One try per seal, so a failure can never loop. */
-fetch('brandi.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/<script id="showlock"[^>]*>\s*\{"iv":"([^"]+)"/);if(!m)return;
+if(!EMBED)fetch('brandi.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(h=>{const m=h.match(/<script id="showlock"[^>]*>\s*\{"iv":"([^"]+)"/);if(!m)return;
   let seal='';try{seal=localStorage.getItem('brandi-show-seal')||'';}catch(_){return;}if(seal===m[1])return;
   const k='brandi-reseal-tried';if(sessionStorage.getItem(k)===m[1])return;sessionStorage.setItem(k,m[1]);location.replace('brandi.html?reseal');}).catch(()=>{});
 deck.insertAdjacentHTML('afterbegin',P.html);
