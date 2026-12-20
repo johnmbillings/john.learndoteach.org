@@ -172,7 +172,7 @@ body.locked #locked{display:flex}body.locked #deck,body.locked #aud,body.locked 
 .flag.on{opacity:1;color:var(--coral);border-color:rgba(255,111,145,.5);background:rgba(255,111,145,.12)}
 .screen>.eyebrow{padding-right:86px}
 .slide a{color:var(--gold)}
-.chg{color:#ff5c5c}.q.chgx.on span,#tld.chg{color:#ff5c5c}
+.chg{color:#ff5c5c}.q.chgx.on span,.q.chgq span,.rl.chg span{color:#ff5c5c}
 .lane{position:relative;height:60px;flex:none;border-bottom:1px solid var(--line);overflow:hidden}
 .ldoor{position:absolute;right:4px;bottom:0;width:92px;height:54px;border:1px solid rgba(255,207,92,.45);border-bottom:0;border-radius:10px 10px 0 0;background:linear-gradient(#2a3378,#1b2057);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6px;font:600 12.5px/1.1 "Fredoka",sans-serif;color:var(--gold);transition:background .5s,color .5s}
 .lane.fixed .ldoor{background:linear-gradient(#2ea36b,#1d7a4f);color:#fff;border-color:rgba(255,255,255,.4)}
@@ -672,7 +672,7 @@ function frame(now){
   SL=s*W;if(mode!=='ready'){if(!pull)pull=pickPull();}else if(pull)endPull();
   if(settled&&cur!==i)onArrive(i);
   drawJohn(dt,s,fr);drawAudience(dt);drawFx(dt);if(ring&&Math.abs(s-RING)<1.02)drawBots();
-  if(fanOn||fanV>0.02){fanV=fanOn?7:fanV*Math.pow(0.12,dt);fanA=(fanA+fanV*dt*57.3)%360;$('#fan').setAttribute('transform','rotate('+fanA.toFixed(1)+' 75 52)');}
+  if((fanOn||fanV>0.02)&&$('#fan')){fanV=fanOn?7:fanV*Math.pow(0.12,dt);fanA=(fanA+fanV*dt*57.3)%360;$('#fan').setAttribute('transform','rotate('+fanA.toFixed(1)+' 75 52)');}
   requestAnimationFrame(frame);
 }
 
