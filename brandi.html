@@ -52,6 +52,12 @@ header{text-align:center;padding-top:62px;position:relative}
 .awake #eyes-shut{display:none}
 .awake #eyes-open{display:inline}
 #eyes-open{display:none}
+#dream,#hearts,#missing{pointer-events:none}
+#john.awake~#dream,.awake #dreamsmile{display:none}
+#dream .bob{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-2.5px)}}
+#missing{font-family:"Caveat",cursive;font-weight:700;font-size:17px;fill:#ff9db5}
+@media (prefers-reduced-motion:reduce){#dream .bob{animation:none}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
 .card h2{margin:0 0 4px;font-size:30px;color:var(--gold)}
 .card p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
@@ -272,7 +278,28 @@ html.show-open,html.show-open body{overflow:hidden}
     <g id="eyes-open" fill="#2a1a10"><circle cx="254" cy="184" r="1.6"/><circle cx="263" cy="184" r="1.6"/></g>
     <text id="zz" x="266" y="166">z z z</text>
     <path d="M236 200 l12 -6 M240 196 l-6 -12" id="arm" stroke="#f7d9c4" stroke-width="4" stroke-linecap="round" opacity="0"/>
+    <path id="dreamsmile" d="M253 190 q4.5 3 9 0" stroke="#a0522d" stroke-width="1.4" fill="none" stroke-linecap="round"/>
   </g>
+  <!-- John dreaming of Brandi -->
+  <g id="dream" aria-hidden="true">
+    <g class="bob">
+      <g fill="#fbf4ff" opacity=".93"><circle cx="249" cy="166" r="2.2"/><circle cx="255" cy="155" r="3"/><circle cx="262" cy="143" r="4"/></g>
+      <g fill="#fbf4ff" opacity=".93"><circle cx="272" cy="112" r="16"/><circle cx="293" cy="96" r="21"/><circle cx="318" cy="97" r="20"/><circle cx="335" cy="113" r="14"/><circle cx="306" cy="120" r="19"/><circle cx="282" cy="123" r="13"/></g>
+      <g class="her">
+        <path d="M293 99 Q291 86 302 85 Q314 86 311 99 L313 116 Q302 112 291 116 Z" fill="#5a3522"/>
+        <circle cx="302" cy="98" r="7.5" fill="#f7d9c4"/>
+        <path d="M295 95 Q300 88 310 94" fill="#5a3522"/>
+        <circle cx="299" cy="98" r="1" fill="#2a1a10"/><circle cx="305" cy="98" r="1" fill="#2a1a10"/>
+        <path d="M299 101.5 q3 2.4 6 0" stroke="#b3243f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+        <circle cx="297" cy="101" r="1.4" fill="#ff9db5" opacity=".7"/><circle cx="307" cy="101" r="1.4" fill="#ff9db5" opacity=".7"/>
+        <path d="M302 105 L292 127 L312 127 Z" fill="#ff6f91"/>
+        <path d="M297 110 L289 103 M307 110 L315 103" stroke="#f7d9c4" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M321 101 c-3 -3 -6 0 -3 3 l3 3 l3 -3 c3 -3 0 -6 -3 -3z" fill="#ff4d6d"/>
+      </g>
+    </g>
+  </g>
+  <g id="hearts" aria-hidden="true"></g>
+  <text id="missing" x="352" y="20" text-anchor="end"><tspan x="352">He&rsquo;s really been</tspan><tspan x="352" dy="17">missing her.</tspan></text>
 </svg>
 <canvas id="fog" aria-hidden="true"></canvas>
 <canvas id="trail"></canvas>
@@ -422,6 +449,15 @@ $('#john').addEventListener('click',()=>{if(S.eggs[7])return;const di=dayIndex()
   if(di<7){S.john=0;toast('He will wake up on Tuesday. He promises.');return;}
   $('#john').classList.add('awake');$('#arm').setAttribute('opacity','1');toast('He is up. He is coming.',3000);foundEgg(7);});
 if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity','1');}
+/* hearts pour out of John's chest and float up into the dream */
+(function(){const g=$('#hearts');if(!g)return;const NS='http://www.w3.org/2000/svg',HP='M0 3.2 C-7 -2.5 -3.5 -8.5 0 -4.2 C3.5 -8.5 7 -2.5 0 3.2Z',COL=['#ff4d6d','#ff6f91','#ff9db5','#e8365c','#ffb3c6'];
+  const mk=(c)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',HP);p.setAttribute('fill',c);g.appendChild(p);return p;};
+  const at=(p,u,h)=>{const x=292+h.dx*u+3.5*Math.sin(u*7+h.ph),y=187-60*u,k=0.45+0.75*Math.min(1,u*1.6);p.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+(h.rot*Math.sin(u*5)).toFixed(1)+') scale('+k.toFixed(2)+')');p.setAttribute('opacity',(u<0.12?u/0.12:u>0.75?(1-u)/0.25:1).toFixed(2));};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){[0.15,0.35,0.55,0.75].forEach((u,i)=>at(mk(COL[i]),u,{dx:i%2?14:4,ph:i,rot:0}));return;}
+  const live=[];let last=0;
+  (function step(t){if(t-last>230&&live.length<16){last=t;live.push({p:mk(COL[Math.floor(Math.random()*COL.length)]),t0:t,d:2100+Math.random()*900,dx:-4+Math.random()*26,ph:Math.random()*6,rot:8+Math.random()*10});}
+    for(let i=live.length-1;i>=0;i--){const h=live[i],u=(t-h.t0)/h.d;if(u>=1){h.p.remove();live.splice(i,1);continue;}at(h.p,u,h);}
+    requestAnimationFrame(step);})(0);})();
 /* 7 draw a heart on the sky */
 (function(){const scene=$('#scene'),tc=$('#trail'),tx=tc.getContext('2d');let pts=[],drawing=false,fade=0;
   function sz(){const r=scene.getBoundingClientRect();tc.width=r.width*2;tc.height=r.height*2;tx.setTransform(2,0,0,2,0,0);}sz();addEventListener('resize',sz);
