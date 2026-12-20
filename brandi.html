@@ -285,16 +285,25 @@ html.show-open,html.show-open body{overflow:hidden}
     <g class="bob">
       <g fill="#fbf4ff" opacity=".93"><circle cx="249" cy="166" r="2.2"/><circle cx="255" cy="155" r="3"/><circle cx="262" cy="143" r="4"/></g>
       <g fill="#fbf4ff" opacity=".93"><circle cx="272" cy="112" r="16"/><circle cx="293" cy="96" r="21"/><circle cx="318" cy="97" r="20"/><circle cx="335" cy="113" r="14"/><circle cx="306" cy="120" r="19"/><circle cx="282" cy="123" r="13"/></g>
-      <g class="her">
-        <path d="M293 99 Q291 86 302 85 Q314 86 311 99 L313 116 Q302 112 291 116 Z" fill="#5a3522"/>
-        <circle cx="302" cy="98" r="7.5" fill="#f7d9c4"/>
-        <path d="M295 95 Q300 88 310 94" fill="#5a3522"/>
-        <circle cx="299" cy="98" r="1" fill="#2a1a10"/><circle cx="305" cy="98" r="1" fill="#2a1a10"/>
-        <path d="M299 101.5 q3 2.4 6 0" stroke="#b3243f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
-        <circle cx="297" cy="101" r="1.4" fill="#ff9db5" opacity=".7"/><circle cx="307" cy="101" r="1.4" fill="#ff9db5" opacity=".7"/>
-        <path d="M302 105 L292 127 L312 127 Z" fill="#ff6f91"/>
-        <path d="M297 110 L289 103 M307 110 L315 103" stroke="#f7d9c4" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M321 101 c-3 -3 -6 0 -3 3 l3 3 l3 -3 c3 -3 0 -6 -3 -3z" fill="#ff4d6d"/>
+      <clipPath id="cloudClip"><circle cx="272" cy="112" r="16"/><circle cx="293" cy="96" r="21"/><circle cx="318" cy="97" r="20"/><circle cx="335" cy="113" r="14"/><circle cx="306" cy="120" r="19"/><circle cx="282" cy="123" r="13"/></clipPath>
+      <g class="her" clip-path="url(#cloudClip)">
+        <path d="M291 98 C286 106 290 112 287 119 C285 126 289 131 287 136 L317 136 C315 131 319 126 317 119 C314 112 318 106 313 98 Z" fill="#d6a35e"/>
+        <path d="M286 124 Q302 116 318 124 L321 137 L283 137 Z" fill="#2f6b45"/>
+        <path d="M297 117 L302 123 L307 117" fill="none" stroke="#f2c9a8" stroke-width="3"/>
+        <ellipse cx="302" cy="105" rx="8.6" ry="10" fill="#f2c9a8"/>
+        <path id="lockL" d="M294 98 C289 104 292 110 288 116 C284 122 289 127 285 132 C284 135 286 138 289 138 L298 138 C295 133 299 128 296.5 122 C294 116 297.5 109 296 101 Z" fill="#e2b06a"/>
+        <use href="#lockL" transform="translate(604 0) scale(-1 1)"/>
+        <path d="M292 105 C290 111 291 117 288.5 122 C287 126 289 130 287.5 134 M312 105 C314 111 313 117 315.5 122 C317 126 315 130 316.5 134" fill="none" stroke="#f3d29a" stroke-width="1" stroke-linecap="round"/>
+        <path d="M295 112 C294 117 296 121 294.5 126 M309 112 C310 117 308 121 309.5 126" fill="none" stroke="#b9853f" stroke-width=".8" stroke-linecap="round"/>
+        <path d="M292.5 99.5 C292 88 312 88 311.5 99.5 Z" fill="#8d9197"/>
+        <rect x="292" y="96.2" width="20" height="4.4" rx="2" fill="#7b7f85"/>
+        <path d="M295 96 v4.5 M298 96 v4.5 M301 96 v4.5 M304 96 v4.5 M307 96 v4.5 M310 96 v4.5" stroke="#6c7076" stroke-width=".5"/>
+        <rect x="300.2" y="92.6" width="3.6" height="3" rx=".5" fill="#f4f1ea"/><circle cx="302" cy="94.1" r=".8" fill="#333"/>
+        <path d="M297 104 q1.6 -1.6 3.2 0 M303.8 104 q1.6 -1.6 3.2 0" fill="none" stroke="#3a2416" stroke-width="1" stroke-linecap="round"/>
+        <path d="M297.2 108.6 Q302 114.6 306.8 108.6 Z" fill="#fff" stroke="#8a3a2a" stroke-width=".8" stroke-linejoin="round"/>
+        <circle cx="296" cy="108" r="1.5" fill="#ff9db5" opacity=".55"/><circle cx="308" cy="108" r="1.5" fill="#ff9db5" opacity=".55"/>
+        <circle cx="300.6" cy="107" r=".45" fill="#e6e6e6"/>
+        <path d="M326 99 c-3 -3 -6 0 -3 3 l3 3 l3 -3 c3 -3 0 -6 -3 -3z" fill="#ff4d6d"/>
       </g>
     </g>
   </g>
