@@ -172,6 +172,7 @@ body.locked #locked{display:flex}body.locked #deck,body.locked #aud,body.locked 
 .flag.on{opacity:1;color:var(--coral);border-color:rgba(255,111,145,.5);background:rgba(255,111,145,.12)}
 .screen>.eyebrow{padding-right:86px}
 .slide a{color:var(--gold)}
+.chg{color:#ff5c5c}.q.chgx.on span,#tld.chg{color:#ff5c5c}
 .lane{position:relative;height:60px;flex:none;border-bottom:1px solid var(--line);overflow:hidden}
 .ldoor{position:absolute;right:4px;bottom:0;width:92px;height:54px;border:1px solid rgba(255,207,92,.45);border-bottom:0;border-radius:10px 10px 0 0;background:linear-gradient(#2a3378,#1b2057);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6px;font:600 12.5px/1.1 "Fredoka",sans-serif;color:var(--gold);transition:background .5s,color .5s}
 .lane.fixed .ldoor{background:linear-gradient(#2ea36b,#1d7a4f);color:#fff;border-color:rgba(255,255,255,.4)}
@@ -759,7 +760,7 @@ on('#doors',box=>{(P.shows||[]).forEach((s,k)=>{const b=document.createElement('
 /* the pitch email */
 on('#mailGo',b=>b.onclick=()=>{const ls=$$('#mail .ml'),n=ls.filter(l=>l.classList.contains('on')).length;if(n>=ls.length){ls.forEach(l=>l.classList.remove('on'));b.textContent='Write the next line';return;}ls[n].classList.add('on');if(n+1===ls.length){b.textContent='Start over';R.clap=1.4;R.woof=0.8;}played(b);});
 /* the timeline */
-$$('.seg').forEach(s=>s.onclick=()=>{$$('.seg').forEach(x=>x.classList.toggle('on',x===s));on('#tld',d=>d.textContent=s.dataset.d);R.hop=0.6;played(s);});
+$$('.seg').forEach(s=>s.onclick=()=>{$$('.seg').forEach(x=>x.classList.toggle('on',x===s));on('#tld',d=>{d.textContent=s.dataset.d;d.classList.toggle('chg',s.classList.contains('chgx'));});R.hop=0.6;played(s);});
 /* what to stop */
 $$('.stop button').forEach(b=>b.onclick=()=>{b.parentElement.classList.toggle('gone');R.woof=0.7;played(b);if($$('.stop .gone').length===4){R.clap=1.6;R.hop=1.2;}});
 /* ---------- Part 2: Instagram ---------- */
