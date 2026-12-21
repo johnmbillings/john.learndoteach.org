@@ -6,3 +6,6 @@ __pycache__/
 tools/midi/node_modules/
 tools/midi/package-lock.json
 tools/midi/out/
+
+# Screenshots from tools/workshop/check.mjs
+tools/workshop/out/
