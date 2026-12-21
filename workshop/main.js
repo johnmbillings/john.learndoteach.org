@@ -5,6 +5,7 @@
 'use strict';
 const $=s=>document.querySelector(s);
 const EMBED=new URLSearchParams(location.search).has('embed');
+if(EMBED)document.documentElement.classList.add('embed'); /* the calendar's own close button sits over the frame's top right corner */
 const META=[
  {id:'weave',name:'The Weave',pitch:'Gold threads hide them. Slide the comb and they dance.',
   idea:'The dancers are hidden in a panel of fine vertical gold threads. A slatted comb reveals them, and sliding the comb makes them dance. Your hand drives the dance.',
