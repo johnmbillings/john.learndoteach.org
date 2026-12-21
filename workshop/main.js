@@ -10,23 +10,28 @@ const META=[
  {id:'weave',name:'The Weave',pitch:'Gold threads hide them. Slide the comb and they dance.',
   idea:'The dancers are hidden in a panel of fine vertical gold threads. A slatted comb reveals them, and sliding the comb makes them dance. Your hand drives the dance.',
   solve:'Drag the comb onto the panel and turn it square (tap it for one notch, or twist with two fingers). Once it is square, slide it sideways and run the dance through about two loops. The slats part and the release begins.',
-  judge:['Does the first glimpse land as magic?','Is "my finger is making them dance" obvious?','Catch: needs clean silhouettes of the two of you.']},
+  judge:['Does the first glimpse land as magic?','Is "my finger is making them dance" obvious?','Catch: needs clean silhouettes of the two of you.'],
+  found:'The moiré is real and the first square glimpse lands; the finger driving the dance is immediate. The uncovered panel is a shape in the weave, not fully hidden. The comb is deliberately heavy, which can read as lag at first. A comb only half on the panel never snaps square. Needs clean silhouettes of you two.'},
  {id:'turner',name:'The Wonder-Turner',pitch:'One of you on each side. Spin it fast and you become a pair.',
   idea:'A thaumatrope. One dancer on each side of a medallion. Spin it fast enough and the two become one couple.',
   solve:'Flick the medallion to spin it. Tap it once for a slow flip to find the back. Spin it fast: the faces fuse. They reach past each other at first: turn the rim (drag around it, or tap the rim for one notch) and spin again until their hands meet.',
-  judge:['Most meaning, least challenge.','Does adjust-and-spin feel like play or like fuss?']},
+  judge:['Most meaning, least challenge.','Does adjust-and-spin feel like play or like fuss?'],
+  found:'It reads well and carries the most meaning. The fusion is a rendering choice, since no phone spin reaches the eye\'s real fusion rate. The register rim is mild fuss: on medium one tap fixes it, on coy you have to read the jewel. A slow, cautious flicker can sit in the flicker stage and think it is broken.'},
  {id:'angle',name:'The Right Angle',pitch:'Scattered stars. Turn the sky until they are two people.',
   idea:'Stars that look scattered are the dancers seen from the wrong side. Turn the sky to the one viewpoint where they line up.',
   solve:'Drag to turn the sky. The gold stars warm as the angle nears true; inside tolerance the sky eases into place, threads draw joint to joint, and the constellation takes a dance step.',
-  judge:['Best pure puzzle.','Are the first five seconds clear?','Does the snap feel earned?']},
+  judge:['Best pure puzzle.','Are the first five seconds clear?','Does the snap feel earned?'],
+  found:'The best pure puzzle, with the clearest hot and cold. The dip pose as 22 dots reads as a shape with people in it, not instantly two people; a standing pose would read faster. Nothing says drag in the first seconds beyond the sway. Medium is the sweet spot; coy\'s two axes are fiddly on a phone.'},
  {id:'snowflake',name:'Snowflake',pitch:'The dance is already playing, folded into a snowflake. Unfold it.',
   idea:'The dance plays from the start, folded by mirrors into a six-fold snowflake. Turning the ring folds the mirrors away until the picture is whole.',
   solve:'Drag around the ring. One direction removes mirrors (12, 6, 2, then 1) and the chime falls; the other adds them, up to 24, and the chime rises. At one segment the ring falls away and the picture is whole. The video never restarted.',
-  judge:['Most beautiful.','Is one decision (which way) enough puzzle?','Catch: needs bright, colorful footage.']},
+  judge:['Most beautiful.','Is one decision (which way) enough puzzle?','Catch: needs bright, colorful footage.'],
+  found:'The most beautiful with real footage and the least puzzle: one wrong notch tells you the direction, then it is a slider. With the stand-in it is thin lines in a glow. The 2 step shows two Johns before the couple appears at 1. The drift is subtle, so it can look static at a glance.'},
  {id:'still',name:'Hold Still',pitch:'The stars run from your finger. Stop, and they come to you.',
   idea:'The stars flee from a moving finger. They only come close when you stop. The puzzle is solved by not trying.',
   solve:'Rest a finger and hold still. The stars gather into the two dancers. Lift your finger and they begin to dance.',
-  judge:['Strongest aha, weakest link to dancing.','Do people find it without the hint?','Does the wait feel calm or dead?']}];
+  judge:['Strongest aha, weakest link to dancing.','Do people find it without the hint?','Does the wait feel calm or dead?'],
+  found:'The strongest aha. The first ten seconds give no reason to stop moving, so discovery leans on the shh hint or on giving up, and the 45 second self-gather will carry a fair share of real people. The link to dancing only appears at the lift. On a desktop there is nothing to lift, so a click releases.'}];
 const DIFFS=['gentle','medium','coy'];
 let cur=-1,stage=null,inst=null,release=null,difficulty='medium',timerId=null,solvedIn=null;
 /* ---------- sky ---------- */
@@ -46,26 +51,26 @@ function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s
 function tickTimer(){if(!stage)return;const el=$('#demoTime');if(solvedIn!=null){el.textContent='solved in '+fmt(solvedIn);el.classList.add('solved');}else{el.textContent=fmt(stage.elapsed());el.classList.remove('solved');}}
 function openToy(i,viaHash){if(i<0||i>=META.length)return;closeToy(true);cur=i;const m=META[i];
   document.body.classList.add('in-demo');demo.classList.add('on');demo.setAttribute('aria-hidden','false');requestAnimationFrame(()=>demo.classList.add('vis'));
-  $('#demoName').textContent=m.name;$('#notesBody').innerHTML='<h3>'+m.name+'</h3><h4>The idea</h4><p>'+m.idea+'</p><h4>The intended solve</h4><p>'+m.solve+'</p><h4>Judge</h4><ul>'+m.judge.map(q=>'<li>'+q+'</li>').join('')+'</ul><h4>Difficulty</h4><p>'+(WS.byId[m.id]&&WS.byId[m.id].difficultyNote||'gentle, medium and coy change how far off the start is and how forgiving the solve.')+'</p>';
+  $('#demoName').textContent=m.name;$('#notesBody').innerHTML='<h3>'+m.name+'</h3><h4>The idea</h4><p>'+m.idea+'</p><h4>The intended solve</h4><p>'+m.solve+'</p><h4>Judge</h4><ul>'+m.judge.map(q=>'<li>'+q+'</li>').join('')+'</ul><h4>What Claude found</h4><p>'+m.found+'</p><h4>Difficulty</h4><p>'+(WS.byId[m.id]&&WS.byId[m.id].difficultyNote||'gentle, medium and coy change how far off the start is and how forgiving the solve.')+'</p>';
   if(!viaHash)try{history.replaceState(null,'','#'+m.id);}catch(e){}
   mount();}
-function mount(){if(inst)unmount();solvedIn=null;$('#skipBtn').disabled=false;stageEl.innerHTML='';stage=WS.Stage(stageEl);const m=META[cur],mod=WS.byId[m.id];
+function mount(){if(inst)unmount();solvedIn=null;$('#infoBtn').classList.remove('glow');$('#skipBtn').disabled=false;stageEl.innerHTML='';stage=WS.Stage(stageEl);const m=META[cur],mod=WS.byId[m.id];
   const api={difficulty,sound:WS.sound,hint:(t,ms)=>stage.hint(t,ms),
     /* the toy is solved: freeze the clock and hand over to the shared release */
-    solved(o){if(solvedIn!=null)return;stage.solvedAt=performance.now();solvedIn=stage.elapsed();tickTimer();$('#skipBtn').disabled=true;WS.sound.chime();
+    solved(o){if(solvedIn!=null)return;stage.solvedAt=performance.now();solvedIn=stage.elapsed();tickTimer();$('#skipBtn').disabled=true;WS.sound.chime();stage.after(9000,()=>$('#infoBtn').classList.add('glow'));
       const run=()=>{if(release)release.stop();release=WS.Release.play(stage,Object.assign({onReplay:run},o||{}));};run();}};
   if(!mod){stage.ctx.fillStyle=WS.NIGHT;stage.ctx.fillRect(0,0,stage.W,stage.H);stage.hint('not built yet');inst=null;return;}
   try{inst=mod.mount(stage,api)||{};}catch(e){console.error(e);stage.hint('it broke; restart');inst={};}
   clearInterval(timerId);timerId=setInterval(tickTimer,500);tickTimer();}
 function unmount(){if(release){release.stop();release=null;}if(inst&&inst.destroy)try{inst.destroy();}catch(e){console.error(e);}inst=null;if(stage){stage.destroy();stage=null;}clearInterval(timerId);timerId=null;stageEl.innerHTML='';}
-function closeToy(keepOpen){unmount();$('#notes').classList.remove('on');if(keepOpen)return;cur=-1;document.body.classList.remove('in-demo');demo.classList.remove('vis');setTimeout(()=>{if(cur<0){demo.classList.remove('on');demo.setAttribute('aria-hidden','true');}},300);try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}paintTiles();}
+function closeToy(keepOpen){unmount();$('#notes').classList.remove('on');$('#infoBtn').classList.remove('glow');if(keepOpen)return;cur=-1;document.body.classList.remove('in-demo');demo.classList.remove('vis');setTimeout(()=>{if(cur<0){demo.classList.remove('on');demo.setAttribute('aria-hidden','true');}},300);try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}paintTiles();}
 $('#backBtn').addEventListener('click',()=>closeToy());
 $('#prevBtn').addEventListener('click',()=>openToy((cur+META.length-1)%META.length));
 $('#nextBtn').addEventListener('click',()=>openToy((cur+1)%META.length));
 $('#restartBtn').addEventListener('click',()=>{if(cur>=0)mount();});
 $('#skipBtn').addEventListener('click',()=>{if(inst&&inst.solve)try{inst.solve();}catch(e){console.error(e);}});
 $('#diff').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;difficulty=b.dataset.d;for(const x of $('#diff').children)x.classList.toggle('on',x===b);if(cur>=0)mount();});
-$('#notesBtn').addEventListener('click',()=>$('#notes').classList.toggle('on'));$('#notesX').addEventListener('click',()=>$('#notes').classList.remove('on'));
+$('#infoBtn').addEventListener('click',()=>{$('#notes').classList.toggle('on');$('#infoBtn').classList.remove('glow');});$('#notesX').addEventListener('click',()=>$('#notes').classList.remove('on'));
 /* swipe on the name bar moves between toys; the stage keeps every gesture for the toy */
 (function(){const bar=$('#chrome');let x0=null;bar.addEventListener('pointerdown',e=>{x0=e.clientX;});bar.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>70)openToy((cur+(dx<0?1:META.length-1))%META.length);});})();
 /* ---------- close, keys, routes ---------- */

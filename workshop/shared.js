@@ -197,7 +197,7 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
   let musicStarted=false;
   function dance(ctx,t,W,H){if(vid&&vidOk&&vid.readyState>=2){const vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s;ctx.fillStyle=WS.NIGHT;ctx.fillRect(0,0,W,H);ctx.drawImage(vid,(W-dw)/2,(H-dh)/2,dw,dh);}else Dancers.frame(ctx,matchT+t,W,H);}
   const text='Merry Christmas',sig='John & Brandi';
-  function script(ctx,W,H,u,u2){const size=Math.min(W*.14,64);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 '+size+'px Caveat, cursive';const y=H*.5;const tw=ctx.measureText(text).width;const x0=W/2-tw/2;
+  function script(ctx,W,H,u,u2){let size=Math.min(W*.14,64);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 '+size+'px Caveat, cursive';let tw=ctx.measureText(text).width;if(tw>W*.86){size*=W*.86/tw;ctx.font='700 '+size+'px Caveat, cursive';tw=ctx.measureText(text).width;}const y=H*.5;const x0=W/2-tw/2;
     /* the thread writes left to right: reveal through a moving mask, a bright bead at the pen */
     ctx.save();ctx.beginPath();ctx.rect(0,y-size,x0+tw*u+size*.1,size*2);ctx.clip();ctx.shadowColor='rgba(255,207,92,.7)';ctx.shadowBlur=22;ctx.fillStyle=WS.GOLD;ctx.fillText(text,W/2,y);ctx.restore();
     if(u<1){const px=x0+tw*u;ctx.fillStyle='#fff6d6';ctx.shadowColor='#ffcf5c';ctx.shadowBlur=18;ctx.beginPath();ctx.arc(px,y+size*.05*Math.sin(u*40),3.2,0,7);ctx.fill();}

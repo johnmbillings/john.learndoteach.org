@@ -49,6 +49,10 @@ html.embed .chrome{padding-right:54px}
 .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:700 13px "Nunito",sans-serif;padding:9px 12px;cursor:pointer}
 .seg button.on{background:var(--gold);color:#2a1d00}
+.info{position:absolute;right:12px;bottom:calc(var(--sab) + 14px);width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,207,92,.55);background:rgba(14,17,48,.75);color:var(--gold);font:italic 700 17px/1 Georgia,"Times New Roman",serif;display:flex;align-items:center;justify-content:center;padding:0 0 1px;cursor:pointer;z-index:15;opacity:.8}
+.info.glow{opacity:1;animation:infoglow 2.2s ease-in-out infinite}
+@keyframes infoglow{0%,100%{box-shadow:0 0 0 0 rgba(255,207,92,0)}50%{box-shadow:0 0 16px 3px rgba(255,207,92,.55)}}
+@media (prefers-reduced-motion:reduce){.info.glow{animation:none;box-shadow:0 0 12px 2px rgba(255,207,92,.5)}}
 .notes{position:absolute;left:0;right:0;bottom:0;max-height:70%;overflow:auto;background:var(--night);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px calc(var(--sab) + 20px);transform:translateY(105%);transition:transform .3s;z-index:20;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
 .notes.on{transform:none}
 .notes .nx{position:absolute;right:12px;top:12px}
