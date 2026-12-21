@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Gesture harness (dev)</title>
+<style>body{margin:0;background:#0e1130;color:#f5f2ff;font:14px Nunito,system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}
+#pad{flex:1;touch-action:none;background:radial-gradient(120% 70% at 50% -10%,#1a1e4d,#0e1130 60%)}
+.bar{display:flex;gap:8px;padding:8px;flex-wrap:wrap;align-items:center;border-top:1px solid #333}button,select{font:inherit;padding:6px 10px;border-radius:999px;border:1px solid #556;background:#223;color:#fff}
+#out{min-height:20px;color:#ffcf5c}textarea{width:100%;height:80px;background:#111;color:#ccc;border:0;font:11px monospace}</style></head>
+<body>
+<canvas id="pad"></canvas>
+<div class="bar"><span id="out">Draw a B (one stroke, or stem then bowls). Strokes within 1.3 s are joined.</span></div>
+<div class="bar"><select id="want"><option value="B">want: B</option><option value="none">want: none</option><option value="star">want: star</option><option value="heart">want: heart</option><option value="enso">want: enso</option></select>
+<input id="name" placeholder="name" style="font:inherit;padding:6px;border-radius:8px;border:1px solid #556;background:#223;color:#fff">
+<button id="keep">Keep last</button><button id="clear">Clear</button><button id="replay">Replay samples.mjs</button><span id="n"></span></div>
+<textarea id="json" readonly placeholder="kept samples appear here as JSON; paste into tools/gestures/recorded.json"></textarea>
+<script src="../../advent/bgesture.js"></script>
+<script type="module">
+import {samples} from './samples.mjs';
+const c=document.getElementById('pad'),x=c.getContext('2d'),out=document.getElementById('out');let strokes=[],cur=null,lastEnd=0,kept=[];
+function size(){c.width=c.clientWidth*2;c.height=c.clientHeight*2;x.setTransform(2,0,0,2,0,0);draw();}addEventListener('resize',size);
+function draw(){x.clearRect(0,0,c.width,c.height);x.lineCap='round';x.lineJoin='round';x.lineWidth=3;for(const s of strokes.concat(cur?[cur]:[])){x.strokeStyle='#ffd66b';x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();}}
+c.addEventListener('pointerdown',e=>{const now=performance.now();if(now-lastEnd>1300)strokes=[];cur=[[e.offsetX,e.offsetY]];c.setPointerCapture(e.pointerId);});
+c.addEventListener('pointermove',e=>{if(!cur)return;const l=cur[cur.length-1];if(Math.hypot(e.offsetX-l[0],e.offsetY-l[1])<3)return;cur.push([e.offsetX,e.offsetY]);draw();});
+function end(){if(!cur)return;strokes.push(cur);cur=null;lastEnd=performance.now();if(strokes.length>2)strokes=strokes.slice(-2);draw();
+  const r=isLetterB(strokes);out.textContent=(r?'B ✓':'not B')+'  ('+strokes.length+' stroke'+(strokes.length>1?'s':'')+(r?'':'; '+isLetterB.why)+')';}
+c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+document.getElementById('keep').onclick=()=>{if(!strokes.length)return;kept.push({name:document.getElementById('name').value||('recorded #'+(kept.length+1)),want:document.getElementById('want').value,strokes:strokes.map(s=>s.map(p=>[Math.round(p[0]),Math.round(p[1])]))});document.getElementById('json').value=JSON.stringify(kept);document.getElementById('n').textContent=kept.length+' kept';};
+document.getElementById('clear').onclick=()=>{strokes=[];draw();out.textContent='';};
+document.getElementById('replay').onclick=()=>{let bad=0;for(const s of samples){const got=isLetterB(s.strokes);if(got!==(s.want==='B'))bad++;}out.textContent=(samples.length-bad)+'/'+samples.length+' synthetic samples agree with the recognizer';};
+size();
+</script></body></html>

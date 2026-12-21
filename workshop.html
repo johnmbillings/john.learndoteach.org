@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e1130">
+<title>The workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workshop/workshop.css?v=1">
+<script src="self-update.js" defer></script>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main id="bench" class="bench">
+  <header class="bench-head">
+    <h1 class="hand">The workshop</h1>
+    <p class="line">five toys on the bench. one becomes the card.</p>
+  </header>
+  <section class="tiles" id="tiles" aria-label="Five toys"></section>
+  <p class="foot">Tap a toy to play it. Nothing here touches the calendar.</p>
+</main>
+<section id="demo" class="demo" aria-hidden="true">
+  <div class="chrome" id="chrome">
+    <button class="cbtn back" id="backBtn" type="button" aria-label="Back to the bench">&#8249;</button>
+    <div class="cname"><span class="hand" id="demoName"></span><span class="ctime" id="demoTime"></span></div>
+    <button class="cbtn" id="prevBtn" type="button" aria-label="Previous toy">&#8249;</button>
+    <button class="cbtn" id="nextBtn" type="button" aria-label="Next toy">&#8250;</button>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="tools" id="tools">
+    <button class="tbtn" id="restartBtn" type="button">Restart</button>
+    <button class="tbtn" id="skipBtn" type="button">Skip to the release</button>
+    <div class="seg" id="diff" role="radiogroup" aria-label="Difficulty"><button type="button" data-d="gentle">gentle</button><button type="button" data-d="medium" class="on">medium</button><button type="button" data-d="coy">coy</button></div>
+    <button class="tbtn" id="notesBtn" type="button">Notes</button>
+  </div>
+  <aside class="notes" id="notes" aria-hidden="true"><button class="tbtn nx" id="notesX" type="button">Close</button><div id="notesBody"></div></aside>
+</section>
+<button id="closeX" type="button" aria-label="Close the workshop">&#10005;</button>
+<div class="toast" id="toast"></div>
+<script src="workshop/shared.js?v=1"></script>
+<script src="workshop/main.js?v=1"></script>
+</body>
+</html>
