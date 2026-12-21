@@ -87,3 +87,13 @@ the trip a scene at a time. `brandi-dec22-trip.html` is that trip's tracker, fro
 it shows the archive's scene in a frame (`brandi-advent-2026.html?embed`). Both share the
 calendar's localStorage keys, so they show the same progress. Leave them alone, like the
 earlier archives (`brandi-dec11.html`, `brandi-dec14.html`, `brandi-dec22.html`).
+
+## Workshop notes (sky mail)
+
+Players can leave a note after a release in the workshop (`workshop.html`). Their phone
+sends it to John as a text in the form `<names> solved <toy> in <m:ss> and say: <note>`.
+When John pastes one in, append it to `workshop/notes.json` as
+`{"who":"<names>","toy":"<toy>","time":"<m:ss>","text":"<note>","date":"YYYY-MM-DD"}`
+(keep the file a JSON array, oldest first, no em dashes, the note's words as sent,
+trimmed to 140 characters). The Sky mail view in the workshop flies every entry past on a
+banner. `workshop.html?demo#mail` shows three sample notes without touching the file.

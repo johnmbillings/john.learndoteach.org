@@ -282,7 +282,7 @@ WS.Ladder=function(stage,difficulty,h){const mult={gentle:.8,medium:1,coy:1.3}[d
 /* ---------- the release ---------- */
 /* play(stage, {finalFrame(ctx,W,H), matchT, keepPlaying, onReplay}): the toy's last picture crossfades into the dance at matchT
    (seconds into the loop) so the first dance frame matches the pose it left; the dance runs with sound and ends in the
-   card photo and Merry Christmas; then a quiet replay. Returns {stop()}. The caller's own loops should already be stopped. */
+   card photo and Merry Christmas; then a quiet replay, and a "leave a note" button when onNote is given. Returns {stop()}. The caller's own loops should already be stopped. */
 /* spare canvases for the card ending, kept between plays so that a replay does not make new ones */
 const CARD={LY:{},SP:{},scratch:document.createElement('canvas'),GLY:null};
 WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=performance.now();const matchT=o.matchT||0;
@@ -502,7 +502,8 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
     if(u2>0){ctx.globalAlpha=clamp(u2,0,1);ctx.font='700 '+(size*.5)+'px Caveat, cursive';ctx.fillStyle=WS.CORAL;ctx.shadowBlur=0;ctx.fillText(sig,W/2,y+size*.95);}
     ctx.restore();}
   function written(ctx,td,W,H){if(td<=DANCE*.75)return;const u=clamp((td-DANCE*.75)/WRITE,0,1),u2=clamp((td-DANCE*.75-WRITE*.8)/1.2,0,1);ctx.fillStyle='rgba(14,17,48,'+(.35*ease(u))+')';ctx.fillRect(0,0,W,H);script(ctx,W,H,ease(u),u2);if(u2>=1)showReplay();}
-  let replayBtn=null;function showReplay(){if(replayBtn)return;replayBtn=document.createElement('button');replayBtn.className='tapsound on';replayBtn.type='button';replayBtn.textContent='again';replayBtn.style.opacity='.75';replayBtn.onclick=()=>{replayBtn.remove();replayBtn=null;if(o.onReplay)o.onReplay();};stage.el.appendChild(replayBtn);}
+  let replayBtn=null,noteBtn=null;function showReplay(){if(replayBtn)return;replayBtn=document.createElement('button');replayBtn.className='tapsound on';replayBtn.type='button';replayBtn.textContent='again';replayBtn.style.opacity='.75';replayBtn.onclick=()=>{replayBtn.remove();replayBtn=null;if(o.onReplay)o.onReplay();};stage.el.appendChild(replayBtn);
+    if(o.onNote){noteBtn=document.createElement('button');noteBtn.className='tapsound leave on';noteBtn.type='button';noteBtn.textContent='leave a note';noteBtn.onclick=()=>o.onNote();stage.el.appendChild(noteBtn);}}
   const loop=stage.loop(()=>{const t=(performance.now()-T0)/1000,W=stage.W,H=stage.H;ema=lerp(ema,clamp(t-lastT,.004,.2),.1);q=clamp(.024/ema,.35,1);fdt=clamp(t-lastT,0,.05);lastT=t;
     /* the clock of the dance: it starts from rest as the toy's picture fades, so the first frame matches the pose the toy left */
     const td=vid?Math.max(0,t-FADE):t<FADE?t*t/(2*FADE):t-FADE/2;
