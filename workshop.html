@@ -20,6 +20,7 @@
     <p class="line">five toys on the bench. one becomes the card.</p>
   </header>
   <section class="tiles" id="tiles" aria-label="Five toys"></section>
+  <button class="mail" id="mailBtn" type="button"><span class="hand">Sky mail</span><span class="mp">notes from everyone who played, flown past on banners</span></button>
   <p class="foot">Tap a toy to play it. Nothing here touches the calendar.</p>
 </main>
 <section id="demo" class="demo" aria-hidden="true">
@@ -37,6 +38,15 @@
   </div>
   <button class="info" id="infoBtn" type="button" aria-label="Notes on this toy">i</button>
   <aside class="notes" id="notes" aria-hidden="true"><button class="tbtn nx" id="notesX" type="button">Close</button><div id="notesBody"></div></aside>
+  <aside class="notes note" id="note" aria-hidden="true">
+    <button class="tbtn nx" id="noteX" type="button">Close</button>
+    <h3>Leave a note</h3>
+    <p class="nsub" id="noteSub"></p>
+    <label class="nlab">From<input id="noteWho" maxlength="40" placeholder="your names" autocomplete="off" autocapitalize="words"></label>
+    <label class="nlab">Your note<textarea id="noteText" maxlength="140" rows="3" placeholder="Merry Christmas!"></textarea></label>
+    <button class="tbtn send" id="noteSend" type="button">Send it to John</button>
+    <p class="nfoot" id="noteFoot">This opens your messages with the note written out. John puts every note up in the sky.</p>
+  </aside>
 </section>
 <button id="closeX" type="button" aria-label="Close the workshop">&#10005;</button>
 <div class="toast" id="toast"></div>
@@ -46,6 +56,7 @@
 <script src="workshop/angle.js?v=1"></script>
 <script src="workshop/snowflake.js?v=1"></script>
 <script src="workshop/still.js?v=1"></script>
+<script src="workshop/mail.js?v=1"></script>
 <script src="workshop/main.js?v=2"></script>
 </body>
 </html>
