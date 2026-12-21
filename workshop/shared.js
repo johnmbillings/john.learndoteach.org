@@ -185,13 +185,13 @@ WS.Ladder=function(stage,difficulty,h){const mult={gentle:.8,medium:1,coy:1.3}[d
   arm();
   return {progress(){t0=performance.now();if(fired<3){fired=0;arm();}},softProgress(){t0=performance.now();arm();},stop(){stopped=true;if(id)stage.cancel(id);},stage:()=>fired,times:T};};
 /* ---------- the release ---------- */
-/* play(stage, {finalFrame(ctx,W,H), matchT, onReplay, onDone}): the toy's last picture crossfades into the dance at matchT
+/* play(stage, {finalFrame(ctx,W,H), matchT, keepPlaying, onReplay}): the toy's last picture crossfades into the dance at matchT
    (seconds into the loop) so the first dance frame matches the pose it left; the dance runs with sound; gold script
    writes Merry Christmas; then a quiet replay. Returns {stop()}. The caller's own loops should already be stopped. */
 WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=performance.now();const matchT=o.matchT||0;let phase='fade';
   const vid=Dancers.hasVideo()?Dancers.video():null;let vidOk=false;
   const scratch=document.createElement('canvas');
-  function startVideo(){if(!vid)return;vid.loop=true;vid.muted=false;vid.currentTime=0;const p=vid.play();if(p&&p.then)p.then(()=>{vidOk=true;},()=>{vid.muted=true;vid.play().then(()=>{vidOk=true;showTap();}).catch(()=>{});});}
+  function startVideo(){if(!vid)return;vid.loop=true;vid.muted=false;if(!o.keepPlaying)vid.currentTime=0; /* keepPlaying: the toy was already showing this playback; do not rewind */const p=vid.play();if(p&&p.then)p.then(()=>{vidOk=true;},()=>{vid.muted=true;vid.play().then(()=>{vidOk=true;showTap();}).catch(()=>{});});}
   function showTap(){const b=document.createElement('button');b.className='tapsound on';b.type='button';b.textContent='tap for sound';b.onclick=()=>{vid.muted=false;b.remove();};stage.el.appendChild(b);stage.after(12000,()=>b.remove());}
   const FADE=1.4,DANCE=vid?Math.max(6,Math.min(16,vid.duration||10)):LOOP,WRITE=3.2;
   let musicStarted=false;
@@ -206,7 +206,7 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
   let replayBtn=null;function showReplay(){if(replayBtn)return;replayBtn=document.createElement('button');replayBtn.className='tapsound on';replayBtn.type='button';replayBtn.textContent='again';replayBtn.style.opacity='.75';replayBtn.onclick=()=>{replayBtn.remove();replayBtn=null;if(o.onReplay)o.onReplay();};stage.el.appendChild(replayBtn);}
   const loop=stage.loop((dt,tt)=>{const t=(performance.now()-T0)/1000,W=stage.W,H=stage.H;
     if(t<FADE){/* crossfade: the toy's picture under, the dance over */const u=ease(t/FADE);if(t<.02&&vid)startVideo();if(!musicStarted&&!vid&&t>.3){musicStarted=true;Music.play();}
-      scratch.width=stage.canvas.width;scratch.height=stage.canvas.height;const sx=scratch.getContext('2d');sx.setTransform(stage.dpr,0,0,stage.dpr,0,0);dance(sx,0,W,H);
+      scratch.width=stage.canvas.width;scratch.height=stage.canvas.height;const sx=scratch.getContext('2d');sx.setTransform(stage.dpr,0,0,stage.dpr,0,0);dance(sx,t,W,H);
       ctx.fillStyle=WS.NIGHT;ctx.fillRect(0,0,W,H);if(o.finalFrame){ctx.globalAlpha=1-u;o.finalFrame(ctx,W,H,u);}ctx.globalAlpha=u;ctx.drawImage(scratch,0,0,W,H);ctx.globalAlpha=1;}
     else{const td=t-FADE;dance(ctx,td,W,H);
       if(td>DANCE*.75){const u=clamp((td-DANCE*.75)/WRITE,0,1),u2=clamp((td-DANCE*.75-WRITE*.8)/1.2,0,1);ctx.fillStyle='rgba(14,17,48,'+(.35*ease(u))+')';ctx.fillRect(0,0,W,H);script(ctx,W,H,ease(u),u2);if(u2>=1)showReplay();}
