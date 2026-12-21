@@ -50,5 +50,14 @@
       const r=a?pts.map(q=>{const dx=q[0]-cx,dy=q[1]-cy;return [cx+dx*c-dy*s,cy+dx*s+dy*c];}):pts;
       const f=test(r);if(!f){isLetterB.why='';return true;}why.push(f);}
     isLetterB.why=why.join(',');return false;}
-  isLetterB.test=test;isLetterB.resample=resample;root.isLetterB=isLetterB;
+  /* stemmed(strokes): does the ink have a B-like stem, a straight near-vertical run the whole height of the shape along its left
+     edge? Looser than the full test. The calendar uses it to keep a B that this recognizer is unsure of from passing as a star. */
+  function stemmed(strokes){if(!strokes||!strokes.length)return false;let pts=[];for(const s of strokes)if(s&&s.length>=2)pts=pts.concat(resample(s,2));if(pts.length<24)return false;
+    let cx=0,cy=0;for(const q of pts){cx+=q[0];cy+=q[1];}cx/=pts.length;cy/=pts.length;
+    for(const a of [0,-.13,.13]){const c=Math.cos(a),s=Math.sin(a);const r=a?pts.map(q=>{const dx=q[0]-cx,dy=q[1]-cy;return [cx+dx*c-dy*s,cy+dx*s+dy*c];}):pts;
+      let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of r){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];}const w=x1-x0,h=y1-y0;if(h<50||w<22||w/h<.25||w/h>1.2)continue;
+      const stem=r.filter(q=>q[0]<x0+.28*w);if(stem.length<8)continue;const bins=new Array(12).fill(0);for(const q of stem)bins[Math.min(11,Math.floor((q[1]-y0)/h*12))]++;if(bins.filter(b=>b>0).length<9)continue;
+      const sx=stem.map(q=>q[0]).sort((a,b)=>a-b),stemX=sx[sx.length>>1];let v=0;for(const q of stem)v+=(q[0]-stemX)*(q[0]-stemX);if(Math.sqrt(v/stem.length)<=.06*h)return true;}
+    return false;}
+  isLetterB.test=test;isLetterB.resample=resample;isLetterB.stemmed=stemmed;root.isLetterB=isLetterB;
 })(typeof window!=='undefined'?window:(typeof module!=='undefined'?module.exports:this));
