@@ -1,2 +1,80 @@
-/* placeholder shell: close posts to the parent as the plan does */
-document.getElementById('closeX').addEventListener('click',()=>{if(parent!==window){try{parent.postMessage({brandiShow:'close'},location.origin);return;}catch(_){}}location.href='brandi.html';});
+/* The workshop pane: the bench of five toys, the full-pane demo frame around whichever toy is open, the review tools
+   (restart, skip, difficulty, timer, notes), swipe and arrows between toys, deep links, and close back to the calendar.
+   Toys register themselves in WS.toys (see shared.js); their scripts are listed in workshop.html. */
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const EMBED=new URLSearchParams(location.search).has('embed');
+const META=[
+ {id:'weave',name:'The Weave',pitch:'Gold threads hide them. Slide the comb and they dance.',
+  idea:'The dancers are hidden in a panel of fine vertical gold threads. A slatted comb reveals them, and sliding the comb makes them dance. Your hand drives the dance.',
+  solve:'Drag the comb onto the panel and turn it square (tap it for one notch, or twist with two fingers). Once it is square, slide it sideways and run the dance through about two loops. The slats part and the release begins.',
+  judge:['Does the first glimpse land as magic?','Is "my finger is making them dance" obvious?','Catch: needs clean silhouettes of the two of you.']},
+ {id:'turner',name:'The Wonder-Turner',pitch:'One of you on each side. Spin it fast and you become a pair.',
+  idea:'A thaumatrope. One dancer on each side of a medallion. Spin it fast enough and the two become one couple.',
+  solve:'Flick the medallion to spin it. Tap it once for a slow flip to find the back. Spin it fast: the faces fuse. They reach past each other at first: turn the rim (drag around it, or tap the rim for one notch) and spin again until their hands meet.',
+  judge:['Most meaning, least challenge.','Does adjust-and-spin feel like play or like fuss?']},
+ {id:'angle',name:'The Right Angle',pitch:'Scattered stars. Turn the sky until they are two people.',
+  idea:'Stars that look scattered are the dancers seen from the wrong side. Turn the sky to the one viewpoint where they line up.',
+  solve:'Drag to turn the sky. The gold stars warm as the angle nears true; inside tolerance the sky eases into place, threads draw joint to joint, and the constellation takes a dance step.',
+  judge:['Best pure puzzle.','Are the first five seconds clear?','Does the snap feel earned?']},
+ {id:'snowflake',name:'Snowflake',pitch:'The dance is already playing, folded into a snowflake. Unfold it.',
+  idea:'The dance plays from the start, folded by mirrors into a six-fold snowflake. Turning the ring folds the mirrors away until the picture is whole.',
+  solve:'Drag around the ring. One direction removes mirrors (12, 6, 2, then 1) and the chime falls; the other adds them, up to 24, and the chime rises. At one segment the ring falls away and the picture is whole. The video never restarted.',
+  judge:['Most beautiful.','Is one decision (which way) enough puzzle?','Catch: needs bright, colorful footage.']},
+ {id:'still',name:'Hold Still',pitch:'The stars run from your finger. Stop, and they come to you.',
+  idea:'The stars flee from a moving finger. They only come close when you stop. The puzzle is solved by not trying.',
+  solve:'Rest a finger and hold still. The stars gather into the two dancers. Lift your finger and they begin to dance.',
+  judge:['Strongest aha, weakest link to dancing.','Do people find it without the hint?','Does the wait feel calm or dead?']}];
+const DIFFS=['gentle','medium','coy'];
+let cur=-1,stage=null,inst=null,release=null,difficulty='medium',timerId=null,solvedIn=null;
+/* ---------- sky ---------- */
+(function(){const c=$('#sky'),x=c.getContext('2d');let W=0,H=0;const stars=[];function size(){W=c.width=innerWidth;H=c.height=innerHeight;if(!stars.length)for(let i=0;i<110;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.3+.3,p:Math.random()*6,s:Math.random()*.8+.4});}
+  size();addEventListener('resize',size);const reduced=WS.reduced;
+  (function draw(ts){const t=ts/1000;x.clearRect(0,0,W,H);for(const s of stars){x.globalAlpha=reduced?.6:.35+.45*Math.sin(t*s.s*1.3+s.p);x.fillStyle='#fff';x.beginPath();x.arc(s.x*W,s.y*H,s.r,0,7);x.fill();}x.globalAlpha=1;if(!document.body.classList.contains('in-demo')||reduced)requestAnimationFrame(draw);else setTimeout(()=>requestAnimationFrame(draw),500);})(0);})();
+/* ---------- bench ---------- */
+const tiles=$('#tiles');
+META.forEach((m,i)=>{const b=document.createElement('button');b.className='tile';b.type='button';b.innerHTML='<span class="leaf"><canvas aria-hidden="true"></canvas><span class="n">'+(i+1)+'</span><span class="t hand">'+m.name+'</span><span class="p">'+m.pitch+'</span></span>';b.addEventListener('click',()=>openToy(i));tiles.appendChild(b);m.tile=b;});
+/* tile previews: each toy may draw its own; otherwise the dancers */
+function paintTiles(){META.forEach((m,i)=>{const cv=m.tile.querySelector('canvas');const r=cv.getBoundingClientRect();if(r.width<2)return;const dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const mod=WS.byId[m.id];try{if(mod&&mod.preview)mod.preview(x,r.width,r.height);else{x.globalAlpha=.35;WS.Dancers.draw(x,i*1.7,{x:0,y:r.height*.04,w:r.width,h:r.height*.55},{lineWidth:2.2,colors:{john:'#fff',brandi:'#fff'},face:false});}}catch(e){console.error(e);}});}
+addEventListener('load',paintTiles);addEventListener('resize',()=>{if(cur<0)paintTiles();});if(document.fonts)document.fonts.ready.then(paintTiles);
+/* ---------- demo ---------- */
+const demo=$('#demo'),stageEl=$('#stage');
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function tickTimer(){if(!stage)return;const el=$('#demoTime');if(solvedIn!=null){el.textContent='solved in '+fmt(solvedIn);el.classList.add('solved');}else{el.textContent=fmt(stage.elapsed());el.classList.remove('solved');}}
+function openToy(i,viaHash){if(i<0||i>=META.length)return;closeToy(true);cur=i;const m=META[i];
+  document.body.classList.add('in-demo');demo.classList.add('on');demo.setAttribute('aria-hidden','false');requestAnimationFrame(()=>demo.classList.add('vis'));
+  $('#demoName').textContent=m.name;$('#notesBody').innerHTML='<h3>'+m.name+'</h3><h4>The idea</h4><p>'+m.idea+'</p><h4>The intended solve</h4><p>'+m.solve+'</p><h4>Judge</h4><ul>'+m.judge.map(q=>'<li>'+q+'</li>').join('')+'</ul><h4>Difficulty</h4><p>'+(WS.byId[m.id]&&WS.byId[m.id].difficultyNote||'gentle, medium and coy change how far off the start is and how forgiving the solve.')+'</p>';
+  if(!viaHash)try{history.replaceState(null,'','#'+m.id);}catch(e){}
+  mount();}
+function mount(){if(inst)unmount();solvedIn=null;$('#skipBtn').disabled=false;stageEl.innerHTML='';stage=WS.Stage(stageEl);const m=META[cur],mod=WS.byId[m.id];
+  const api={difficulty,sound:WS.sound,hint:(t,ms)=>stage.hint(t,ms),
+    /* the toy is solved: freeze the clock and hand over to the shared release */
+    solved(o){if(solvedIn!=null)return;stage.solvedAt=performance.now();solvedIn=stage.elapsed();tickTimer();$('#skipBtn').disabled=true;WS.sound.chime();
+      const run=()=>{if(release)release.stop();release=WS.Release.play(stage,Object.assign({onReplay:run},o||{}));};run();}};
+  if(!mod){stage.ctx.fillStyle=WS.NIGHT;stage.ctx.fillRect(0,0,stage.W,stage.H);stage.hint('not built yet');inst=null;return;}
+  try{inst=mod.mount(stage,api)||{};}catch(e){console.error(e);stage.hint('it broke; restart');inst={};}
+  clearInterval(timerId);timerId=setInterval(tickTimer,500);tickTimer();}
+function unmount(){if(release){release.stop();release=null;}if(inst&&inst.destroy)try{inst.destroy();}catch(e){console.error(e);}inst=null;if(stage){stage.destroy();stage=null;}clearInterval(timerId);timerId=null;stageEl.innerHTML='';}
+function closeToy(keepOpen){unmount();$('#notes').classList.remove('on');if(keepOpen)return;cur=-1;document.body.classList.remove('in-demo');demo.classList.remove('vis');setTimeout(()=>{if(cur<0){demo.classList.remove('on');demo.setAttribute('aria-hidden','true');}},300);try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}paintTiles();}
+$('#backBtn').addEventListener('click',()=>closeToy());
+$('#prevBtn').addEventListener('click',()=>openToy((cur+META.length-1)%META.length));
+$('#nextBtn').addEventListener('click',()=>openToy((cur+1)%META.length));
+$('#restartBtn').addEventListener('click',()=>{if(cur>=0)mount();});
+$('#skipBtn').addEventListener('click',()=>{if(inst&&inst.solve)try{inst.solve();}catch(e){console.error(e);}});
+$('#diff').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;difficulty=b.dataset.d;for(const x of $('#diff').children)x.classList.toggle('on',x===b);if(cur>=0)mount();});
+$('#notesBtn').addEventListener('click',()=>$('#notes').classList.toggle('on'));$('#notesX').addEventListener('click',()=>$('#notes').classList.remove('on'));
+/* swipe on the name bar moves between toys; the stage keeps every gesture for the toy */
+(function(){const bar=$('#chrome');let x0=null;bar.addEventListener('pointerdown',e=>{x0=e.clientX;});bar.addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>70)openToy((cur+(dx<0?1:META.length-1))%META.length);});})();
+/* ---------- close, keys, routes ---------- */
+function closeWorkshop(){closeToy(true);if(EMBED&&parent!==window){try{parent.postMessage({brandiShow:'close'},location.origin);return;}catch(_){}}location.href='brandi.html';}
+$('#closeX').addEventListener('click',closeWorkshop);
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(cur>=0)closeToy();else closeWorkshop();}else if(cur>=0&&e.key==='ArrowRight')openToy((cur+1)%META.length);else if(cur>=0&&e.key==='ArrowLeft')openToy((cur+META.length-1)%META.length);});
+function route(){const id=location.hash.replace('#','');const i=META.findIndex(m=>m.id===id);if(i>=0&&i!==cur)openToy(i,true);}
+addEventListener('hashchange',route);
+addEventListener('load',()=>{route();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur>=0&&inst&&inst.pause)try{inst.pause();}catch(e){}});
+window.selfUpdateHold=()=>cur>=0;
+window.Workshop={open:openToy,close:closeToy,get stage(){return stage;},get inst(){return inst;},META};
+})();
