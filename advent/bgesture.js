@@ -10,20 +10,24 @@
   function test(pts){
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of pts){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];}
     const w=x1-x0,h=y1-y0;if(h<50||w<22||w/h<.3||w/h>1.05)return 'size';
-    /* stem: points in the left 28% must run the whole height, in a line */
-    const stem=pts.filter(q=>q[0]<x0+.28*w);if(stem.length<8)return 'stem';
+    /* stem: points in the left third must run nearly the whole height, roughly in a line (a thumb's stem leans and bows) */
+    const stem=pts.filter(q=>q[0]<x0+.33*w);if(stem.length<8)return 'stem';
     const bins=new Array(12).fill(0);for(const q of stem)bins[Math.min(11,Math.floor((q[1]-y0)/h*12))]++;
-    if(bins.filter(b=>b>0).length<10)return 'stem-gap';
+    if(bins.filter(b=>b>0).length<9||!(bins[4]||bins[5])||!(bins[6]||bins[7]))return 'stem-gap'; /* and it runs through the middle, where an 8 pinches in to the centre */
     const sx=stem.map(q=>q[0]).sort((a,b)=>a-b),stemX=sx[sx.length>>1];
-    let v=0;for(const q of stem)v+=(q[0]-stemX)*(q[0]-stemX);if(Math.sqrt(v/stem.length)>.045*h)return 'stem-wobble';
+    {let mx=0,my=0;for(const q of stem){mx+=q[0];my+=q[1];}mx/=stem.length;my/=stem.length;let sxx=0,syy=0,sxy=0;for(const q of stem){const dx=q[0]-mx,dy=q[1]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy;}
+      const tr=sxx+syy,det=sxx*syy-sxy*sxy,lmin=tr/2-Math.sqrt(Math.max(0,tr*tr/4-det));if(Math.sqrt(lmin/stem.length)>Math.max(.055*h,4))return 'stem-wobble';
+      if(Math.abs(sxy)>.27*syy)return 'stem-lean';} /* within about 15 degrees of upright; a tilted letter is tried re-leaned below */
     /* waist: the narrowest band between 34% and 66% of the height */
     const maxIn=(a,b)=>{let m=-1e9;for(const q of pts)if(q[1]>=a&&q[1]<b&&q[0]>m)m=q[0];return m;};
     let waistY=0,xm=1e9;for(let f=.34;f<=.66;f+=.02){const y=y0+f*h,m=maxIn(y-.035*h,y+.035*h);if(m<xm){xm=m;waistY=y;}}
     if(xm===-1e9)return 'waist';
+    /* the stem is the leftmost ink at the waist (an 8 pinches to its centre there) */
+    {let mn=1e9;for(const q of pts)if(q[1]>=waistY-.05*h&&q[1]<waistY+.05*h&&q[0]<mn)mn=q[0];if(mn>stemX+.12*w)return 'waist-stem';}
     /* bowls: both must reach well to the right, and the waist must come back toward the stem */
     const xt=maxIn(y0+.05*h,waistY-.06*h),xb=maxIn(waistY+.06*h,y0+.95*h);
-    if(xt<x0+.55*w||xb<x0+.55*w)return 'bowl-reach';
-    const reach=Math.min(xt,xb)-stemX;if(reach<.42*w)return 'bowl-small';
+    if(xt<x0+.5*w||xb<x0+.5*w)return 'bowl-reach';
+    const reach=Math.min(xt,xb)-stemX;if(reach<.38*w)return 'bowl-small';
     if(xm-stemX>.8*reach)return 'waist-wide';
     /* each bowl bulges right away from the waist (a line, like the leg of an R, does not) */
     const lobeT=waistY-y0,lobeB=y1-waistY;
