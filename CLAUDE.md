@@ -33,7 +33,9 @@ skill in `.claude/skills/` for the full process.
 
 Every page includes `<script src="self-update.js" defer></script>` in its `<head>`
 (the two archived trackers, `brandi-dec11.html` and `brandi-dec14.html`, keep their
-own older checker). It watches the page and its same-origin scripts and stylesheets
+own older checker). `brandi-dec22.html` is the advent calendar as it stood on Dec 22,
+with its scripts frozen in `archive/advent-dec22/`; it shares the live page's
+localStorage keys, so it shows the same progress. Leave both alone. It watches the page and its same-origin scripts and stylesheets
 and reloads when the server copy changes, because GitHub Pages lets browsers cache
 HTML for ten minutes. The deploy workflow also stamps every page's `<head>` with the
 commit (`<meta name="site-build">`) and writes the same stamp to `version.txt`, so a
