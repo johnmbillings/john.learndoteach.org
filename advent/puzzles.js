@@ -163,15 +163,16 @@ P[6]={title:'Pocket cube',intro:'A little cube, just two turns out of place. Swi
 }};
 
 /* ---------- 8. the note, with blanks ---------- */
-P[7]={title:'Fill in the blanks',intro:'Landing day. One short note with six blanks. Tap a blank and pick the word. Every answer is something this week already told you.',mount(el,api){
+P[7]={title:'Fill in the blanks',intro:'Landing day. One short note with five blanks. Tap a blank and pick the word. Every answer is something this week already told you.',mount(el,api){
   const PARTS=[
     'Dear Brandi. Eight days ago I flew home from you and left behind a dog named ',{a:'TWIG',o:['TWIG','RUDOLPH','SANTA']},
     ' and a page with ',{a:'EIGHT',o:['EIGHT','SEVEN','TWELVE']},
     ' doors. Every midnight a new one opened, and every puzzle was secretly about us. ',{a:'SANTA',o:['SANTA','SAINT','SNOWY']},
     ' Barbara is warmer than Minnesota, but not by as much as you would think. Tonight, ',{a:'TUESDAY',o:['TUESDAY','FRIDAY','MONDAY']},
-    ', my plane lands at 10:02. Meet me at the ',{a:'CURB',o:['CURB','GATE','TREE']},
-    '. I ',{a:'LOVE',o:['LOVE','MISS','ADORE']},' you. All three of those are true. Only one of them finishes the thread.'];
+    ', my plane lands at 10:02. I ',{a:'LOVE',o:['LOVE','MISS','ADORE']},' you. All three of those are true. Only one of them finishes the thread.'];
   const saved=api.load();let picks=(saved&&saved.p)||{};let open=-1;
+  /* a pick saved for the old sixth blank, or one that no longer fits its blank, is dropped rather than shown wrong */
+  for(const k of Object.keys(picks)){const b=PARTS.filter(x=>typeof x!=='string')[k];if(!b||!b.o.includes(picks[k]))delete picks[k];}
   const note=h('div','pz-note-text');el.appendChild(note);const chips=h('div','pz-chips');el.appendChild(chips);
   const blanks=PARTS.filter(x=>typeof x!=='string');
   function render(){note.innerHTML='';let bi=0;PARTS.forEach(x=>{if(typeof x==='string'){note.appendChild(document.createTextNode(x));return;}const k=bi++;const b=h('button','pz-blank'+(picks[k]?(picks[k]===x.a?' ok':' bad'):'')+(open===k?' open':''),picks[k]||'\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0');b.type='button';b.addEventListener('click',()=>{open=open===k?-1:k;render();});note.appendChild(b);});
