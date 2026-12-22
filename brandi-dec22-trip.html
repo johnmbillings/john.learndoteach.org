@@ -332,6 +332,8 @@ const SCHED={DL2607:{dep:Date.UTC(2026,11,23,0,10),arr:Date.UTC(2026,11,23,3,10)
 const SEED={"updatedAt": 1797973887190, "source": "FlightAware", "legs": {"DL2607": {"source": "FlightAware", "status": "scheduled", "cancelled": false, "originGate": "F13", "destGate": "B29", "dep": {"sched": 1797984600000, "est": 1797984600000, "act": null}, "arr": {"sched": 1797995400000, "est": 1797994500000, "act": null}, "error": null}, "DL3803": {"source": "FlightAware", "status": "scheduled", "cancelled": false, "originGate": "B24", "destGate": "2", "dep": {"sched": 1797997800000, "est": 1797997800000, "act": null}, "arr": {"sched": 1798005720000, "est": 1798004580000, "act": null}, "error": null}}};
 const KL='brandi-countdown-live-dec22';
 let LIVE=SEED;try{const st=JSON.parse(localStorage.getItem(KL)||'null');if(st&&st.legs&&st.updatedAt>SEED.updatedAt)LIVE=st;}catch(e){}
+/* the layover title follows the live gates: same concourse is a stroll, A to B is the tunnel */
+function phaseTitle(sc){if(sc!=='layover')return PHASE_TITLE[sc];const a=legT('DL2607').dg||'',b=legT('DL3803').og||'B24';if(!a)return 'Salt Lake City. Gate to gate. '+b+'.';return 'Salt Lake City. '+a+' to '+b+'.'+(a[0]===b[0]?' A stroll.':' The tunnel. B29 would have been easier.');}
 function legT(name){const l=LIVE&&LIVE.legs&&LIVE.legs[name];const pick=(k,sched)=>{const o=l&&l[k];const v=o&&(o.act||o.est);return (typeof v==='number'&&v>0)?v:sched;};
   return {dep:pick('dep',SCHED[name].dep),arr:pick('arr',SCHED[name].arr),depAct:(l&&l.dep&&typeof l.dep.act==='number'&&l.dep.act>0)?l.dep.act:0,status:String(l&&l.status||'scheduled'),cancelled:!!(l&&l.cancelled),og:l&&l.originGate?String(l.originGate):'',dg:l&&l.destGate?String(l.destGate):'',depAct:!!(l&&l.dep&&l.dep.act),arrAct:!!(l&&l.arr&&l.arr.act)};}
 function delays(T){return {d1:Math.round((T.dep1-SCHED.DL2607.dep)/60000),a1:Math.round((T.arr1-SCHED.DL2607.arr)/60000),d2:Math.round((T.dep2-SCHED.DL3803.dep)/60000),a2:Math.round((T.arr2-SCHED.DL3803.arr)/60000)};}
@@ -372,7 +374,7 @@ function sceneOf(now,T,ph){
   if(ph==='layover'&&now>=T.dep2-20*m)return 'madeit';
   return ph;
 }
-const PHASE_TITLE={work:'At work. Body at the desk, mind elsewhere.',uber:'In Dan\'s Jeep. Daydreaming.',security:'TSA. Hands off.',snack:'Sky Club snack bar. Round one.',lounge:'Sky Club. The bathroom, specifically.',togate:'Walking to F13. Already somewhere else.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',seated:'In 1C. Boarding continues behind you.',movie:'Movie night. Synced. Her couch, your 1C.',flight1:'In the air to Salt Lake City',layover:'Salt Lake City. B29 to B24. A stroll.',madeit:'Made it. 4A. First class. Breathing.',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
+const PHASE_TITLE={work:'At work. Body at the desk, mind elsewhere.',uber:'In Dan\'s Jeep. Daydreaming.',security:'TSA. Hands off.',snack:'Sky Club snack bar. Round one.',lounge:'Sky Club. The bathroom, specifically.',togate:'Walking to F13. Already somewhere else.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',seated:'In 1C. Boarding continues behind you.',movie:'Movie night. Synced. Her couch, your 1C.',flight1:'In the air to Salt Lake City',layover:'Salt Lake City. Gate to gate.',madeit:'Made it. 4A. First class. Breathing.',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
 const fmtT=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date(ms));
 const fmtTS=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:tz}).format(new Date(ms));
 const dur=ms=>{const m=Math.round(ms/60000);return (m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m';};
@@ -1451,13 +1453,13 @@ function frame(nowP){
   if(recap){if(!recapPaused&&Date.now()-recapAt>RECAP_SECS*1000)recapShow(recapIdx+1);}
   else if(preview&&Date.now()-previewReal>8*60000){preview=null;prevSel.value='';$('#badge').classList.remove('on');lastPhase=null;toast('Preview ended. Back to real time.','');}
   const T=times();const now=nowMs();const ph=phaseOf(now,T);const sc=sceneOf(now,T,ph);
-  if(lastPhase!==null&&sc!==lastPhase&&!preview){toast(PHASE_TITLE[sc],sc==='reunion'?'pink':'');}
+  if(lastPhase!==null&&sc!==lastPhase&&!preview){toast(phaseTitle(sc),sc==='reunion'?'pink':'');}
   if(!preview){[[T.uberAt-10*60000,'Dan in 10 minutes. Sign out of the workstation.'],[T.uberAt,'Dan is here. Go.']].forEach(e=>{const k='ev'+e[0];if(now>=e[0]&&now<e[0]+60000&&!firedEvents.has(k)){firedEvents.add(k);toast(e[1]);}});}
   if(ph!=='reunion')reunionFired=false;
   lastPhase=sc;
   const classyRow=$('#classyRow');if(classyRow.hidden!==(sc!=='lounge')){classyRow.hidden=(sc!=='lounge');if(classyRow.hidden&&classyOn)classyToggle();}
   const spotRow=$('#spotRow');const spotOn=SONG.on&&SONG.id&&(sc==='madeit'||sc==='flight2');if(spotOn&&spotRow.dataset.id!==SONG.id){spotRow.dataset.id=SONG.id;spotRow.querySelector('iframe')?.remove();const fr=document.createElement('iframe');fr.src='https://open.spotify.com/embed/track/'+SONG.id+'?utm_source=generator&theme=0';const pl=spotRow.querySelector('.spotPl');if(pl){pl.hidden=!SONG.playlist;if(SONG.playlist)pl.href='https://open.spotify.com/playlist/'+SONG.playlist;}fr.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';fr.loading='lazy';fr.title='Spotify player: '+SONG.title+' by '+SONG.artist;spotRow.prepend(fr);}spotRow.hidden=!spotOn;
-  $('#phaseLine').innerHTML='Phase: <b>'+PHASE_TITLE[sc]+'</b>'+(recap?' <span style="color:var(--gold)">(recap)</span>':preview?' <span style="color:var(--gold)">(preview)</span>':'');
+  $('#phaseLine').innerHTML='Phase: <b>'+phaseTitle(sc)+'</b>'+(recap?' <span style="color:var(--gold)">(recap)</span>':preview?' <span style="color:var(--gold)">(preview)</span>':'');
   renderCount(now,T);renderClocks(now,T);renderLegs(now,T,ph);renderPlane(now,T);
   renderFresh();updateCap(dt,sc,T);drawSky(t,dt,sc);drawStage(t,dt,now,T,sc);drawFx(dt);
   requestAnimationFrame(frame);
