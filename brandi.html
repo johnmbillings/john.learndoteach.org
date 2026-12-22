@@ -411,7 +411,7 @@ html.show-open,html.show-open body{overflow:hidden}
 <div class="toast" id="toast"></div>
 
 <script src="advent/board.js?v=4"></script>
-<script src="advent/puzzles.js?v=7"></script>
+<script src="advent/puzzles.js?v=8"></script>
 <script src="advent/cube.js?v=1" defer></script>
 <script src="advent/balloon.js?v=9" defer></script>
 <script src="advent/bgesture.js?v=3" defer></script>
@@ -633,11 +633,12 @@ function tapDoor(k){const st=doorState(k);const el=doorEl(k);
   if(st==='locked'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');snd.thud();toast('Door '+(k+1)+' opens '+DAYN[k]+' at midnight, in '+fmtWait(opensAt(k)-Date.now())+'.');return;}
   if(st==='ready'){if(!S.seen[k]){S.seen[k]=Date.now();save();}toast('Door '+(k+1)+': '+EGGS[k].riddle+(WARM_NOW.includes(k)?' ('+EGGS[k].warm+')':''),5200);return;}
   if(st==='open'){openPuzzle(k);return;}
-  if(st==='solved'){toast('Done. Its thread is on the board below.');$('#c').scrollIntoView({behavior:'smooth',block:'center'});}}
+  if(st==='solved'){if(window.PUZZLES[k]&&window.PUZZLES[k].reread){openPuzzle(k);return;} /* a note can be read again */
+    toast('Done. Its thread is on the board below.');$('#c').scrollIntoView({behavior:'smooth',block:'center'});}}
 /* ---------- puzzles ---------- */
 let curPz=null,curK=-1;
 function openPuzzle(k){const P=window.PUZZLES[k];if(!P)return;curK=k;$('#pzSub').textContent='Door '+(k+1)+' · '+DATES[k];$('#pzTitle').textContent=P.title;$('#pzIntro').textContent=P.intro;const body=$('#pzBody');body.innerHTML='';$('#flash').classList.remove('on');
-  const key='advent-pz-'+k;const api={seed:20261215+k*7919,solved(){onSolved(k);},load(){try{return JSON.parse(localStorage.getItem(key)||'null');}catch(e){return null;}},save(o){try{localStorage.setItem(key,JSON.stringify(o));}catch(e){}}};
+  const key='advent-pz-'+k;const api={seed:20261215+k*7919,done:!!S.solved[k],solved(){onSolved(k);},load(){try{return JSON.parse(localStorage.getItem(key)||'null');}catch(e){return null;}},save(o){try{localStorage.setItem(key,JSON.stringify(o));}catch(e){}}};
   try{curPz=P.mount(body,api)||null;}catch(e){body.textContent='Something broke. Close and try again.';console.error(e);}
   $('#pzOv').classList.add('on');$('#pzOv').scrollTop=0;document.body.style.overflow='hidden';}
 function closePuzzle(){if(curPz&&curPz.destroy)try{curPz.destroy();}catch(e){}curPz=null;curK=-1;$('#pzOv').classList.remove('on');document.body.style.overflow='';}
