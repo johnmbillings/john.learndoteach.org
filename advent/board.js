@@ -22,7 +22,7 @@ function norm(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;retu
 window.TwigBoard=function(cv,opts){
   opts=opts||{};const ctx=cv.getContext('2d');const KP=opts.key||'advent-board-v1';
   const BG=opts.bg||'#13173b';const FINALE_MS=opts.finaleMs||6500;const NM=1800;
-  let W=0,H=0,DPR=1,pieces=[],trayY=0,finale=0,finaleT0=0,raf=0,autoTimer=null;
+  let W=0,H=0,DPR=1,pieces=[],trayY=0,finale=0,finaleT0=0,raf=0,autoTimer=null,zoomT0=0,box=null; /* zoomT0: when the finished drawing started to grow */
   let mSrc=[],mTgt=[],mSrcBreak=[],mTgtBreak=[],mHue=[],mW=[];
   function layout(){
     const s=Math.min((W-24)/SRC.w,(H*0.66)/SRC.h);const ox=(W-SRC.w*s)/2,oy=18;
@@ -34,7 +34,7 @@ window.TwigBoard=function(cv,opts){
       const HINTS=4;const hints=[];let want=total/(HINTS+1),run=0,need=want;
       for(const q of polys){if(q.bg)continue;for(let i=1;i<q.pts.length&&hints.length<HINTS;i++){const seg=Math.hypot(q.pts[i][0]-q.pts[i-1][0],q.pts[i][1]-q.pts[i-1][1]);if(run+seg>=need){const f=(need-run)/seg;hints.push({x:q.pts[i-1][0]+(q.pts[i][0]-q.pts[i-1][0])*f,y:q.pts[i-1][1]+(q.pts[i][1]-q.pts[i-1][1])*f,hue:q.hue[i]});need+=want;}run+=seg;}}
       return {k,name:src.name,polys,slot:[sx,sy],hints,state:'closed',x:sx,y:sy,rot:0,drop:null,grab:null,lineW:Math.max(2.2,6*s*1.6)};});
-    trayY=H*0.80;buildMorph();
+    trayY=H*0.80;box=null;for(const p of pieces)for(const q of p.polys){if(q.bg)continue;for(const v of q.pts){if(!box)box={x0:v[0],y0:v[1],x1:v[0],y1:v[1]};else{box.x0=Math.min(box.x0,v[0]);box.y0=Math.min(box.y0,v[1]);box.x1=Math.max(box.x1,v[0]);box.y1=Math.max(box.y1,v[1]);}}}buildMorph();
   }
   function buildMorph(){
     const words=WORDS.map(wordLine);const gap=7;const totalAdv=words.reduce((a,w)=>a+w.adv,0)+gap*(words.length-1);
@@ -53,7 +53,7 @@ window.TwigBoard=function(cv,opts){
   function save(){try{const st={finale:finale===2,pieces:pieces.map(p=>({s:p.state==='settling'?'seated':p.state==='falling'?'loose':p.state,fx:p.x/W,fy:p.y/H,rot:p.rot}))};localStorage.setItem(KP,JSON.stringify(st));}catch(e){}}
   function restore(){let st=null;try{st=JSON.parse(localStorage.getItem(KP)||'null');}catch(e){}if(!st||!st.pieces||st.pieces.length!==PIECES)return;
     st.pieces.forEach((q,k)=>{const p=pieces[k];if(q.s==='seated'){p.state='seated';p.x=p.slot[0];p.y=p.slot[1];p.rot=0;}else if(q.s==='loose'){p.state='loose';const [x,y]=clampIn(p,q.fx*W,q.fy*H,q.rot);p.x=x;p.y=y;p.rot=q.rot;}});
-    if(pieces.every(p=>p.state==='seated')){if(st.finale)finale=2;else{/* reloaded mid-finale (a deploy, a switch away): play it now rather than sit seated forever */finale=1;finaleT0=performance.now()+1200;setTimeout(kick,0);}}}
+    if(pieces.every(p=>p.state==='seated')){if(st.finale)finale=2;else{/* reloaded mid-finale (a deploy, a switch away): play it now rather than sit seated forever */finale=1;zoomT0=performance.now();finaleT0=zoomT0+1600;setTimeout(kick,0);}}}
   function size(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();if(r.width<10)return;W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);const keep=pieces.map(p=>({state:p.state,rot:p.rot,fx:p.x/W,fy:p.y/H}));layout();keep.forEach((s,k)=>{const p=pieces[k];p.state=s.state==='falling'||s.state==='settling'?'loose':s.state;p.rot=s.rot;if(p.state==='loose'){const [x,y]=clampIn(p,s.fx*W,s.fy*H,s.rot);p.x=x;p.y=y;}else{p.x=p.slot[0];p.y=p.slot[1];}});}
   /* ---- doors ---- */
   function doorPos(k){const el=opts.doorEl?opts.doorEl(k):null;const c=cv.getBoundingClientRect();if(!el)return [W*(0.12+0.76*k/(PIECES-1)),-40];const d=el.getBoundingClientRect();return [d.left+d.width/2-c.left,d.top+d.height/2-c.top];}
@@ -65,7 +65,7 @@ window.TwigBoard=function(cv,opts){
     const [x1,y1]=clampIn(p,slotX,trayY,rot);const [x0]=clampIn(p,dx,dy,0);
     p.state='falling';p.drop={t0:performance.now()+350,x0:x0,y0:Math.min(dy,-20),x1:x1,y1:y1,r1:rot,ms:900};p.x=x0;p.y=p.drop.y0;p.rot=0;
     save();kick();return true;}
-  function checkDone(){if(pieces.every(p=>p.state==='seated')&&!finale){finale=1;finaleT0=performance.now()+1400;kick();}}
+  function checkDone(){if(pieces.every(p=>p.state==='seated')&&!finale){finale=1;zoomT0=performance.now();finaleT0=zoomT0+1600;kick();}}
   function finaleProgress(now){return finale===2?1:Math.max(0,(now-finaleT0)/FINALE_MS);}
   /* ---- drawing ---- */
   function worldPts(p,q){const c=Math.cos(p.rot),s=Math.sin(p.rot);return q.local.map(l=>[p.x+l[0]*c-l[1]*s,p.y+l[0]*s+l[1]*c]);}
@@ -84,11 +84,14 @@ window.TwigBoard=function(cv,opts){
       if(p.state==='settling'){const u=ease((now-p.settle.t0)/(p.settle.ms||220));p.x=p.settle.x0+(p.slot[0]-p.settle.x0)*u;p.y=p.settle.y0+(p.slot[1]-p.settle.y0)*u;p.rot=p.settle.r0*(1-u);if(u>=1){p.state='seated';p.x=p.slot[0];p.y=p.slot[1];p.rot=0;if(opts.onSeated)opts.onSeated(p.k);save();checkDone();}}
       drawPiece(p,p.grab?1:0);}
     if(finale){const m=Math.min(1,finaleProgress(now));const n=mSrc.length;
+      /* the finished drawing grows toward the middle of the board over a second, lines a third thinner, so the small parts (the eyes) read; the morph starts from the grown drawing */
+      const u=finale===2?1:ease(Math.max(0,Math.min(1,(now-zoomT0)/900)));const Z=box?Math.max(1,Math.min(1.35,(H-36)/(box.y1-box.y0),(W-12)/(box.x1-box.x0))):1;const cx=box?(box.x0+box.x1)/2:W/2,cy=box?(box.y0+box.y1)/2:H/2;
+      const zs=p=>[p[0]+(W/2+(p[0]-cx)*Z-p[0])*u,p[1]+(H/2+(p[1]-cy)*Z-p[1])*u];const thin=1-0.33*u;
       for(let i=1;i<n;i++){const lead=(n-1-i)/(n-1);const t=ease((m*1.45-lead*0.45)*1.0);
-        const a=mSrc[i-1],b=mSrc[i],ta=mTgt[i-1],tb=mTgt[i];
+        const a=zs(mSrc[i-1]),b=zs(mSrc[i]),ta=mTgt[i-1],tb=mTgt[i];
         const x1=a[0]+(ta[0]-a[0])*t,y1=a[1]+(ta[1]-a[1])*t,x2=b[0]+(tb[0]-b[0])*t,y2=b[1]+(tb[1]-b[1])*t;
         let alpha=1;if(mSrcBreak[i])alpha=t;if(mTgtBreak[i])alpha=Math.min(alpha,1-t);if(alpha<=0.01)continue;
-        const w0=pieces[0].lineW*mW[i];ctx.globalAlpha=alpha;ctx.lineWidth=w0+(4-w0)*t;ctx.strokeStyle='hsl('+mHue[i]+' 92% '+(62+6*t)+'%)';ctx.shadowColor='hsla('+mHue[i]+' 92% 65% / .5)';ctx.shadowBlur=4*t+3;
+        const w0=pieces[0].lineW*mW[i]*thin;ctx.globalAlpha=alpha;ctx.lineWidth=w0+(4-w0)*t;ctx.strokeStyle='hsl('+mHue[i]+' 92% '+(62+6*t)+'%)';ctx.shadowColor='hsla('+mHue[i]+' 92% 65% / .5)';ctx.shadowBlur=4*t+3;
         ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
       if(m>=1&&finale===1){finale=2;save();if(opts.onFinale)opts.onFinale();}}
     ctx.globalAlpha=1;ctx.shadowBlur=0;
@@ -129,7 +132,7 @@ window.TwigBoard=function(cv,opts){
   async function runAll(){if(autoTimer)return;const wait=ms=>new Promise(r=>autoTimer=setTimeout(r,ms));
     for(let k=0;k<PIECES;k++){const p=pieces[k];if(p.state==='seated')continue;if(p.state==='closed'){openDoor(k);await wait(1450);}else await wait(200);autoPlace(k);await wait(1000);}
     autoTimer=null;}
-  function replayFinale(){if(!pieces.every(p=>p.state==='seated'))return false;finale=1;finaleT0=performance.now()+300;kick();return true;}
+  function replayFinale(){if(!pieces.every(p=>p.state==='seated'))return false;finale=1;zoomT0=performance.now();finaleT0=zoomT0+1300;kick();return true;}
   function reset(){if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}try{localStorage.removeItem(KP);}catch(e){}finale=0;layout();draw();}
   window.addEventListener('resize',()=>{size();kick();});
   size();restore();draw();
