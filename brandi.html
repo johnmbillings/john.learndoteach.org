@@ -123,6 +123,7 @@ canvas#c{display:block;width:100%;aspect-ratio:1/1.3;border-radius:16px;touch-ac
 .board{padding:6px}
 .board p{padding:8px 10px 6px;text-align:center}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.btn.replay{padding:8px 12px}.btn.replay:disabled{opacity:.3;cursor:default}.replayLabel{font:600 13px "Nunito",sans-serif;color:var(--ink);opacity:.85;min-width:0;text-align:center}
 .btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font:700 14px "Nunito",sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer}
 .btn.gold{background:var(--gold);color:#2a1d00;border-color:transparent}
 .btn[disabled]{opacity:.4}
@@ -517,7 +518,7 @@ html.show-open,html.show-open body{overflow:hidden}
 </section>
 
 <p class="riddle" id="riddle"></p>
-<div class="row" id="tripRow" style="display:none;margin:4px 0 8px"><a class="btn" href="brandi-dec22-trip.html">Where is he now?</a></div>
+<div class="row" id="tripRow" style="display:none;margin:4px 0 8px;flex-wrap:wrap;justify-content:center;gap:8px"><button class="btn replay" id="replayBack" type="button" aria-label="Earlier">&#9664;</button><span class="replayLabel" id="replayLabel"></span><button class="btn replay" id="replayFwd" type="button" aria-label="Later">&#9654;</button><a class="btn" href="brandi-dec22-trip.html" style="flex-basis:100%;text-align:center">Where is he now?</a></div>
 <section class="doors" id="doors" aria-label="Eight doors"></section>
 
 <section class="card board">
@@ -897,10 +898,26 @@ $('#john').addEventListener('click',()=>{if(S.eggs[7])return;const di=dayIndex()
 if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity','1');}
 /* 3:30 PM Central on Dec 22: Dan picks him up. Until then the thought counts down; after, the scene is the Jeep. ?trip previews it. */
 const LEAVE=Date.UTC(2026,11,22,21,30);const DRIVE0=Date.UTC(2026,11,22,22,2),DRIVE_MIN=36;const AIRPORT=Date.UTC(2026,11,22,22,48);const LOUNGE=Date.UTC(2026,11,22,23,24);const STROLL=Date.UTC(2026,11,22,23,40); /* speed strolling to F13 */ /* through security, into the Sky Club */ /* dropped at the curb; the airport is swamped */ /* left Vagabond Lane at 4:02, 494 all the way */
-function tripTick(){const now=Date.now(),trip=new URLSearchParams(location.search).has('trip')||now>=LEAVE;$('#scene').classList.toggle('trip',trip);const tr=$('#tripRow');if(tr)tr.style.display=trip?'':'none';const ap=new URLSearchParams(location.search).has('airport')||now>=AIRPORT;$('#scene').classList.toggle('airport',trip&&ap);const lg=new URLSearchParams(location.search).has('lounge')||now>=LOUNGE;$('#scene').classList.toggle('lounge',trip&&lg);const st=new URLSearchParams(location.search).has('stroll')||now>=STROLL;$('#scene').classList.toggle('stroll',trip&&st);if(trip&&ap){const c=$('#apClock');if(c)c.textContent=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}).format(new Date(now))+' and counting';}
-  /* the landmarks of 494, Plymouth to the airport, roll past the Jeep over the drive; the last one is the terminal */
-  if(trip){const ld=$('#land');if(ld){const n=ld.children.length,last=480+(n-1)*150,p=Math.max(0,Math.min(1,(now-DRIVE0)/(DRIVE_MIN*60000)));ld.setAttribute('transform','translate('+(-p*(last-400)).toFixed(1)+' 0)');const tl=$('#jeep .tripLine');if(tl)tl.textContent=p>=1?'At the airport. Terminal 1, Delta, departures.':'Dan is driving him to the airport';}}const tl=$('#thinkLine');if(tl&&!trip){const m=Math.max(0,Math.ceil((LEAVE-now)/60000)),h=Math.floor(m/60),mm=m%60;tl.textContent=m<=1?'Dan is here':(h?h+'h ':'')+mm+'m until Dan';}}
-tripTick();setInterval(tripTick,5000);
+/* the evening as stages, in order; the live stage is the last one whose time has come. She can step back through them with the arrows under the scene (brandi-replay) and come back to now. */
+const STAGES=[
+ {k:'work',at:0,label:'At work, counting down until Dan'},
+ {k:'jeep',at:LEAVE,label:'In Dan\'s Jeep, 494 all the way'},
+ {k:'airport',at:AIRPORT,label:'The airport, swamped'},
+ {k:'lounge',at:LOUNGE,label:'The Sky Club. Time for a cookie'},
+ {k:'stroll',at:STROLL,label:'Speed strolling to F13'}];
+let replay=-1,replayAt=0; /* -1 is live */
+function liveStage(now){const q=new URLSearchParams(location.search);let i=0;STAGES.forEach((g,j)=>{if(q.has(g.k)||(g.at&&now>=g.at))i=j;});return i;}
+function tripTick(){const now=Date.now(),li=liveStage(now),i=replay>=0?Math.min(replay,li):li,g=STAGES[i],sc=$('#scene');
+  const trip=i>0;sc.classList.toggle('trip',trip);sc.classList.toggle('airport',g.k==='airport');sc.classList.toggle('lounge',g.k==='lounge');sc.classList.toggle('stroll',g.k==='stroll');
+  const tr=$('#tripRow');if(tr)tr.style.display=li>0?'':'none';
+  const rb=$('#replayBack'),rf=$('#replayFwd'),rl=$('#replayLabel');if(rb){rb.disabled=i<=0;rf.disabled=replay<0;rl.textContent=replay<0?'Now: '+g.label:'Earlier: '+g.label;}
+  if(g.k==='airport'){const c=$('#apClock');if(c)c.textContent=(replay<0?new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}).format(new Date(now)):'5:11 PM')+' and counting';}
+  /* the landmarks of 494, Plymouth to the airport, roll past the Jeep over the drive; the last one is the terminal. In replay the drive takes forty seconds. */
+  if(g.k==='jeep'){const ld=$('#land');if(ld){const n=ld.children.length,last=480+(n-1)*150,p=Math.max(0,Math.min(1,replay<0?(now-DRIVE0)/(DRIVE_MIN*60000):((now-replayAt)/40000)%1));ld.setAttribute('transform','translate('+(-p*(last-400)).toFixed(1)+' 0)');const tl=$('#jeep .tripLine');if(tl)tl.textContent=p>=1?'At the airport. Terminal 1, Delta, departures.':'Dan is driving him to the airport';}}
+  const tl=$('#thinkLine');if(tl&&!trip){const m=Math.max(0,Math.ceil((LEAVE-now)/60000)),h=Math.floor(m/60),mm=m%60;tl.textContent=replay>=0?'1h 30m until Dan':m<=1?'Dan is here':(h?h+'h ':'')+mm+'m until Dan';}}
+function replayStep(d){const li=liveStage(Date.now()),cur=replay<0?li:Math.min(replay,li);let n=cur+d;if(n>=li)n=-1;if(n<0&&d<0)n=0;replay=n;replayAt=Date.now();tripTick();}
+$('#replayBack')?.addEventListener('click',()=>replayStep(-1));$('#replayFwd')?.addEventListener('click',()=>replayStep(1));
+tripTick();setInterval(tripTick,1000);
 /* in the car, to Dan: kindness first, held a while, then the rest of the list, one at a time, round again. Yes, kindness is in there twice. */
 const SAY=['kindness','love','joy','peace','patience','kindness','goodness','gentleness','faithfulness','self control'];
 let sayI=0;function saySet(){$('#say1').textContent='...and another thing I really like';$('#say2').textContent='about Brandi is her '+SAY[sayI]+'.';}
