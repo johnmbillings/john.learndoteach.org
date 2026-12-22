@@ -53,7 +53,7 @@ window.TwigBoard=function(cv,opts){
   function save(){try{const st={finale:finale===2,pieces:pieces.map(p=>({s:p.state==='settling'?'seated':p.state==='falling'?'loose':p.state,fx:p.x/W,fy:p.y/H,rot:p.rot}))};localStorage.setItem(KP,JSON.stringify(st));}catch(e){}}
   function restore(){let st=null;try{st=JSON.parse(localStorage.getItem(KP)||'null');}catch(e){}if(!st||!st.pieces||st.pieces.length!==PIECES)return;
     st.pieces.forEach((q,k)=>{const p=pieces[k];if(q.s==='seated'){p.state='seated';p.x=p.slot[0];p.y=p.slot[1];p.rot=0;}else if(q.s==='loose'){p.state='loose';const [x,y]=clampIn(p,q.fx*W,q.fy*H,q.rot);p.x=x;p.y=y;p.rot=q.rot;}});
-    if(st.finale&&pieces.every(p=>p.state==='seated'))finale=2;}
+    if(pieces.every(p=>p.state==='seated')){if(st.finale)finale=2;else{/* reloaded mid-finale (a deploy, a switch away): play it now rather than sit seated forever */finale=1;finaleT0=performance.now()+1200;setTimeout(kick,0);}}}
   function size(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();if(r.width<10)return;W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);const keep=pieces.map(p=>({state:p.state,rot:p.rot,fx:p.x/W,fy:p.y/H}));layout();keep.forEach((s,k)=>{const p=pieces[k];p.state=s.state==='falling'||s.state==='settling'?'loose':s.state;p.rot=s.rot;if(p.state==='loose'){const [x,y]=clampIn(p,s.fx*W,s.fy*H,s.rot);p.x=x;p.y=y;}else{p.x=p.slot[0];p.y=p.slot[1];}});}
   /* ---- doors ---- */
   function doorPos(k){const el=opts.doorEl?opts.doorEl(k):null;const c=cv.getBoundingClientRect();if(!el)return [W*(0.12+0.76*k/(PIECES-1)),-40];const d=el.getBoundingClientRect();return [d.left+d.width/2-c.left,d.top+d.height/2-c.top];}
@@ -135,7 +135,7 @@ window.TwigBoard=function(cv,opts){
   size();restore();draw();
   return {openDoor,autoPlace,runAll,reset,replayFinale,redraw(){size();draw();},kick,
     state(k){return pieces[k]?pieces[k].state:null},seatedCount(){return pieces.filter(p=>p.state==='seated').length},
-    finaleDone(){return finale===2},busy(){return !!(active||autoTimer||pieces.some(p=>p.state==='falling'||p.state==='settling'))},get pieces(){return pieces}};
+    finaleDone(){return finale===2},busy(){return !!(active||autoTimer||finale===1||pieces.some(p=>p.state==='falling'||p.state==='settling'))},get pieces(){return pieces}};
 };
 window.TwigBoard.PIECES_SRC=PIECES_SRC; /* the drawing itself, for the credits */
 })();
