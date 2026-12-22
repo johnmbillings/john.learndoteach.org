@@ -65,7 +65,16 @@ header{text-align:center;padding-top:62px;position:relative}
 #jeep .lm{font:600 6px Fredoka,sans-serif;fill:#cfd0ff}
 /* at the airport: the Jeep goes, the line shuffles */
 #airport{display:none}.airport #airport{display:inline}.airport #jeep{display:none}
-#lounge{display:none}.lounge #lounge{display:inline}.lounge #airport,.lounge #jeep{display:none}#lounge .bd{font:600 6.5px Fredoka,sans-serif}#lounge .tripLine{font:600 8px Fredoka,sans-serif;fill:#cfd0ff}
+#lounge{display:none}.lounge #lounge{display:inline}.lounge #airport,.lounge #jeep{display:none}
+#stroll{display:none}.stroll #stroll{display:inline}.stroll #lounge,.stroll #airport,.stroll #jeep{display:none}#stroll .bd{font:600 6.5px Fredoka,sans-serif}#stroll .tripLine{font:600 8px Fredoka,sans-serif;fill:#cfd0ff}
+#stroll #walkway{animation:walkway 14s linear infinite}@keyframes walkway{to{transform:translateX(-520px)}}
+#stroll #stJohn{animation:bob .42s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-2px)}}
+#stroll .leg,#stroll .arm{transform-box:fill-box;transform-origin:top center}
+#stroll .leg.a{animation:swingA .42s ease-in-out infinite}#stroll .leg.b{animation:swingB .42s ease-in-out infinite}
+#stroll .arm.a{animation:swingB .42s ease-in-out infinite}#stroll .arm.b{animation:swingA .42s ease-in-out infinite}
+@keyframes swingA{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}@keyframes swingB{0%,100%{transform:rotate(28deg)}50%{transform:rotate(-28deg)}}
+#stroll .puff{animation:puff .84s linear infinite}@keyframes puff{0%{opacity:.5;transform:translateX(0)}100%{opacity:0;transform:translateX(-14px)}}
+@media (prefers-reduced-motion:reduce){#stroll #walkway,#stroll #stJohn,#stroll .leg,#stroll .arm,#stroll .puff{animation:none}}#lounge .bd{font:600 6.5px Fredoka,sans-serif}#lounge .tripLine{font:600 8px Fredoka,sans-serif;fill:#cfd0ff}
 #lounge #cookie{transform-box:fill-box;transform-origin:center;animation:nibble 2.4s ease-in-out infinite}@keyframes nibble{0%,100%{transform:translate(0,0)}40%{transform:translate(-7px,-3px) rotate(-20deg)}55%{transform:translate(-7px,-3px) rotate(-20deg) scale(.92)}}
 #lounge .crumb{animation:crumbs 2.4s linear infinite}@keyframes crumbs{0%,50%{opacity:0;transform:translateY(-6px)}60%{opacity:1}100%{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){#lounge #cookie,#lounge .crumb{animation:none}}
@@ -448,6 +457,27 @@ html.show-open,html.show-open body{overflow:hidden}
       <circle cx="298" cy="149" r="1" fill="#2a1a10"/><circle cx="302.5" cy="149" r="1" fill="#2a1a10"/><path d="M297.5 152.5 q2.5 2.5 5 0" stroke="#a0522d" stroke-width=".9" fill="none"/></g>
     <g class="crumb" fill="#c99a5b"><circle cx="314" cy="160" r=".9"/><circle cx="310" cy="166" r=".8"/><circle cx="316" cy="172" r=".7"/></g>
     <text x="180" y="28" text-anchor="middle" class="tripLine">Through. No time for food. There is always time for a cookie.</text>
+  </g>
+  <!-- the concourse: speed strolling to F13, pretending not to hurry -->
+  <g id="stroll" aria-hidden="true">
+    <rect x="0" y="194" width="360" height="3" fill="#3a3f86" opacity=".6"/>
+    <g id="walkway"><path d="M-40 184 H900" stroke="#4a4f9a" stroke-width="1.2" opacity=".6"/>
+      <g id="gates"><g><rect x="30" y="60" width="40" height="18" rx="2" fill="#0b0d26" stroke="#4a4f9a"/><text x="50" y="72" text-anchor="middle" class="bd" fill="#cfd0ff">F6</text><rect x="48" y="78" width="3" height="106" fill="#3a3f86"/></g>
+      <g transform="translate(130 0)"><rect x="30" y="60" width="40" height="18" rx="2" fill="#0b0d26" stroke="#4a4f9a"/><text x="50" y="72" text-anchor="middle" class="bd" fill="#cfd0ff">F8</text><rect x="48" y="78" width="3" height="106" fill="#3a3f86"/></g>
+      <g transform="translate(260 0)"><rect x="30" y="60" width="40" height="18" rx="2" fill="#0b0d26" stroke="#4a4f9a"/><text x="50" y="72" text-anchor="middle" class="bd" fill="#cfd0ff">F10</text><rect x="48" y="78" width="3" height="106" fill="#3a3f86"/></g>
+      <g transform="translate(390 0)"><rect x="30" y="60" width="40" height="18" rx="2" fill="#0b0d26" stroke="#4a4f9a"/><text x="50" y="72" text-anchor="middle" class="bd" fill="#cfd0ff">F12</text><rect x="48" y="78" width="3" height="106" fill="#3a3f86"/></g>
+      <g transform="translate(520 0)"><rect x="24" y="56" width="52" height="22" rx="2" fill="#0b0d26" stroke="#ffd56b"/><text x="50" y="66" text-anchor="middle" class="bd" fill="#ffd56b">F13</text><text x="50" y="75" text-anchor="middle" class="bd" fill="#ff6f91">SLC  ·  BOARDING</text><rect x="48" y="78" width="3" height="106" fill="#ffd56b"/></g></g>
+      <g class="bys" fill="#9aa0d6" opacity=".55"><circle cx="110" cy="150" r="5"/><path d="M110 155 v24 M110 164 l-5 8 M110 164 l5 8 M110 179 l-4 10 M110 179 l4 10" stroke="#9aa0d6" stroke-width="2.2" fill="none"/><circle cx="330" cy="150" r="5"/><path d="M330 155 v24 M330 164 l-5 8 M330 164 l5 8 M330 179 l-4 10 M330 179 l4 10" stroke="#9aa0d6" stroke-width="2.2" fill="none"/><circle cx="560" cy="150" r="5"/><path d="M560 155 v24 M560 164 l-5 8 M560 164 l5 8 M560 179 l-4 10 M560 179 l4 10" stroke="#9aa0d6" stroke-width="2.2" fill="none"/></g>
+    </g>
+    <g id="stJohn"><rect x="128" y="160" width="12" height="16" rx="2" fill="#2f6b45"/><path d="M134 160 v16 M128 168 h12" stroke="#ffd56b" stroke-width="1"/>
+      <g class="leg a"><path d="M144 176 l-6 16" stroke="#b3243f" stroke-width="3.4" fill="none" stroke-linecap="round"/></g><g class="leg b"><path d="M144 176 l7 15" stroke="#b3243f" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
+      <path d="M144 156 v20" stroke="#b3243f" stroke-width="3.4" stroke-linecap="round"/><path d="M136 160 q8 4 16 0 v6 q-8 3 -16 0 Z" fill="#2f6b45"/>
+      <g class="arm a"><path d="M144 162 l9 8" stroke="#b3243f" stroke-width="3" stroke-linecap="round"/></g><g class="arm b"><path d="M144 162 l-9 7" stroke="#b3243f" stroke-width="3" stroke-linecap="round"/></g>
+      <circle cx="144" cy="149" r="7" fill="#f7d9c4"/><path d="M137 147 C139 136 150 136 151 147 Z" fill="#b3243f"/><path d="M136.5 147.5 Q144 144 151.5 147.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="138" cy="138" r="2" fill="#fff"/>
+      <circle cx="142" cy="149" r="1" fill="#2a1a10"/><circle cx="146.5" cy="149" r="1" fill="#2a1a10"/><path d="M140.5 152.5 q3.5 3.5 7 0" stroke="#a0522d" stroke-width="1" fill="none"/>
+      <g class="puff" fill="#cfd0ff" opacity=".5"><circle cx="124" cy="186" r="2"/><circle cx="118" cy="188" r="1.4"/></g></g>
+    <text x="180" y="28" text-anchor="middle" class="tripLine">Speed strolling to F13. Pretending he is not in a hurry.</text>
+    <text x="180" y="40" text-anchor="middle" class="tripLine" fill="#ff6f91">So excited.</text>
   </g>
   <!-- Twig and Molly, playing tug on the snow -->
   <g id="pups" aria-hidden="true">
@@ -866,8 +896,8 @@ $('#john').addEventListener('click',()=>{if(S.eggs[7])return;const di=dayIndex()
   $('#john').classList.add('awake');$('#arm').setAttribute('opacity','1');toast('He is up. He is coming.',3000);foundEgg(7);});
 if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity','1');}
 /* 3:30 PM Central on Dec 22: Dan picks him up. Until then the thought counts down; after, the scene is the Jeep. ?trip previews it. */
-const LEAVE=Date.UTC(2026,11,22,21,30);const DRIVE0=Date.UTC(2026,11,22,22,2),DRIVE_MIN=36;const AIRPORT=Date.UTC(2026,11,22,22,48);const LOUNGE=Date.UTC(2026,11,22,23,24); /* through security, into the Sky Club */ /* dropped at the curb; the airport is swamped */ /* left Vagabond Lane at 4:02, 494 all the way */
-function tripTick(){const now=Date.now(),trip=new URLSearchParams(location.search).has('trip')||now>=LEAVE;$('#scene').classList.toggle('trip',trip);const tr=$('#tripRow');if(tr)tr.style.display=trip?'':'none';const ap=new URLSearchParams(location.search).has('airport')||now>=AIRPORT;$('#scene').classList.toggle('airport',trip&&ap);const lg=new URLSearchParams(location.search).has('lounge')||now>=LOUNGE;$('#scene').classList.toggle('lounge',trip&&lg);if(trip&&ap){const c=$('#apClock');if(c)c.textContent=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}).format(new Date(now))+' and counting';}
+const LEAVE=Date.UTC(2026,11,22,21,30);const DRIVE0=Date.UTC(2026,11,22,22,2),DRIVE_MIN=36;const AIRPORT=Date.UTC(2026,11,22,22,48);const LOUNGE=Date.UTC(2026,11,22,23,24);const STROLL=Date.UTC(2026,11,22,23,40); /* speed strolling to F13 */ /* through security, into the Sky Club */ /* dropped at the curb; the airport is swamped */ /* left Vagabond Lane at 4:02, 494 all the way */
+function tripTick(){const now=Date.now(),trip=new URLSearchParams(location.search).has('trip')||now>=LEAVE;$('#scene').classList.toggle('trip',trip);const tr=$('#tripRow');if(tr)tr.style.display=trip?'':'none';const ap=new URLSearchParams(location.search).has('airport')||now>=AIRPORT;$('#scene').classList.toggle('airport',trip&&ap);const lg=new URLSearchParams(location.search).has('lounge')||now>=LOUNGE;$('#scene').classList.toggle('lounge',trip&&lg);const st=new URLSearchParams(location.search).has('stroll')||now>=STROLL;$('#scene').classList.toggle('stroll',trip&&st);if(trip&&ap){const c=$('#apClock');if(c)c.textContent=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}).format(new Date(now))+' and counting';}
   /* the landmarks of 494, Plymouth to the airport, roll past the Jeep over the drive; the last one is the terminal */
   if(trip){const ld=$('#land');if(ld){const n=ld.children.length,last=480+(n-1)*150,p=Math.max(0,Math.min(1,(now-DRIVE0)/(DRIVE_MIN*60000)));ld.setAttribute('transform','translate('+(-p*(last-400)).toFixed(1)+' 0)');const tl=$('#jeep .tripLine');if(tl)tl.textContent=p>=1?'At the airport. Terminal 1, Delta, departures.':'Dan is driving him to the airport';}}const tl=$('#thinkLine');if(tl&&!trip){const m=Math.max(0,Math.ceil((LEAVE-now)/60000)),h=Math.floor(m/60),mm=m%60;tl.textContent=m<=1?'Dan is here':(h?h+'h ':'')+mm+'m until Dan';}}
 tripTick();setInterval(tripTick,5000);
