@@ -440,6 +440,7 @@ html.show-open,html.show-open body{overflow:hidden}
     <p class="role">and every day, the same ending</p><p class="name fin"><b>I love you</b></p>
     <p class="name last"><b>The End</b></p>
   </div></div>
+  <audio id="song" preload="none" aria-label="Credits music"></audio>
   <div class="hand sig">— J</div>
 </div></div>
 <div id="showOv" role="dialog" aria-label="The plan" aria-hidden="true"><button id="showX" type="button" aria-label="Close">✕</button></div>
@@ -679,7 +680,7 @@ function openPuzzle(k){const P=window.PUZZLES[k];if(!P)return;curK=k;$('#pzSub')
   $('#pzOv').classList.add('on');$('#pzOv').scrollTop=0;document.body.style.overflow='hidden';}
 function closePuzzle(){if(curPz&&curPz.destroy)try{curPz.destroy();}catch(e){}curPz=null;curK=-1;$('#pzOv').classList.remove('on');document.body.style.overflow='';}
 $('#pzClose').addEventListener('click',closePuzzle);
-function onSolved(k){if(S.solved[k])return;S.solved[k]=1;save();snd.fanfare();$('#flash').classList.add('on');burst(innerWidth/2,innerHeight/2,120);
+function onSolved(k){if(S.solved[k])return;S.solved[k]=1;save();if(S.solved.every(x=>x))unlockSong();snd.fanfare();$('#flash').classList.add('on');burst(innerWidth/2,innerHeight/2,120);
   setTimeout(()=>{closePuzzle();renderDoors();const c=$('#c');c.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{board.openDoor(k);},500);},1300);}
 /* ---------- the board ---------- */
 const board=window.TwigBoard($('#c'),{doorEl,onSeated(k){snd.snap();const r=$('#c').getBoundingClientRect();const p=board.pieces[k];hearts(r.left+p.slot[0],r.top+p.slot[1],70);},onFinale(){setTimeout(()=>{$('#end').classList.add('on');$('#boardRow').style.display='';burst(innerWidth/2,innerHeight*.3,160);hearts(innerWidth/2,innerHeight*.45,160);snd.fanfare();rollCredits();},600);}});
@@ -695,12 +696,20 @@ let thumbsDone=false;function paintThumbs(){const PIECES_SRC=window.TwigBoard&&w
     const pad=14,sc=Math.min((128-2*pad)/(x1-x0||1),(128-2*pad)/(y1-y0||1)),ox=(128-(x1-x0)*sc)/2,oy=(128-(y1-y0)*sc)/2;
     x.lineCap='round';x.lineJoin='round';const hue=280*(k+.5)/PIECES_SRC.length;x.strokeStyle='hsl('+hue+' 92% 70%)';
     for(const q of polys){x.lineWidth=3.2*(q.w||1);x.beginPath();q.pts.forEach(([px,py],i)=>{const X=ox+(px-x0)*sc,Y=oy+(py-y0)*sc;if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();}});}
-let creditsAnim=null;function rollCredits(){paintThumbs();const win=$('#credits'),roll=$('#roll');if(matchMedia('(prefers-reduced-motion: reduce)').matches){win.scrollTop=0;return;}
+/* the credits music: the songs in media/credits, in order, round again at the end; the mute button silences it */
+const SONGS=['media/credits/01-over-the-rainbow.mp3'];let songI=-1;const song=$('#song');
+function playSong(){if(!S.sound||!SONGS.length)return;if(songI<0){songI=0;song.src=SONGS[0];}const p=song.play();if(p&&p.catch)p.catch(()=>{});}
+song.addEventListener('ended',()=>{songI=(songI+1)%SONGS.length;song.src=SONGS[songI];song.play().catch(()=>{});});
+function stopSong(){song.pause();}
+/* phones only play sound from a tap: a silent play inside the last door's tap unlocks the element, so the finale can start the song on its own later */
+function unlockSong(){if(!S.sound||songI>=0||!SONGS.length)return;songI=0;song.src=SONGS[0];song.muted=true;const p=song.play();if(p&&p.then)p.then(()=>{song.pause();song.currentTime=0;song.muted=false;}).catch(()=>{song.muted=false;});}
+$('#mute').addEventListener('click',()=>{if(!S.sound)stopSong();else if($('#end').classList.contains('on'))playSong();});
+let creditsAnim=null;function rollCredits(){paintThumbs();playSong();const win=$('#credits'),roll=$('#roll');if(matchMedia('(prefers-reduced-motion: reduce)').matches){win.scrollTop=0;return;}
   if(creditsAnim)creditsAnim.cancel();const H=win.clientHeight,R=roll.scrollHeight,last=roll.querySelector('.last');const end=-(H+last.offsetTop+last.offsetHeight/2-H/2); /* the roll starts a full window below; hold with the last card centred */
   creditsAnim=roll.animate([{transform:'translateY(0)'},{transform:'translateY('+end+'px)'}],{duration:Math.max(8000,(R+H)/60*1000),easing:'linear',fill:'forwards'});creditsPx=-end;}
 /* a finger slide scrubs the roll (up is forward); on release it rolls on from there. A tap pauses and resumes, or rolls again once it has ended. */
 let creditsPx=1,drag=null;const cw=$('#credits');
-cw.addEventListener('pointerdown',e=>{if(!creditsAnim||!e.isPrimary)return;const T=creditsAnim.effect.getTiming().duration;drag={id:e.pointerId,y:e.clientY,t:Math.min(T,creditsAnim.currentTime||0),moved:false,was:creditsAnim.playState};creditsAnim.pause();try{cw.setPointerCapture(e.pointerId);}catch(x){}});
+cw.addEventListener('pointerdown',e=>{if(song.paused)playSong();if(!creditsAnim||!e.isPrimary)return;const T=creditsAnim.effect.getTiming().duration;drag={id:e.pointerId,y:e.clientY,t:Math.min(T,creditsAnim.currentTime||0),moved:false,was:creditsAnim.playState};creditsAnim.pause();try{cw.setPointerCapture(e.pointerId);}catch(x){}});
 cw.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!creditsAnim)return;const dy=e.clientY-drag.y;if(Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;const T=creditsAnim.effect.getTiming().duration;creditsAnim.currentTime=Math.max(0,Math.min(T,drag.t-dy*T/creditsPx));});
 function dragEnd(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!creditsAnim)return;const T=creditsAnim.effect.getTiming().duration,t=creditsAnim.currentTime||0;
   if(d.moved){if(t<T)creditsAnim.play();return;}
@@ -710,8 +719,8 @@ $('#creditsBtn').addEventListener('click',()=>{$('#end').classList.add('on');set
 /* pieces for solved doors whose drop never happened (closed while solved): release them */
 for(let k=0;k<8;k++)if(S.solved[k]&&board.state(k)==='closed')setTimeout(()=>board.openDoor(k),800+k*300);
 if(board.finaleDone()){$('#boardRow').style.display='';}
-$('#again').addEventListener('click',()=>{board.replayFinale();});
-$$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.overlay').classList.remove('on')));
+$('#again').addEventListener('click',()=>{unlockSong();board.replayFinale();});
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.overlay');o.classList.remove('on');if(o.id==='end')stopSong();}));
 /* ---------- hints ---------- */
 $('#hintBtn').addEventListener('click',()=>{renderHints();$('#hintOv').classList.add('on');});
 function renderHints(){const di=dayIndex();const now=Date.now();$('#hintList').innerHTML=EGGS.map((e,k)=>{const st=doorState(k);let s='<li><b>Door '+(k+1)+' · '+DATES[k]+'</b>';
@@ -729,7 +738,7 @@ function tick(){const now=Date.now();const di=dayIndex();const sleeps=Math.max(0
 tick();setInterval(tick,1000);
 /* ---------- self-update: reload once when a newer copy of the page or its scripts lands, never mid-puzzle ---------- */
 /* Self-update lives in self-update.js; hold a reload while a puzzle is open or the board is moving. */
-window.selfUpdateHold=()=>curK>=0||board.busy()||document.documentElement.classList.contains('show-open');
+window.selfUpdateHold=()=>curK>=0||board.busy()||$('#end').classList.contains('on')||document.documentElement.classList.contains('show-open');
 </script>
 <script>
 /* Balloon overlay. A clockwise enso on the scene calls showBalloon(). */
