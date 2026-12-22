@@ -137,4 +137,5 @@ window.TwigBoard=function(cv,opts){
     state(k){return pieces[k]?pieces[k].state:null},seatedCount(){return pieces.filter(p=>p.state==='seated').length},
     finaleDone(){return finale===2},busy(){return !!(active||autoTimer||pieces.some(p=>p.state==='falling'||p.state==='settling'))},get pieces(){return pieces}};
 };
+window.TwigBoard.PIECES_SRC=PIECES_SRC; /* the drawing itself, for the credits */
 })();
