@@ -163,7 +163,7 @@ P[6]={title:'Pocket cube',intro:'A little cube, just two turns out of place. Swi
 }};
 
 /* ---------- 8. the note, with blanks ---------- */
-P[7]={title:'Mad lib',intro:'Landing day. One short note with eight blanks, and you fill them before you read it. Give a word for each, then read it back.',mount(el,api){
+P[7]={title:'Mad lib',reread:true,intro:'Landing day. One short note with eight blanks, and you fill them before you read it. Give a word for each, then read it back.',mount(el,api){
   const ASK=['an adjective','a number','something Twig would steal','a verb ending in ing','an animal','a sound','a place','a verb'];
   /* the note, with the blanks by number (0-based into ASK) */
   const PARTS=['Dear Brandi. Eight days ago you dropped me off at the curb and I flew home, leaving you a page with eight doors and one very ',0,' dog. Every midnight a new door opened, and every puzzle was secretly about us. Santa Barbara is warmer than Minnesota by about ',1,' degrees. Twig has spent the week ',3,' with your ',2,' and listening for the car. I have spent it counting sleeps like a ',4,' and going ',5,' every time my phone buzzed. Somewhere over ',6,' tonight I will be thinking the same thing I thought all week. I ',7,' you. (I meant love.)'];
@@ -174,9 +174,11 @@ P[7]={title:'Mad lib',intro:'Landing day. One short note with eight blanks, and 
     if(!reading){const read=h('button','pz-key','Read it back');read.type='button';
       ASK.forEach((q,i)=>{const row=h('label','pz-mad-row');row.appendChild(h('span','pz-mad-ask',(i+1)+'. '+q));const inp=h('input');inp.type='text';inp.maxLength=24;inp.autocomplete='off';inp.autocapitalize='off';inp.spellcheck=false;inp.value=words[i]||'';inp.setAttribute('aria-label',q);
         inp.addEventListener('input',()=>{words[i]=inp.value;api.save({w:words,r:false});read.disabled=!filled();});inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const n=form.querySelectorAll('input')[i+1];if(n)n.focus();else inp.blur();}});row.appendChild(inp);form.appendChild(row);});
-      read.disabled=!filled();read.addEventListener('click',()=>{if(!filled())return;reading=true;api.save({w:words,r:true});render();setTimeout(api.solved,1500);});tools.appendChild(read);form.style.display='';note.style.display='none';}
+      read.disabled=!filled();read.addEventListener('click',()=>{if(!filled())return;reading=true;api.save({w:words,r:true});render();});tools.appendChild(read);form.style.display='';note.style.display='none';}
     else{form.style.display='none';note.style.display='';PARTS.forEach(x=>{if(typeof x==='string'){note.appendChild(document.createTextNode(x));return;}note.appendChild(h('span','pz-blank',(words[x]||'').trim()));});
-      const back=h('button','pz-key','Change a word');back.type='button';back.addEventListener('click',()=>{reading=false;api.save({w:words,r:false});render();});tools.appendChild(back);}}
+      const back=h('button','pz-key','Change a word');back.type='button';back.addEventListener('click',()=>{reading=false;api.save({w:words,r:false});render();});tools.appendChild(back);
+      /* the note stays up to be read; the thread drops only when she says so (and only once: a reread of a finished door has no button) */
+      if(!api.done){const fin=h('button','pz-key on','Finish the thread');fin.type='button';fin.addEventListener('click',()=>{fin.disabled=true;api.solved();});tools.appendChild(fin);}}}
   render();
 }};
 })();
