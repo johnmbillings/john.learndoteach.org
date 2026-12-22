@@ -123,7 +123,7 @@ footer a{color:var(--muted)}
 #end p{color:var(--ink);font-size:17px;line-height:1.6;margin:0 0 10px}
 #end .sig{font-size:34px;color:var(--coral)}
 /* the credits roll up through a letterboxed window, like the end of a film; key words in gold */
-#end .credits{position:relative;height:min(46vh,340px);margin:4px -14px 10px;overflow:hidden;background:#05061a;border-top:1px solid var(--line);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);cursor:pointer}
+#end .credits{position:relative;height:min(56vh,440px);margin:4px -14px 10px;overflow:hidden;background:#05061a;border-top:1px solid var(--line);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);cursor:pointer}
 #end .roll{position:absolute;left:0;right:0;top:100%;padding:0 18px;will-change:transform}
 #end .roll p{margin:0}
 #end .roll .role{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:26px}
@@ -133,7 +133,9 @@ footer a{color:var(--muted)}
 #end .roll .door{font-size:15px;color:var(--ink);margin-top:8px}
 #end .roll .door span{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 #end .roll .end{font-size:46px;font-family:"Caveat",cursive;margin:4px 0 8px}
-#end .roll .last{font-size:54px;font-family:"Caveat",cursive;margin:8px 0 28px}
+#end .roll .last{font-size:62px;font-family:"Caveat",cursive;margin:14px 0 40px;letter-spacing:.02em}
+#end .roll .fin{font-size:46px;font-family:"Caveat",cursive;margin:4px 0 36px}
+#end .roll .sect{font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin:44px auto 2px;padding-top:12px;width:120px;border-top:1px solid rgba(255,207,92,.35)}
 #end .roll .day{margin-top:22px}
 #end .roll .day .role{margin-top:4px}
 #end .roll .th{display:block;width:64px;height:64px;margin:0 auto;filter:drop-shadow(0 0 6px rgba(255,255,255,.18))}
@@ -384,7 +386,8 @@ html.show-open,html.show-open body{overflow:hidden}
   <p class="sub">Eight for eight</p>
   <div class="hand big">I love you.</div>
   <div class="credits" id="credits" aria-label="Credits"><div class="roll" id="roll">
-    <p class="role">good morning, Brandi</p><p class="title hand">Here is what happened this week.</p>
+    <p class="role">a <b>J</b> production</p><p class="as">in association with one dog</p>
+    <p class="role">good morning, Brandi</p><p class="title hand">Here is what happened this week.</p><p class="as">based on a true story</p>
     <div class="day"><canvas class="th" data-k="0" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 15</p><p class="what">the <b>star</b> on the tree</p><p class="as">then <b>Slide</b></p></div>
     <div class="day"><canvas class="th" data-k="1" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 16</p><p class="what">a letter to <b>Santa</b></p><p class="as">then <b>String lights</b></p></div>
     <div class="day"><canvas class="th" data-k="2" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 17</p><p class="what">the <b>countdown</b>, held</p><p class="as">then <b>Little sudoku</b></p></div>
@@ -392,17 +395,41 @@ html.show-open,html.show-open body{overflow:hidden}
     <div class="day"><canvas class="th" data-k="4" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 19</p><p class="what">ornaments in <b>rainbow</b> order</p><p class="as">then <b>Crossword</b></p></div>
     <div class="day"><canvas class="th" data-k="5" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 20</p><p class="what">the <b>mistletoe</b></p><p class="as">then <b>Word search</b></p></div>
     <div class="day"><canvas class="th" data-k="6" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 21</p><p class="what">a <b>heart</b> on the sky</p><p class="as">then <b>Pocket cube</b></p></div>
-    <div class="day"><canvas class="th" data-k="7" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 22</p><p class="what"><b>John</b>, woken</p><p class="as">then <b>Fill in the blanks</b></p></div>
+    <div class="day"><canvas class="th" data-k="7" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 22</p><p class="what"><b>John</b>, woken</p><p class="as">then <b>Mad lib</b></p></div>
     <p class="role">and every day, the same ending</p><p class="name end"><b>I love you</b></p>
-    <p class="role">starring</p><p class="name"><b>Brandi</b></p><p class="as">as herself</p>
+    <p class="sect">cast</p>
+    <p class="role">starring</p><p class="name"><b>Brandi</b></p><p class="as">as herself, only more so</p>
     <p class="role">also starring</p><p class="name"><b>Twig</b></p><p class="as">as the very patient dog</p>
     <p class="role">with</p><p class="name"><b>John</b></p><p class="as">asleep by the window, dreaming of her</p>
-    <p class="role">the picture</p><p class="name">eight <b>rainbow threads</b></p><p class="as">one line drawing of <b>Twig</b></p>
+    <p class="role">and introducing</p><p class="name">the <b>Star</b></p><p class="as">as itself</p>
+    <p class="role">featuring</p><p class="name">the <b>Mistletoe</b></p><p class="as">as a terrible influence</p>
+    <p class="role">special appearance by</p><p class="name"><b>Santa</b></p><p class="as">who did not read the letter, but got the gist</p>
+    <p class="sect">crew</p>
+    <p class="role">directed by</p><p class="name">a man with a <b>10:02</b> landing</p>
+    <p class="role">screenplay</p><p class="name"><b>Twig</b></p><p class="as">typing by John</p>
+    <p class="role">cinematography</p><p class="name">your <b>phone</b></p><p class="as">held a little too close</p>
+    <p class="role">costumes</p><p class="name"><b>whatever was clean</b></p>
+    <p class="role">hair and makeup</p><p class="name"><b>bed</b></p>
+    <p class="role">stunts</p><p class="name">performed by <b>Twig</b></p><p class="as">who did not consent</p>
+    <p class="role">sound</p><p class="name"><b>snoring</b></p><p class="as">fanfare by eight tiny trumpets</p>
+    <p class="role">catering</p><p class="name"><b>cold pizza</b></p><p class="as">Minnesota</p>
+    <p class="role">location scouting</p><p class="name">the <b>couch</b></p>
+    <p class="role">continuity</p><p class="name"><b>nobody</b></p><p class="as">mistakes are canon</p>
+    <p class="role">special effects</p><p class="name">eight <b>rainbow threads</b></p><p class="as">one line drawing of <b>Twig</b></p>
+    <p class="role">legal</p><p class="name"><b>Brandi</b></p><p class="as">please do not sue us</p>
+    <p class="sect">filmed on location</p>
     <p class="role">snow</p><p class="name"><b>Minnesota</b></p>
     <p class="role">warmth</p><p class="name"><b>Santa Barbara</b></p>
-    <p class="role">hearts</p><p class="name">too many to count</p>
+    <p class="role">hearts</p><p class="name"><b>too many to count</b></p>
+    <p class="role">running time</p><p class="name"><b>eight days</b></p><p class="as">no intermission</p>
+    <p class="role">rated</p><p class="name"><b>L</b></p><p class="as">for Love, mild dog</p>
+    <p class="role">no dogs were harmed in the making of this calendar</p><p class="as">one was mildly inconvenienced</p>
+    <p class="role">any resemblance to actual persons</p><p class="as">is entirely the point</p>
+    <p class="role">the producers wish to thank</p><p class="as">Santa, the people of Minnesota, the 10:02 to Santa Barbara, and <b>you</b></p>
     <p class="role">written, built and wrapped by</p><p class="name"><b>J</b></p>
-    <p class="role">for</p><p class="name last"><b>B</b></p>
+    <p class="role">for</p><p class="name"><b>B</b></p><p class="as">with all of it</p>
+    <p class="role">and every day, the same ending</p><p class="name fin"><b>I love you</b></p>
+    <p class="name last"><b>The End</b></p>
   </div></div>
   <div class="hand sig">— J</div>
 </div></div>
@@ -655,8 +682,8 @@ let thumbsDone=false;function paintThumbs(){const PIECES_SRC=window.TwigBoard&&w
     x.lineCap='round';x.lineJoin='round';const hue=280*(k+.5)/PIECES_SRC.length;x.strokeStyle='hsl('+hue+' 92% 70%)';
     for(const q of polys){x.lineWidth=3.2*(q.w||1);x.beginPath();q.pts.forEach(([px,py],i)=>{const X=ox+(px-x0)*sc,Y=oy+(py-y0)*sc;if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();}});}
 let creditsAnim=null;function rollCredits(){paintThumbs();const win=$('#credits'),roll=$('#roll');if(matchMedia('(prefers-reduced-motion: reduce)').matches){win.scrollTop=0;return;}
-  if(creditsAnim)creditsAnim.cancel();const H=win.clientHeight,R=roll.scrollHeight,last=roll.querySelector('.last');const end=-(last.offsetTop+last.offsetHeight/2-H/2); /* hold with the last card centred */
-  creditsAnim=roll.animate([{transform:'translateY(0)'},{transform:'translateY('+end+'px)'}],{duration:Math.max(8000,(R+H)/55*1000),easing:'linear',fill:'forwards'});}
+  if(creditsAnim)creditsAnim.cancel();const H=win.clientHeight,R=roll.scrollHeight,last=roll.querySelector('.last');const end=-(H+last.offsetTop+last.offsetHeight/2-H/2); /* the roll starts a full window below; hold with the last card centred */
+  creditsAnim=roll.animate([{transform:'translateY(0)'},{transform:'translateY('+end+'px)'}],{duration:Math.max(8000,(R+H)/60*1000),easing:'linear',fill:'forwards'});}
 $('#credits').addEventListener('click',rollCredits);
 $('#creditsBtn').addEventListener('click',()=>{$('#end').classList.add('on');setTimeout(rollCredits,80);});
 /* pieces for solved doors whose drop never happened (closed while solved): release them */
