@@ -940,7 +940,7 @@ function replayStep(d){const li=liveStage(Date.now()),cur=replay<0?li:Math.min(r
 $('#replayBack')?.addEventListener('click',()=>replayStep(-1));$('#replayFwd')?.addEventListener('click',()=>replayStep(1));
 tripTick();setInterval(tripTick,1000);
 /* in the car, to Dan: kindness first, held a while, then the rest of the list, one at a time, round again. Yes, kindness is in there twice. */
-const SAY=['kindness','love','joy','peace','patience','kindness','goodness','gentleness','faithfulness','self control'];
+const SAY=['kindness','love','joy','peace','patience','kindness','goodness','faithfulness','gentleness','self control'];
 let sayI=0;function saySet(){$('#say1').textContent='...and another thing I really like';$('#say2').textContent='about Brandi is her '+SAY[sayI]+'.';}
 function sayNext(){const g=$('#say');g.classList.add('off');setTimeout(()=>{sayI=(sayI+1)%SAY.length;saySet();g.classList.remove('off');},520);setTimeout(sayNext,sayI===SAY.length-1?16000:8000);}
 saySet();setTimeout(sayNext,16000);
