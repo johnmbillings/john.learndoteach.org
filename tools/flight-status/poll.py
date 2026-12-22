@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch live status for today's two flights (Dec 14 return, SBA > SLC > MSP) and print one JSON object.
+"""Fetch live status for today's two flights (Dec 22, MSP > SLC > SBA) and print one JSON object.
 
 Sources: FlightAware's public flight page (primary) and FlightStats' JSON
 endpoint (fallback). Run from GitHub Actions; brandi.html reads the result.
@@ -28,8 +28,8 @@ def utc(*a):
 # name: (FlightAware ident, origin, destination, scheduled departure UTC,
 #        FlightStats path pieces)
 LEGS = {
-    "DL4069": ("SKW4069", "SBA", "SLC", utc(2026, 12, 14, 13, 41), ("DL", "4069", "2026/12/14")),
-    "DL2924": ("DAL2924", "SLC", "MSP", utc(2026, 12, 14, 17, 27), ("DL", "2924", "2026/12/14")),
+    "DL2607": ("DAL2607", "MSP", "SLC", utc(2026, 12, 23, 0, 10), ("DL", "2607", "2026/12/22")),
+    "DL3803": ("SKW3803", "SLC", "SBA", utc(2026, 12, 23, 3, 50), ("DL", "3803", "2026/12/22")),
 }
 
 

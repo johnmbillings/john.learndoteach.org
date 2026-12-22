@@ -441,6 +441,7 @@ html.show-open,html.show-open body{overflow:hidden}
 </section>
 
 <p class="riddle" id="riddle"></p>
+<div class="row" id="tripRow" style="display:none;margin:4px 0 8px"><a class="btn" href="brandi-dec22-trip.html">Where is he now?</a></div>
 <section class="doors" id="doors" aria-label="Eight doors"></section>
 
 <section class="card board">
@@ -820,7 +821,7 @@ $('#john').addEventListener('click',()=>{if(S.eggs[7])return;const di=dayIndex()
 if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity','1');}
 /* 3:30 PM Central on Dec 22: Dan picks him up. Until then the thought counts down; after, the scene is the Jeep. ?trip previews it. */
 const LEAVE=Date.UTC(2026,11,22,21,30);
-function tripTick(){const now=Date.now(),trip=new URLSearchParams(location.search).has('trip')||now>=LEAVE;$('#scene').classList.toggle('trip',trip);const tl=$('#thinkLine');if(tl&&!trip){const m=Math.max(0,Math.ceil((LEAVE-now)/60000)),h=Math.floor(m/60),mm=m%60;tl.textContent=m<=1?'Dan is here':(h?h+'h ':'')+mm+'m until Dan';}}
+function tripTick(){const now=Date.now(),trip=new URLSearchParams(location.search).has('trip')||now>=LEAVE;$('#scene').classList.toggle('trip',trip);const tr=$('#tripRow');if(tr)tr.style.display=trip?'':'none';const tl=$('#thinkLine');if(tl&&!trip){const m=Math.max(0,Math.ceil((LEAVE-now)/60000)),h=Math.floor(m/60),mm=m%60;tl.textContent=m<=1?'Dan is here':(h?h+'h ':'')+mm+'m until Dan';}}
 tripTick();setInterval(tripTick,15000);
 /* Twig and Molly play tug: they pull back and forth, tails wag, and now and then Twig hops */
 function tugScene(root){const q=sel=>root.querySelector(sel);const M=q('#molly'),T=q('#twig'),toy=q('#toy'),mt=q('#mtail'),tt=q('#ttail'),mh=q('#mhead'),th=q('#thead');if(!M||!T)return;

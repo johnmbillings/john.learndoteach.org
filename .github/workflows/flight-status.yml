@@ -1,8 +1,8 @@
 name: flight-status
 
-# Polls live status for the Dec 14, 2026 SBA > SLC > MSP return every five
+# Polls live status for the Dec 22, 2026 MSP > SLC > SBA trip every five
 # minutes and publishes it as status.json on the orphan branch
-# "flight-status", which brandi.html reads from raw.githubusercontent.com.
+# "flight-status", which brandi-dec22-trip.html reads from raw.githubusercontent.com.
 # Writing to a side branch keeps main's history clean and does not trigger a
 # Pages deploy. The cron runs every 5 minutes; the publish step
 # stops after the trip window, so leftover runs are harmless no-ops.
@@ -11,7 +11,7 @@ name: flight-status
 
 on:
   schedule:
-    # Every 5 minutes; the first step exits once the trip is over (2026-12-14 22:00Z).
+    # Every 5 minutes; the first step exits once the trip is over (2026-12-23 08:00Z).
     # Delete this workflow after the trip.
     - cron: '*/5 * * * *'
   workflow_dispatch:
@@ -32,8 +32,8 @@ jobs:
       - name: Fetch status and publish to the flight-status branch
         run: |
           set -eu
-          if [ "$(date -u +%s)" -gt 1797285600 ]; then
-            echo "Trip window is over (after 2026-12-14T22:00Z); nothing to do."
+          if [ "$(date -u +%s)" -gt 1798012800 ]; then
+            echo "Trip window is over (after 2026-12-23T08:00Z); nothing to do."
             exit 0
           fi
           cp tools/flight-status/poll.py /tmp/poll.py
