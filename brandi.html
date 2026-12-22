@@ -136,7 +136,11 @@ footer a{color:var(--muted)}
 #end .roll .bal-mini{width:118px;height:177px;overflow:hidden;filter:drop-shadow(0 0 8px rgba(255,255,255,.15))}
 #end .roll .bal-mini svg{display:block;width:100%;height:100%}
 #end .roll .kiss .role{margin-top:12px;text-align:left}#end .roll .kiss .role:first-child{margin-top:0}
-#end .roll .kiss .n{font:600 15px "Fredoka",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);line-height:1.35}
+#end .roll .kiss .n,#end .roll .side .n{font:600 15px "Fredoka",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);line-height:1.35}
+#end .roll .side{display:grid;gap:0 14px;align-items:center;margin-top:calc(26px*var(--g))}
+#end .roll .side.r{grid-template-columns:1fr 118px;text-align:right}#end .roll .side.l{grid-template-columns:118px 1fr;text-align:left}
+#end .roll .side .role{margin-top:12px;text-align:inherit}#end .roll .side .role:first-child{margin-top:0}#end .roll .side .as{text-align:inherit}
+#end .roll .dog{display:block;width:118px;height:150px;filter:drop-shadow(0 0 8px rgba(255,255,255,.15))}
 #end .roll .kiss .as{text-align:left}
 #end .roll .pic{display:block;width:min(100%,300px);height:auto;margin:10px auto 4px;filter:drop-shadow(0 0 10px rgba(255,255,255,.18))}
 #end .roll p{margin:0}
@@ -413,8 +417,8 @@ html.show-open,html.show-open body{overflow:hidden}
     <p class="role">and every day, the same ending</p><p class="name end"><b>I love you</b></p>
     <p class="sect">cast</p>
     <div class="cr"><span class="r">starring</span><span class="n"><b>Brandi</b><small>as herself, only more so</small></span></div>
-    <div class="cr"><span class="r">also starring</span><span class="n"><b>Twig</b><small>as the very patient dog</small></span></div>
-    <div class="cr"><span class="r">and</span><span class="n"><b>Molly</b><small>as the other very patient dog</small></span></div>
+    <div class="side r"><div class="side-t"><p class="role">also starring</p><p class="n"><b>Twig</b></p><p class="as">as the very patient dog</p><p class="role">from</p><p class="n"><b>Santa Barbara</b></p><p class="as">listening for the car</p></div><canvas class="dog" id="crtwig" width="236" height="300" aria-hidden="true"></canvas></div>
+    <div class="side l"><canvas class="dog" id="crmolly" width="236" height="300" aria-hidden="true"></canvas><div class="side-t"><p class="role">and</p><p class="n"><b>Molly</b></p><p class="as">as the other very patient dog</p><p class="role">from</p><p class="n"><b>Minnesota</b></p><p class="as">watching the snow</p></div></div>
     <div class="cr"><span class="r">with</span><span class="n"><b>John</b><small>asleep by the window, dreaming of her</small></span></div>
     <div class="cr"><span class="r">and introducing</span><span class="n">the <b>Star</b><small>as itself</small></span></div>
     <div class="cr"><span class="r">featuring</span><span class="n">the <b>Mistletoe</b><small>as a terrible influence</small></span></div>
@@ -904,7 +908,35 @@ function unmountBal(){if(crBal){crBal.destroy();crBal=null;}}
 /* the plane line says where the plane is now: 10:02 pm Pacific on Dec 22 is the landing */
 function planeNow(){const LAND=Date.UTC(2026,11,23,6,2),now=Date.now(),el=$('#planeNow');if(!el)return;
   el.textContent=now<LAND-5*3600e3?'the plane has not even taken off yet':now<LAND?'the plane is still in the air':now<LAND+26*3600e3?'the plane landed at 10:02':'the plane landed on Dec 22, at 10:02';}
-let creditsAnim=null;function rollCredits(){paintThumbs();mountBal();planeNow();playSong();const win=$('#credits'),roll=$('#roll');if(matchMedia('(prefers-reduced-motion: reduce)').matches){win.scrollTop=0;return;}
+/* little animated dogs beside their credits: Twig from his own drawing (head tilt, tail wag, blink), Molly drawn here, sitting in the snow (tail wag, ear flop, blink, breathing) */
+let dogRaf=0;const dogs=[];
+function dogTwig(cv){const P=window.TwigBoard&&window.TwigBoard.PIECES_SRC;if(!P)return null;const x=cv.getContext('2d');const d=2;cv.width=118*d;cv.height=150*d;x.setTransform(d,0,0,d,0,0);
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(p=>p.polys.forEach(q=>{if(q.bg)return;for(const [px,py] of q.pts){x0=Math.min(x0,px);y0=Math.min(y0,py);x1=Math.max(x1,px);y1=Math.max(y1,py);}}));
+  const pad=8,sc=Math.min((118-2*pad)/(x1-x0),(150-2*pad)/(y1-y0)),ox=(118-(x1-x0)*sc)/2,oy=(150-(y1-y0)*sc)/2;const M=(px,py)=>[ox+(px-x0)*sc,oy+(py-y0)*sc];
+  const NECK=M(640,1300),TAIL=M(1037,901);const isTail=q=>{let a=1e9,b=1e9,c=-1e9,e=-1e9;for(const [px,py] of q.pts){a=Math.min(a,px);b=Math.min(b,py);c=Math.max(c,px);e=Math.max(e,py);}return c-a>60||e-b>60;};
+  return function(t){x.clearRect(0,0,118,150);x.lineCap='round';x.lineJoin='round';const tilt=.06*Math.sin(t*1.1),bob=1.5*Math.sin(t*2.2),wag=.32*Math.sin(t*9),blink=(t%3.7)<.13;
+    P.forEach((p,k)=>{x.strokeStyle='hsl('+(280*(k+.5)/8)+' 92% 70%)';p.polys.forEach(q=>{if(q.bg)return;x.save();
+      if(k<=4){x.translate(NECK[0],NECK[1]+bob);x.rotate(tilt);x.translate(-NECK[0],-NECK[1]);}
+      if(k===6&&isTail(q)){x.translate(TAIL[0],TAIL[1]);x.rotate(wag);x.translate(-TAIL[0],-TAIL[1]);}
+      if(k===3&&blink){let ex=0,ey=0;for(const [px,py] of q.pts){const m=M(px,py);ex+=m[0];ey+=m[1];}ex/=q.pts.length;ey/=q.pts.length;x.translate(ex,ey);x.scale(1,.12);x.translate(-ex,-ey);}
+      x.lineWidth=2*(q.w||1);x.beginPath();q.pts.forEach(([px,py],i)=>{const m=M(px,py);if(i)x.lineTo(m[0],m[1]);else x.moveTo(m[0],m[1]);});x.stroke();x.restore();});});};}
+function dogMolly(cv){const x=cv.getContext('2d');const d=2;cv.width=118*d;cv.height=150*d;x.setTransform(d,0,0,d,0,0);
+  const circ=(cx,cy,r,n)=>{n=n||28;const o=[];for(let i=0;i<=n;i++)o.push([cx+r*Math.cos(i/n*2*Math.PI),cy+r*Math.sin(i/n*2*Math.PI)]);return o;};
+  const flakes=[];for(let i=0;i<14;i++)flakes.push({x:(i*37)%118,y:(i*53)%150,s:.8+(i%3)*.4,v:8+(i%4)*4});
+  const head=circ(44,52,19),snout=circ(27,58,8),ear=[[58,38],[66,46],[70,62],[64,74],[56,66],[54,52]],body=[[52,70],[68,76],[86,92],[96,112],[98,134]],belly=[[98,134],[48,134]],leg=[[44,72],[41,134],[55,134],[56,78]],tail=[[96,112],[106,106],[114,96],[116,84]];
+  const D=pts=>{x.beginPath();pts.forEach((p,i)=>{if(i)x.lineTo(p[0],p[1]);else x.moveTo(p[0],p[1]);});x.stroke();};
+  return function(t){x.clearRect(0,0,118,150);x.lineCap='round';x.lineJoin='round';x.strokeStyle='#f3efff';x.fillStyle='#f3efff';x.lineWidth=2.2;const wag=.35*Math.sin(t*7),flop=.12*Math.sin(t*1.7),blink=(t%4.3)<.13,br=1+.012*Math.sin(t*1.5);
+    x.save();x.fillStyle='rgba(255,255,255,.55)';flakes.forEach(f=>{const y=(f.y+t*f.v)%150,xx=f.x+4*Math.sin(t+f.y);x.beginPath();x.arc(xx,y,f.s,0,7);x.fill();});x.restore();
+    x.save();x.translate(0,134);x.scale(1,br);x.translate(0,-134);D(body);D(belly);D(leg);x.restore();
+    x.save();x.translate(96,112);x.rotate(wag);x.translate(-96,-112);D(tail);x.restore();
+    D(head);D(snout);x.beginPath();x.arc(21,56,2.6,0,7);x.fill();
+    x.save();x.translate(58,38);x.rotate(flop);x.translate(-58,-38);D(ear);x.restore();
+    [[38,46],[50,44]].forEach(e=>{x.save();x.translate(e[0],e[1]);if(blink)x.scale(1,.15);x.beginPath();x.arc(0,0,2.2,0,7);x.fill();x.restore();});
+    x.beginPath();x.moveTo(30,64);x.quadraticCurveTo(36,69,42,64);x.stroke();
+    x.beginPath();x.moveTo(20,138);x.quadraticCurveTo(60,142,112,138);x.stroke();};}
+function dogsStart(){if(dogRaf)return;dogs.length=0;const a=$('#crtwig'),b=$('#crmolly');if(a){const f=dogTwig(a);if(f)dogs.push(f);}if(b)dogs.push(dogMolly(b));const t0=performance.now();(function fr(){const t=(performance.now()-t0)/1000;dogs.forEach(f=>f(t));dogRaf=requestAnimationFrame(fr);})();}
+function dogsStop(){cancelAnimationFrame(dogRaf);dogRaf=0;}
+let creditsAnim=null;function rollCredits(){paintThumbs();mountBal();dogsStart();planeNow();playSong();const win=$('#credits'),roll=$('#roll');if(matchMedia('(prefers-reduced-motion: reduce)').matches){win.scrollTop=0;return;}
   if(creditsAnim)creditsAnim.cancel();roll.style.setProperty('--g',1);const H=win.clientHeight,R0=roll.scrollHeight;const need=SONG_SEC*60-H;if(R0<need){roll.style.setProperty('--g',2);const R2=roll.scrollHeight;roll.style.setProperty('--g',Math.min(2.6,1+(need-R0)/Math.max(1,R2-R0)));}const R=roll.scrollHeight,last=roll.querySelector('.last');const end=-(H+last.offsetTop+last.offsetHeight/2-H/2); /* the roll starts a full window below; hold with the last card centred */
   creditsAnim=roll.animate([{transform:'translateY(0)'},{transform:'translateY('+end+'px)'}],{duration:Math.max(8000,(R+H)/60*1000),easing:'linear',fill:'forwards'});creditsPx=-end;}
 /* a finger slide scrubs the roll (up is forward); on release it rolls on from there. A tap pauses and resumes, or rolls again once it has ended. */
@@ -920,7 +952,7 @@ $('#creditsBtn').addEventListener('click',()=>{$('#end').classList.add('on');set
 for(let k=0;k<8;k++)if(S.solved[k]&&board.state(k)==='closed')setTimeout(()=>board.openDoor(k),800+k*300);
 if(board.finaleDone()){$('#boardRow').style.display='';}
 $('#again').addEventListener('click',()=>{unlockSong();board.replayFinale();});
-$$('[data-close]').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.overlay');o.classList.remove('on');if(o.id==='end'){stopSong();unmountBal();}}));
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.overlay');o.classList.remove('on');if(o.id==='end'){stopSong();unmountBal();dogsStop();}}));
 /* ---------- hints ---------- */
 $('#hintBtn').addEventListener('click',()=>{renderHints();$('#hintOv').classList.add('on');});
 function renderHints(){const di=dayIndex();const now=Date.now();$('#hintList').innerHTML=EGGS.map((e,k)=>{const st=doorState(k);let s='<li><b>Door '+(k+1)+' · '+DATES[k]+'</b>';
