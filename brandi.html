@@ -124,7 +124,13 @@ footer a{color:var(--muted)}
 #end .sig{font-size:34px;color:var(--coral)}
 /* the credits roll up through a letterboxed window, like the end of a film; key words in gold */
 #end .credits{position:relative;height:min(56vh,440px);margin:4px -14px 10px;overflow:hidden;background:#05061a;border-top:1px solid var(--line);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);cursor:pointer}
+#end .crbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #end .roll{position:absolute;left:0;right:0;top:100%;padding:0 18px;will-change:transform}
+#end .roll .cr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start;margin-top:9px;text-align:left}
+#end .roll .cr .r{text-align:right;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-top:4px;line-height:1.3}
+#end .roll .cr .n{font:600 15px "Fredoka",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);line-height:1.35}
+#end .roll .cr .n small{display:block;font:400 11.5px "Nunito",sans-serif;letter-spacing:0;text-transform:none;color:var(--muted);margin-top:-1px}
+#end .roll .sect+.cr{margin-top:14px}
 #end .roll p{margin:0}
 #end .roll .role{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:26px}
 #end .roll .title{font-size:40px;color:var(--gold);line-height:1;margin-top:4px}
@@ -385,7 +391,7 @@ html.show-open,html.show-open body{overflow:hidden}
   <button class="btn x" type="button" data-close>Close</button>
   <p class="sub">Eight for eight</p>
   <div class="hand big">I love you.</div>
-  <div class="credits" id="credits" aria-label="Credits"><div class="roll" id="roll">
+  <div class="credits" id="credits" aria-label="Credits"><canvas class="crbg" id="crbg" aria-hidden="true"></canvas><div class="roll" id="roll">
     <p class="role">a <b>J</b> production</p><p class="as">in association with one dog</p>
     <p class="role">good morning, Brandi</p><p class="title hand">Here is what happened this week.</p><p class="as">based on a true story</p>
     <div class="day"><canvas class="th" data-k="0" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 15</p><p class="what">the <b>star</b> on the tree</p><p class="as">then <b>Slide</b></p></div>
@@ -398,31 +404,34 @@ html.show-open,html.show-open body{overflow:hidden}
     <div class="day"><canvas class="th" data-k="7" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 22</p><p class="what"><b>John</b>, woken</p><p class="as">then <b>Mad lib</b></p></div>
     <p class="role">and every day, the same ending</p><p class="name end"><b>I love you</b></p>
     <p class="sect">cast</p>
-    <p class="role">starring</p><p class="name"><b>Brandi</b></p><p class="as">as herself, only more so</p>
-    <p class="role">also starring</p><p class="name"><b>Twig</b></p><p class="as">as the very patient dog</p>
-    <p class="role">with</p><p class="name"><b>John</b></p><p class="as">asleep by the window, dreaming of her</p>
-    <p class="role">and introducing</p><p class="name">the <b>Star</b></p><p class="as">as itself</p>
-    <p class="role">featuring</p><p class="name">the <b>Mistletoe</b></p><p class="as">as a terrible influence</p>
-    <p class="role">special appearance by</p><p class="name"><b>Santa</b></p><p class="as">who did not read the letter, but got the gist</p>
+    <div class="cr"><span class="r">starring</span><span class="n"><b>Brandi</b><small>as herself, only more so</small></span></div>
+    <div class="cr"><span class="r">also starring</span><span class="n"><b>Twig</b><small>as the very patient dog</small></span></div>
+    <div class="cr"><span class="r">with</span><span class="n"><b>John</b><small>asleep by the window, dreaming of her</small></span></div>
+    <div class="cr"><span class="r">and introducing</span><span class="n">the <b>Star</b><small>as itself</small></span></div>
+    <div class="cr"><span class="r">featuring</span><span class="n">the <b>Mistletoe</b><small>as a terrible influence</small></span></div>
+    <div class="cr"><span class="r">special appearance</span><span class="n"><b>Santa</b><small>did not read the letter, got the gist</small></span></div>
     <p class="sect">crew</p>
-    <p class="role">directed by</p><p class="name">a man with a <b>10:02</b> landing</p>
-    <p class="role">screenplay</p><p class="name"><b>Twig</b></p><p class="as">typing by John</p>
-    <p class="role">cinematography</p><p class="name">your <b>phone</b></p><p class="as">held a little too close</p>
-    <p class="role">costumes</p><p class="name"><b>whatever was clean</b></p>
-    <p class="role">hair and makeup</p><p class="name"><b>bed</b></p>
-    <p class="role">stunts</p><p class="name">performed by <b>Twig</b></p><p class="as">who did not consent</p>
-    <p class="role">sound</p><p class="name"><b>snoring</b></p><p class="as">fanfare by eight tiny trumpets</p>
-    <p class="role">catering</p><p class="name"><b>cold pizza</b></p><p class="as">Minnesota</p>
-    <p class="role">location scouting</p><p class="name">the <b>couch</b></p>
-    <p class="role">continuity</p><p class="name"><b>nobody</b></p><p class="as">mistakes are canon</p>
-    <p class="role">special effects</p><p class="name">eight <b>rainbow threads</b></p><p class="as">one line drawing of <b>Twig</b></p>
-    <p class="role">legal</p><p class="name"><b>Brandi</b></p><p class="as">please do not sue us</p>
+    <div class="cr"><span class="r">directed by</span><span class="n">a man with a <b>10:02</b> landing</span></div>
+    <div class="cr"><span class="r">screenplay</span><span class="n"><b>Twig</b><small>typing by John</small></span></div>
+    <div class="cr"><span class="r">cinematography</span><span class="n">your <b>phone</b><small>held a little too close</small></span></div>
+    <div class="cr"><span class="r">costumes</span><span class="n"><b>whatever was clean</b></span></div>
+    <div class="cr"><span class="r">hair and makeup</span><span class="n"><b>bed</b></span></div>
+    <div class="cr"><span class="r">stunts</span><span class="n"><b>Twig</b><small>who did not consent</small></span></div>
+    <div class="cr"><span class="r">sound</span><span class="n"><b>snoring</b><small>fanfare by eight tiny trumpets</small></span></div>
+    <div class="cr"><span class="r">catering</span><span class="n"><b>cold pizza</b><small>Minnesota</small></span></div>
+    <div class="cr"><span class="r">location scouting</span><span class="n">the <b>couch</b></span></div>
+    <div class="cr"><span class="r">continuity</span><span class="n"><b>nobody</b><small>mistakes are canon</small></span></div>
+    <div class="cr"><span class="r">special effects</span><span class="n">eight <b>rainbow threads</b><small>one line drawing of Twig</small></span></div>
+    <div class="cr"><span class="r">assistant to Ms. Brandi</span><span class="n"><b>Twig</b></span></div>
+    <div class="cr"><span class="r">assistant to Mr. Twig</span><span class="n"><b>John</b></span></div>
+    <div class="cr"><span class="r">assistant to Mr. John</span><span class="n"><b>nobody</b><small>he is on his own</small></span></div>
+    <div class="cr"><span class="r">legal</span><span class="n"><b>Brandi</b><small>please do not sue us</small></span></div>
     <p class="sect">filmed on location</p>
-    <p class="role">snow</p><p class="name"><b>Minnesota</b></p>
-    <p class="role">warmth</p><p class="name"><b>Santa Barbara</b></p>
-    <p class="role">hearts</p><p class="name"><b>too many to count</b></p>
-    <p class="role">running time</p><p class="name"><b>eight days</b></p><p class="as">no intermission</p>
-    <p class="role">rated</p><p class="name"><b>L</b></p><p class="as">for Love, mild dog</p>
+    <div class="cr"><span class="r">snow</span><span class="n"><b>Minnesota</b></span></div>
+    <div class="cr"><span class="r">warmth</span><span class="n"><b>Santa Barbara</b></span></div>
+    <div class="cr"><span class="r">hearts</span><span class="n"><b>too many to count</b></span></div>
+    <div class="cr"><span class="r">running time</span><span class="n"><b>eight days</b><small>no intermission</small></span></div>
+    <div class="cr"><span class="r">rated</span><span class="n"><b>L</b><small>for Love, mild dog</small></span></div>
     <p class="role">no dogs were harmed in the making of this calendar</p><p class="as">one was mildly inconvenienced</p>
     <p class="role">any resemblance to actual persons</p><p class="as">is entirely the point</p>
     <p class="role">the producers wish to thank</p><p class="as">Santa, the people of Minnesota, the 10:02 to Santa Barbara, and <b>you</b></p>
@@ -676,6 +685,11 @@ function onSolved(k){if(S.solved[k])return;S.solved[k]=1;save();snd.fanfare();$(
 const board=window.TwigBoard($('#c'),{doorEl,onSeated(k){snd.snap();const r=$('#c').getBoundingClientRect();const p=board.pieces[k];hearts(r.left+p.slot[0],r.top+p.slot[1],70);},onFinale(){setTimeout(()=>{$('#end').classList.add('on');$('#boardRow').style.display='';burst(innerWidth/2,innerHeight*.3,160);hearts(innerWidth/2,innerHeight*.45,160);snd.fanfare();rollCredits();},600);}});
 /* the credits: timed to their own length, about 55 px a second, and they hold on the last card; a tap rolls them again */
 let thumbsDone=false;function paintThumbs(){const PIECES_SRC=window.TwigBoard&&window.TwigBoard.PIECES_SRC;if(thumbsDone||!PIECES_SRC)return;thumbsDone=true;
+  const bg=$('#crbg');if(bg){const W=bg.clientWidth||360,Hh=bg.clientHeight||440,d=Math.min(2,devicePixelRatio||1);bg.width=W*d;bg.height=Hh*d;const x=bg.getContext('2d');x.setTransform(d,0,0,d,0,0);
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const src of PIECES_SRC)for(const q of src.polys)if(!q.bg)for(const [px,py] of q.pts){if(px<x0)x0=px;if(py<y0)y0=py;if(px>x1)x1=px;if(py>y1)y1=py;}
+    const sc=(Hh*.92)/(y1-y0||1),ox=W-(x1-x0)*sc*.66,oy=(Hh-(y1-y0)*sc)/2;x.lineCap='round';x.lineJoin='round';x.strokeStyle='rgba(150,180,235,.15)';
+    for(const src of PIECES_SRC)for(const q of src.polys){if(q.bg)continue;x.lineWidth=1.6*(q.w||1);x.beginPath();q.pts.forEach(([px,py],i)=>{const X=ox+(px-x0)*sc,Y=oy+(py-y0)*sc;if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();}
+    x.font='700 96px Caveat,cursive';x.fillStyle='rgba(255,255,255,.055)';x.save();x.translate(14,Hh*.62);x.rotate(-.12);x.fillText('I love you',0,0);x.restore();}
   $$('#roll .th').forEach(cv=>{const k=+cv.dataset.k,src=PIECES_SRC[k];if(!src)return;const x=cv.getContext('2d');const polys=src.polys.filter(q=>!q.bg);
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of polys)for(const [px,py] of q.pts){if(px<x0)x0=px;if(py<y0)y0=py;if(px>x1)x1=px;if(py>y1)y1=py;}
     const pad=14,sc=Math.min((128-2*pad)/(x1-x0||1),(128-2*pad)/(y1-y0||1)),ox=(128-(x1-x0)*sc)/2,oy=(128-(y1-y0)*sc)/2;
