@@ -136,7 +136,15 @@ footer a{color:var(--muted)}
 #end .roll .bal-mini{width:118px;height:177px;overflow:hidden;filter:drop-shadow(0 0 8px rgba(255,255,255,.15))}
 #end .roll .bal-mini svg{display:block;width:100%;height:100%}
 #end .roll .kiss .role{margin-top:12px;text-align:left}#end .roll .kiss .role:first-child{margin-top:0}
-#end .roll .kiss .n{font:600 15px "Fredoka",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);line-height:1.35}
+#end .roll .kiss .n,#end .roll .side .n{font:600 15px "Fredoka",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);line-height:1.35}
+#end .roll .side{display:grid;gap:0 14px;align-items:center;margin-top:calc(26px*var(--g))}
+#end .roll .side.r{grid-template-columns:1fr 118px;text-align:right}#end .roll .side.l{grid-template-columns:118px 1fr;text-align:left}
+#end .roll .side .role{margin-top:12px;text-align:inherit}#end .roll .side .role:first-child{margin-top:0}#end .roll .side .as{text-align:inherit}
+#end .roll .dog{display:block;width:118px;height:150px;filter:drop-shadow(0 0 8px rgba(255,255,255,.15))}
+#end .roll .dog svg,#end .roll .tug svg{display:block;width:100%;height:100%}
+#end .roll .tug{width:min(100%,250px);height:110px;margin:10px auto 0}
+@keyframes crsnow{from{transform:translateY(-4px);opacity:0}15%{opacity:.8}to{transform:translateY(34px);opacity:0}}
+#end .roll .flake{animation:crsnow 4s linear infinite}
 #end .roll .kiss .as{text-align:left}
 #end .roll .pic{display:block;width:min(100%,300px);height:auto;margin:10px auto 4px;filter:drop-shadow(0 0 10px rgba(255,255,255,.18))}
 #end .roll p{margin:0}
@@ -400,7 +408,7 @@ html.show-open,html.show-open body{overflow:hidden}
   <p class="sub">Eight for eight</p>
   <div class="hand big">I love you.</div>
   <div class="credits" id="credits" aria-label="Credits"><canvas class="crbg" id="crbg" aria-hidden="true"></canvas><div class="roll" id="roll">
-    <p class="role">a <b>J</b> production</p><p class="as">in association with two dogs</p>
+    <p class="role">a <b>J</b> production</p><p class="as">in association with two dogs</p><div class="tug" id="crtug" aria-hidden="true"></div>
     <p class="role">good morning, Brandi</p><p class="title hand">Here is what happened this week.</p><p class="as">based on a true story</p>
     <div class="day"><canvas class="th" data-k="0" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 15</p><p class="what">the <b>star</b> on the tree</p><p class="as">then <b>Slide</b></p></div>
     <div class="day"><canvas class="th" data-k="1" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 16</p><p class="what">a letter to <b>Santa</b></p><p class="as">then <b>String lights</b></p></div>
@@ -413,8 +421,8 @@ html.show-open,html.show-open body{overflow:hidden}
     <p class="role">and every day, the same ending</p><p class="name end"><b>I love you</b></p>
     <p class="sect">cast</p>
     <div class="cr"><span class="r">starring</span><span class="n"><b>Brandi</b><small>as herself, only more so</small></span></div>
-    <div class="cr"><span class="r">also starring</span><span class="n"><b>Twig</b><small>as the very patient dog</small></span></div>
-    <div class="cr"><span class="r">and</span><span class="n"><b>Molly</b><small>as the other very patient dog</small></span></div>
+    <div class="side r"><div class="side-t"><p class="role">also starring</p><p class="n"><b>Twig</b></p><p class="as">as the very patient dog</p><p class="role">from</p><p class="n"><b>Santa Barbara</b></p><p class="as">listening for the car</p></div><canvas class="dog" id="crtwig" width="236" height="300" aria-hidden="true"></canvas></div>
+    <div class="side l"><div class="dog" id="crmolly" aria-hidden="true"></div><div class="side-t"><p class="role">and</p><p class="n"><b>Molly</b></p><p class="as">as the other very patient dog</p><p class="role">from</p><p class="n"><b>Minnesota</b></p><p class="as">watching the snow</p></div></div>
     <div class="cr"><span class="r">with</span><span class="n"><b>John</b><small>asleep by the window, dreaming of her</small></span></div>
     <div class="cr"><span class="r">and introducing</span><span class="n">the <b>Star</b><small>as itself</small></span></div>
     <div class="cr"><span class="r">featuring</span><span class="n">the <b>Mistletoe</b><small>as a terrible influence</small></span></div>
@@ -640,7 +648,7 @@ html.show-open,html.show-open body{overflow:hidden}
 <div id="balOv" aria-hidden="true"><button class="bal-x" type="button" id="balX">Close</button><div class="bal-wrap" id="balWrap"></div><p class="bal-cap" id="balCap">Up, up and away.</p></div>
 <div class="toast" id="toast"></div>
 
-<script src="advent/board.js?v=5"></script>
+<script src="advent/board.js?v=6"></script>
 <script src="advent/puzzles.js?v=8"></script>
 <script src="advent/cube.js?v=1" defer></script>
 <script src="advent/balloon.js?v=9" defer></script>
@@ -729,7 +737,7 @@ $('#john').addEventListener('click',()=>{if(S.eggs[7])return;const di=dayIndex()
   $('#john').classList.add('awake');$('#arm').setAttribute('opacity','1');toast('He is up. He is coming.',3000);foundEgg(7);});
 if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity','1');}
 /* Twig and Molly play tug: they pull back and forth, tails wag, and now and then Twig hops */
-(function(){const M=$('#molly'),T=$('#twig'),toy=$('#toy'),mt=$('#mtail'),tt=$('#ttail'),mh=$('#mhead'),th=$('#thead');if(!M||!T)return;
+function tugScene(root){const q=sel=>root.querySelector(sel);const M=q('#molly'),T=q('#twig'),toy=q('#toy'),mt=q('#mtail'),tt=q('#ttail'),mh=q('#mhead'),th=q('#thead');if(!M||!T)return;
   function pose(t){const pull=Math.sin(t*2.3)*2.4+Math.sin(t*5.1)*0.6,cyc=t%5.2,j=cyc<0.5?Math.sin(cyc/0.5*Math.PI)*5:0;
     const mx=184-pull,tx=230-pull;
     M.setAttribute('transform','translate('+mx.toFixed(2)+' 212)');T.setAttribute('transform','translate('+tx.toFixed(2)+' '+(212-j).toFixed(2)+') scale(-1 1)');
@@ -737,7 +745,8 @@ if(S.eggs[7]){$('#john').classList.add('awake');$('#arm').setAttribute('opacity'
     mt.setAttribute('transform','translate(-13 -15) rotate('+(Math.sin(t*13)*16).toFixed(1)+' 0 0)');tt.setAttribute('transform','rotate('+(Math.sin(t*15)*14).toFixed(1)+' -7.5 -10)');
     const a=[mx+21,212-17],b=[tx-15,212-j-13],sag=3-Math.abs(pull)*0.5;const d='M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' Q'+((a[0]+b[0])/2).toFixed(1)+' '+((a[1]+b[1])/2+sag).toFixed(1)+' '+b[0].toFixed(1)+' '+b[1].toFixed(1);toy.querySelectorAll('.rp').forEach(p=>p.setAttribute('d',d));const k1=toy.querySelector('.k1'),k2=toy.querySelector('.k2');k1.setAttribute('cx',a[0].toFixed(1));k1.setAttribute('cy',a[1].toFixed(1));k2.setAttribute('cx',b[0].toFixed(1));k2.setAttribute('cy',b[1].toFixed(1));}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){pose(0.7);return;}
-  (function step(ms){pose(ms/1000);requestAnimationFrame(step);})(0);})();
+  let raf=0;(function step(ms){pose(ms/1000);raf=requestAnimationFrame(step);})(0);return ()=>cancelAnimationFrame(raf);}
+tugScene($('#pups').parentNode);
 /* 7 draw a heart on the sky */
 (function(){const scene=$('#scene'),tc=$('#trail'),tx=tc.getContext('2d');let pts=[],drawing=false,fade=0;
   function sz(){const r=scene.getBoundingClientRect();tc.width=r.width*2;tc.height=r.height*2;tx.setTransform(2,0,0,2,0,0);}sz();addEventListener('resize',sz);
@@ -884,13 +893,13 @@ let thumbsDone=false;function paintThumbs(){const PIECES_SRC=window.TwigBoard&&w
     const sc=(Hh*.92)/(y1-y0||1),ox=W-(x1-x0)*sc*.66,oy=(Hh-(y1-y0)*sc)/2;x.lineCap='round';x.lineJoin='round';x.strokeStyle='rgba(150,180,235,.15)';
     for(const src of PIECES_SRC)for(const q of src.polys){if(q.bg)continue;x.lineWidth=1.6*(q.w||1);x.beginPath();q.pts.forEach(([px,py],i)=>{const X=ox+(px-x0)*sc,Y=oy+(py-y0)*sc;if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();}
     const pic=$('#crpic');if(pic){const q=pic.getContext('2d'),PW=pic.width,PH=pic.height,pad=30,sc2=Math.min((PW-2*pad)/(x1-x0||1),(PH-2*pad)/(y1-y0||1)),ox2=(PW-(x1-x0)*sc2)/2,oy2=(PH-(y1-y0)*sc2)/2;q.lineCap='round';q.lineJoin='round';
-      PIECES_SRC.forEach((src,k)=>{q.strokeStyle='hsl('+(280*(k+.5)/PIECES_SRC.length)+' 92% 70%)';for(const g of src.polys){if(g.bg)continue;q.lineWidth=4*(g.w||1);q.beginPath();g.pts.forEach(([px,py],i)=>{const X=ox2+(px-x0)*sc2,Y=oy2+(py-y0)*sc2;if(i)q.lineTo(X,Y);else q.moveTo(X,Y);});q.stroke();}});}
+      PIECES_SRC.forEach((src,k)=>{q.strokeStyle='hsl('+(280*(k+.5)/PIECES_SRC.length)+' 92% 70%)';for(const g of src.polys){if(g.bg)continue;q.lineWidth=2.4*(g.w||1);q.beginPath();g.pts.forEach(([px,py],i)=>{const X=ox2+(px-x0)*sc2,Y=oy2+(py-y0)*sc2;if(i)q.lineTo(X,Y);else q.moveTo(X,Y);});q.stroke();}});}
     x.font='700 96px Caveat,cursive';x.fillStyle='rgba(255,255,255,.055)';x.save();x.translate(14,Hh*.62);x.rotate(-.12);x.fillText('I love you',0,0);x.restore();}
   $$('#roll .th').forEach(cv=>{const k=+cv.dataset.k,src=PIECES_SRC[k];if(!src)return;const x=cv.getContext('2d');const polys=src.polys.filter(q=>!q.bg);
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of polys)for(const [px,py] of q.pts){if(px<x0)x0=px;if(py<y0)y0=py;if(px>x1)x1=px;if(py>y1)y1=py;}
     const pad=14,sc=Math.min((128-2*pad)/(x1-x0||1),(128-2*pad)/(y1-y0||1)),ox=(128-(x1-x0)*sc)/2,oy=(128-(y1-y0)*sc)/2;
     x.lineCap='round';x.lineJoin='round';const hue=280*(k+.5)/PIECES_SRC.length;x.strokeStyle='hsl('+hue+' 92% 70%)';
-    for(const q of polys){x.lineWidth=3.2*(q.w||1);x.beginPath();q.pts.forEach(([px,py],i)=>{const X=ox+(px-x0)*sc,Y=oy+(py-y0)*sc;if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();}});}
+    for(const q of polys){x.lineWidth=1.8*(q.w||1);x.beginPath();q.pts.forEach(([px,py],i)=>{const X=ox+(px-x0)*sc,Y=oy+(py-y0)*sc;if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();}});}
 /* the credits music: the songs in media/credits, in order, round again at the end; the mute button silences it */
 const SONGS=['media/credits/01-over-the-rainbow.mp3'];const SONG_SEC=289; /* the first song's length; the roll's spacing stretches a little so the credits last the song */let songI=-1;const song=$('#song');
 function playSong(){if(!S.sound||!SONGS.length)return;if(songI<0){songI=0;song.src=SONGS[0];}const p=song.play();if(p&&p.catch)p.catch(()=>{});}
@@ -904,7 +913,27 @@ function unmountBal(){if(crBal){crBal.destroy();crBal=null;}}
 /* the plane line says where the plane is now: 10:02 pm Pacific on Dec 22 is the landing */
 function planeNow(){const LAND=Date.UTC(2026,11,23,6,2),now=Date.now(),el=$('#planeNow');if(!el)return;
   el.textContent=now<LAND-5*3600e3?'the plane has not even taken off yet':now<LAND?'the plane is still in the air':now<LAND+26*3600e3?'the plane landed at 10:02':'the plane landed on Dec 22, at 10:02';}
-let creditsAnim=null;function rollCredits(){paintThumbs();mountBal();planeNow();playSong();const win=$('#credits'),roll=$('#roll');if(matchMedia('(prefers-reduced-motion: reduce)').matches){win.scrollTop=0;return;}
+/* little animated dogs beside their credits: Twig from his own drawing (head tilt, tail wag, blink), Molly drawn here, sitting in the snow (tail wag, ear flop, blink, breathing) */
+let dogRaf=0;const dogs=[];
+function dogTwig(cv){const P=window.TwigBoard&&window.TwigBoard.PIECES_SRC;if(!P)return null;const x=cv.getContext('2d');const d=2;cv.width=118*d;cv.height=150*d;x.setTransform(d,0,0,d,0,0);
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(p=>p.polys.forEach(q=>{if(q.bg)return;for(const [px,py] of q.pts){x0=Math.min(x0,px);y0=Math.min(y0,py);x1=Math.max(x1,px);y1=Math.max(y1,py);}}));
+  const pad=8,sc=Math.min((118-2*pad)/(x1-x0),(150-2*pad)/(y1-y0)),ox=(118-(x1-x0)*sc)/2,oy=(150-(y1-y0)*sc)/2;const M=(px,py)=>[ox+(px-x0)*sc,oy+(py-y0)*sc];
+  const NECK=M(640,1300),TAIL=M(1037,901);const isTail=q=>{let a=1e9,b=1e9,c=-1e9,e=-1e9;for(const [px,py] of q.pts){a=Math.min(a,px);b=Math.min(b,py);c=Math.max(c,px);e=Math.max(e,py);}return c-a>60||e-b>60;};
+  return function(t){x.clearRect(0,0,118,150);x.lineCap='round';x.lineJoin='round';const tilt=.06*Math.sin(t*1.1),bob=1.5*Math.sin(t*2.2),wag=.32*Math.sin(t*9),blink=(t%3.7)<.13;
+    P.forEach((p,k)=>{x.strokeStyle='hsl('+(280*(k+.5)/8)+' 92% 70%)';p.polys.forEach(q=>{if(q.bg)return;x.save();
+      if(k<=4){x.translate(NECK[0],NECK[1]+bob);x.rotate(tilt);x.translate(-NECK[0],-NECK[1]);}
+      if(k===6&&isTail(q)){x.translate(TAIL[0],TAIL[1]);x.rotate(wag);x.translate(-TAIL[0],-TAIL[1]);}
+      if(k===3&&blink){let ex=0,ey=0;for(const [px,py] of q.pts){const m=M(px,py);ex+=m[0];ey+=m[1];}ex/=q.pts.length;ey/=q.pts.length;x.translate(ex,ey);x.scale(1,.12);x.translate(-ex,-ey);}
+      x.lineWidth=1.2*(q.w||1);x.beginPath();q.pts.forEach(([px,py],i)=>{const m=M(px,py);if(i)x.lineTo(m[0],m[1]);else x.moveTo(m[0],m[1]);});x.stroke();x.restore();});});};}
+function dogMollySvg(el){const src=$('#molly');if(!src)return null;const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','-24 -40 52 46');
+  for(let i=0;i<9;i++){const c=document.createElementNS(ns,'circle');c.setAttribute('class','flake');c.setAttribute('cx',(-22+i*6.2).toFixed(1));c.setAttribute('cy',(-38+(i*7)%12).toFixed(1));c.setAttribute('r',(.5+(i%3)*.25).toFixed(2));c.setAttribute('fill','rgba(255,255,255,.8)');c.style.animationDelay=(-(i*1.7)%4).toFixed(1)+'s';svg.appendChild(c);}
+  const g=src.cloneNode(true);g.removeAttribute('id');g.setAttribute('transform','translate(-2 2)');svg.appendChild(g);const gr=document.createElementNS(ns,'path');gr.setAttribute('d','M-22 3.5 Q0 6 26 3.5');gr.setAttribute('fill','none');gr.setAttribute('stroke','rgba(255,255,255,.35)');gr.setAttribute('stroke-width','1');svg.appendChild(gr);el.appendChild(svg);
+  const mt=g.querySelector('#mtail'),mh=g.querySelector('#mhead');
+  return function(t){mt.setAttribute('transform','translate(-13 -15) rotate('+(Math.sin(t*9)*18).toFixed(1)+' 0 0)');mh.setAttribute('transform','translate(14 -21) rotate('+(Math.sin(t*1.3)*5).toFixed(1)+' -2 4)');};}
+function dogsStart(){if(dogRaf)return;dogs.length=0;const a=$('#crtwig'),b=$('#crmolly'),tg=$('#crtug');if(a){const f=dogTwig(a);if(f)dogs.push(f);}if(b){if(!b.__frame){const f=dogMollySvg(b);if(f)b.__frame=f;}if(b.__frame)dogs.push(b.__frame);}
+  if(tg&&!tg.firstChild&&$('#pups')){const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','156 164 104 52');svg.appendChild($('#pups').cloneNode(true));tg.appendChild(svg);tugStop=tugScene(svg);}const t0=performance.now();(function fr(){const t=(performance.now()-t0)/1000;dogs.forEach(f=>f(t));dogRaf=requestAnimationFrame(fr);})();}
+function dogsStop(){cancelAnimationFrame(dogRaf);dogRaf=0;if(tugStop){tugStop();tugStop=null;}const tg=$('#crtug');if(tg)tg.innerHTML='';}
+let creditsAnim=null;function rollCredits(){paintThumbs();mountBal();dogsStart();planeNow();playSong();const win=$('#credits'),roll=$('#roll');if(matchMedia('(prefers-reduced-motion: reduce)').matches){win.scrollTop=0;return;}
   if(creditsAnim)creditsAnim.cancel();roll.style.setProperty('--g',1);const H=win.clientHeight,R0=roll.scrollHeight;const need=SONG_SEC*60-H;if(R0<need){roll.style.setProperty('--g',2);const R2=roll.scrollHeight;roll.style.setProperty('--g',Math.min(2.6,1+(need-R0)/Math.max(1,R2-R0)));}const R=roll.scrollHeight,last=roll.querySelector('.last');const end=-(H+last.offsetTop+last.offsetHeight/2-H/2); /* the roll starts a full window below; hold with the last card centred */
   creditsAnim=roll.animate([{transform:'translateY(0)'},{transform:'translateY('+end+'px)'}],{duration:Math.max(8000,(R+H)/60*1000),easing:'linear',fill:'forwards'});creditsPx=-end;}
 /* a finger slide scrubs the roll (up is forward); on release it rolls on from there. A tap pauses and resumes, or rolls again once it has ended. */
@@ -920,7 +949,7 @@ $('#creditsBtn').addEventListener('click',()=>{$('#end').classList.add('on');set
 for(let k=0;k<8;k++)if(S.solved[k]&&board.state(k)==='closed')setTimeout(()=>board.openDoor(k),800+k*300);
 if(board.finaleDone()){$('#boardRow').style.display='';}
 $('#again').addEventListener('click',()=>{unlockSong();board.replayFinale();});
-$$('[data-close]').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.overlay');o.classList.remove('on');if(o.id==='end'){stopSong();unmountBal();}}));
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>{const o=b.closest('.overlay');o.classList.remove('on');if(o.id==='end'){stopSong();unmountBal();dogsStop();}}));
 /* ---------- hints ---------- */
 $('#hintBtn').addEventListener('click',()=>{renderHints();$('#hintOv').classList.add('on');});
 function renderHints(){const di=dayIndex();const now=Date.now();$('#hintList').innerHTML=EGGS.map((e,k)=>{const st=doorState(k);let s='<li><b>Door '+(k+1)+' · '+DATES[k]+'</b>';
