@@ -150,6 +150,13 @@ footer a{color:var(--muted)}
 #end .roll p{margin:0}
 #end .roll .role{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:calc(26px*var(--g))}
 #end .roll .title{font-size:40px;color:var(--gold);line-height:1;margin-top:4px}
+#end .roll .title.top{font-size:34px;color:var(--ink);line-height:1.05;margin-top:0;padding:0 18px}#end .roll .title.top b{color:var(--gold)}
+/* the eight little doors under the title: each opens in turn, a glow behind it, and shuts again */
+#end .roll .mdoors{display:grid;grid-template-columns:repeat(8,26px);gap:5px;justify-content:center;margin:14px auto 0;perspective:300px}
+#end .roll .md{position:relative;aspect-ratio:.86;border-radius:5px;background:radial-gradient(circle at 50% 45%,rgba(255,220,130,.9),rgba(255,200,90,.15) 70%);transform-style:preserve-3d}
+#end .roll .md .lf{position:absolute;inset:0;border-radius:5px;background:linear-gradient(160deg,#b3243f,#7a1430);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);display:grid;place-items:center;font:600 9px/1 Fredoka,sans-serif;color:rgba(255,235,200,.9);transform-origin:left center;backface-visibility:hidden;animation:crdoor 9.6s calc(var(--k)*1.1s) ease-in-out infinite}
+@keyframes crdoor{0%,6%{transform:rotateY(0)}12%,20%{transform:rotateY(-112deg)}26%,100%{transform:rotateY(0)}}
+@media (prefers-reduced-motion: reduce){#end .roll .md .lf{animation:none}}
 #end .roll .name{font-size:24px;font-weight:700;color:var(--ink);line-height:1.2;margin-top:4px}
 #end .roll .as{font-size:14px;color:var(--muted);margin-top:2px}
 #end .roll .door{font-size:15px;color:var(--ink);margin-top:8px}
@@ -408,6 +415,7 @@ html.show-open,html.show-open body{overflow:hidden}
   <p class="sub">Eight for eight</p>
   <div class="hand big">I love you.</div>
   <div class="credits" id="credits" aria-label="Credits"><canvas class="crbg" id="crbg" aria-hidden="true"></canvas><div class="roll" id="roll">
+    <p class="title hand top">An Advent-Like Calendar, <b>Just for You</b></p><div class="mdoors" aria-hidden="true"><span class="md" style="--k:0"><span class="lf">15</span></span><span class="md" style="--k:1"><span class="lf">16</span></span><span class="md" style="--k:2"><span class="lf">17</span></span><span class="md" style="--k:3"><span class="lf">18</span></span><span class="md" style="--k:4"><span class="lf">19</span></span><span class="md" style="--k:5"><span class="lf">20</span></span><span class="md" style="--k:6"><span class="lf">21</span></span><span class="md" style="--k:7"><span class="lf">22</span></span></div>
     <p class="role">a <b>J</b> production</p><p class="as">in association with two dogs</p><div class="tug" id="crtug" aria-hidden="true"></div>
     <p class="role">good morning, Brandi</p><p class="title hand">Here is what happened this week.</p><p class="as">based on a true story</p>
     <div class="day"><canvas class="th" data-k="0" width="128" height="128" aria-hidden="true"></canvas><p class="role">Dec 15</p><p class="what">the <b>star</b> on the tree</p><p class="as">then <b>Slide</b></p></div>
@@ -900,12 +908,16 @@ let thumbsDone=false;function paintThumbs(){const PIECES_SRC=window.TwigBoard&&w
     for(const q of polys){x.lineWidth=1.8*(q.w||1);x.beginPath();q.pts.forEach(([px,py],i)=>{const X=ox+(px-x0)*sc,Y=oy+(py-y0)*sc;if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();}});}
 /* the credits music: the songs in media/credits, in order, round again at the end; the mute button silences it */
 const SONGS=['media/credits/01-over-the-rainbow.mp3'];const SONG_SEC=289; /* the first song's length; the roll's spacing stretches a little so the credits last the song */let songI=-1;const song=$('#song');
-function playSong(){if(!S.sound||!SONGS.length)return;if(songI<0){songI=0;song.src=SONGS[0];}const p=song.play();if(p&&p.catch)p.catch(()=>{});}
+/* playSong(fromTop,cb): fromTop rewinds to the first song's start (a new roll); cb runs once the song is really playing, or after four seconds if it never does (sound off, blocked, slow network) so the roll starts with the music, not ahead of it */
+function playSong(fromTop,cb){if(!S.sound||!SONGS.length){if(cb)cb();return;}if(songI<0||fromTop&&songI!==0){songI=0;song.src=SONGS[0];}if(fromTop){try{song.currentTime=0;}catch(x){}}
+  let done=false;const go=()=>{if(done)return;done=true;song.removeEventListener('playing',go);if(cb)cb();};if(cb){song.addEventListener('playing',go);setTimeout(go,4000);}
+  const p=song.play();if(p&&p.then)p.then(go,()=>{if(song.paused)go();});}
+if(S.solved.every(x=>x))song.preload='auto'; /* the calendar is done: fetch the song now, so the credits do not wait for it */
 song.addEventListener('ended',()=>{songI=(songI+1)%SONGS.length;song.src=SONGS[songI];song.play().catch(()=>{});});
 function stopSong(){song.pause();}
 /* phones only play sound from a tap: a silent play inside the last door's tap unlocks the element, so the finale can start the song on its own later */
-function unlockSong(){if(!S.sound||songI>=0||!SONGS.length)return;songI=0;song.src=SONGS[0];song.muted=true;const p=song.play();if(p&&p.then)p.then(()=>{song.pause();song.currentTime=0;song.muted=false;}).catch(()=>{song.muted=false;});}
-$('#mute').addEventListener('click',()=>{if(!S.sound)stopSong();else if($('#end').classList.contains('on'))playSong();});
+function unlockSong(){if(!S.sound||songI>=0||!SONGS.length)return;songI=0;song.preload='auto';song.src=SONGS[0];song.muted=true;const p=song.play();if(p&&p.then)p.then(()=>{song.pause();song.currentTime=0;song.muted=false;}).catch(()=>{song.muted=false;});}
+$('#mute').addEventListener('click',()=>{if(!S.sound)stopSong();else if($('#end').classList.contains('on'))playSong(false);});
 let crBal=null;function mountBal(){const el=$('#crbal');if(crBal||!el||!window.Balloon)return;crBal=Balloon.mount(el,{fireAt:2600,awayAt:9e8});}
 function unmountBal(){if(crBal){crBal.destroy();crBal=null;}}
 /* the plane line says where the plane is now: 10:02 pm Pacific on Dec 22 is the landing */
@@ -936,12 +948,13 @@ function dogMollySvg(el){const src=$('#molly');if(!src)return null;const ns='htt
 function dogsStart(){if(dogRaf)return;dogs.length=0;const a=$('#crtwig'),b=$('#crmolly'),tg=$('#crtug'),pc=$('#crpic');if(a){if(!a.__frame){const f=dogTwigSvg(a);if(f)a.__frame=f;}if(a.__frame)dogs.push(a.__frame);}if(pc){const f=dogTwig(pc,{w:320,h:260,lw:2.2,pad:14});if(f)dogs.push(f);}if(b){if(!b.__frame){const f=dogMollySvg(b);if(f)b.__frame=f;}if(b.__frame)dogs.push(b.__frame);}
   if(tg&&!tg.firstChild&&$('#pups')){const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','156 164 104 52');svg.appendChild($('#pups').cloneNode(true));tg.appendChild(svg);tugStop=tugScene(svg);}const t0=performance.now();(function fr(){const t=(performance.now()-t0)/1000;dogs.forEach(f=>f(t));dogRaf=requestAnimationFrame(fr);})();}
 function dogsStop(){cancelAnimationFrame(dogRaf);dogRaf=0;if(tugStop){tugStop();tugStop=null;}const tg=$('#crtug');if(tg)tg.innerHTML='';}
-let creditsAnim=null;function rollCredits(){paintThumbs();mountBal();dogsStart();planeNow();playSong();const win=$('#credits'),roll=$('#roll');if(matchMedia('(prefers-reduced-motion: reduce)').matches){win.scrollTop=0;return;}
+let creditsAnim=null;function rollCredits(){paintThumbs();mountBal();dogsStart();planeNow();const win=$('#credits'),roll=$('#roll');if(matchMedia('(prefers-reduced-motion: reduce)').matches){win.scrollTop=0;playSong(true);return;}
   if(creditsAnim)creditsAnim.cancel();roll.style.setProperty('--g',1);const H=win.clientHeight,R0=roll.scrollHeight;const need=SONG_SEC*60-H;if(R0<need){roll.style.setProperty('--g',2);const R2=roll.scrollHeight;roll.style.setProperty('--g',Math.min(2.6,1+(need-R0)/Math.max(1,R2-R0)));}const R=roll.scrollHeight,last=roll.querySelector('.last');const end=-(H+last.offsetTop+last.offsetHeight/2-H/2); /* the roll starts a full window below; hold with the last card centred */
-  creditsAnim=roll.animate([{transform:'translateY(0)'},{transform:'translateY('+end+'px)'}],{duration:Math.max(8000,(R+H)/60*1000),easing:'linear',fill:'forwards'});creditsPx=-end;}
+  const anim=creditsAnim=roll.animate([{transform:'translateY(0)'},{transform:'translateY('+end+'px)'}],{duration:Math.max(8000,(R+H)/60*1000),easing:'linear',fill:'forwards'});creditsPx=-end;
+  anim.pause();playSong(true,()=>{if(creditsAnim===anim&&anim.playState==='paused'&&!drag)anim.play();}); /* the roll waits at the top until the song is playing */}
 /* a finger slide scrubs the roll (up is forward); on release it rolls on from there. A tap pauses and resumes, or rolls again once it has ended. */
 let creditsPx=1,drag=null;const cw=$('#credits');
-cw.addEventListener('pointerdown',e=>{if(song.paused)playSong();if(!creditsAnim||!e.isPrimary)return;const T=creditsAnim.effect.getTiming().duration;drag={id:e.pointerId,y:e.clientY,t:Math.min(T,creditsAnim.currentTime||0),moved:false,was:creditsAnim.playState};creditsAnim.pause();try{cw.setPointerCapture(e.pointerId);}catch(x){}});
+cw.addEventListener('pointerdown',e=>{if(song.paused&&songI>=0)playSong(false);if(!creditsAnim||!e.isPrimary)return;const T=creditsAnim.effect.getTiming().duration;drag={id:e.pointerId,y:e.clientY,t:Math.min(T,creditsAnim.currentTime||0),moved:false,was:creditsAnim.playState};creditsAnim.pause();try{cw.setPointerCapture(e.pointerId);}catch(x){}});
 cw.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!creditsAnim)return;const dy=e.clientY-drag.y;if(Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;const T=creditsAnim.effect.getTiming().duration;creditsAnim.currentTime=Math.max(0,Math.min(T,drag.t-dy*T/creditsPx));});
 function dragEnd(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!creditsAnim)return;const T=creditsAnim.effect.getTiming().duration,t=creditsAnim.currentTime||0;
   if(d.moved){if(t<T)creditsAnim.play();return;}
