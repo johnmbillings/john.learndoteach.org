@@ -126,13 +126,15 @@ footer a{color:var(--muted)}
 #end .credits{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;height:min(56vh,440px);margin:4px -14px 10px;overflow:hidden;background:#05061a;border-top:1px solid var(--line);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);cursor:pointer}
 #end .crbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #end .roll{position:absolute;left:0;right:0;top:100%;padding:0 18px;will-change:transform}
-#end .roll .cr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start;margin-top:9px;text-align:left}
+#end .roll{--g:1}
+#end .roll .cr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start;margin-top:calc(9px*var(--g));text-align:left}
 #end .roll .cr .r{text-align:right;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-top:4px;line-height:1.3}
 #end .roll .cr .n{font:600 15px "Fredoka",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);line-height:1.35}
 #end .roll .cr .n small{display:block;font:400 11.5px "Nunito",sans-serif;letter-spacing:0;text-transform:none;color:var(--muted);margin-top:-1px}
 #end .roll .sect+.cr{margin-top:14px}
+#end .roll .pic{display:block;width:min(100%,300px);height:auto;margin:10px auto 4px;filter:drop-shadow(0 0 10px rgba(255,255,255,.18))}
 #end .roll p{margin:0}
-#end .roll .role{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:26px}
+#end .roll .role{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:calc(26px*var(--g))}
 #end .roll .title{font-size:40px;color:var(--gold);line-height:1;margin-top:4px}
 #end .roll .name{font-size:24px;font-weight:700;color:var(--ink);line-height:1.2;margin-top:4px}
 #end .roll .as{font-size:14px;color:var(--muted);margin-top:2px}
@@ -141,8 +143,8 @@ footer a{color:var(--muted)}
 #end .roll .end{font-size:46px;font-family:"Caveat",cursive;margin:4px 0 8px}
 #end .roll .last{font-size:62px;font-family:"Caveat",cursive;margin:14px 0 40px;letter-spacing:.02em}
 #end .roll .fin{font-size:46px;font-family:"Caveat",cursive;margin:4px 0 36px}
-#end .roll .sect{font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin:44px auto 2px;padding-top:12px;width:120px;border-top:1px solid rgba(255,207,92,.35)}
-#end .roll .day{margin-top:22px}
+#end .roll .sect{font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin:calc(44px*var(--g)) auto 2px;padding:12px 10px 0;display:table;width:auto;min-width:120px;border-top:1px solid rgba(255,207,92,.35)}
+#end .roll .day{margin-top:calc(22px*var(--g))}
 #end .roll .day .role{margin-top:4px}
 #end .roll .th{display:block;width:64px;height:64px;margin:0 auto;filter:drop-shadow(0 0 6px rgba(255,255,255,.18))}
 #end .roll .what{font-size:17px;color:var(--ink);margin-top:2px}
@@ -410,6 +412,40 @@ html.show-open,html.show-open body{overflow:hidden}
     <div class="cr"><span class="r">and introducing</span><span class="n">the <b>Star</b><small>as itself</small></span></div>
     <div class="cr"><span class="r">featuring</span><span class="n">the <b>Mistletoe</b><small>as a terrible influence</small></span></div>
     <div class="cr"><span class="r">special appearance</span><span class="n"><b>Santa</b><small>did not read the letter, got the gist</small></span></div>
+    <p class="sect">in order of appearance</p>
+    <div class="cr"><span class="r">Dec 15</span><span class="n">the <b>Star</b><small>top of the tree, waiting to be wished on</small></span></div>
+    <div class="cr"><span class="r">Dec 16</span><span class="n">the <b>Letter</b><small>to Santa, one word that mattered</small></span></div>
+    <div class="cr"><span class="r">Dec 17</span><span class="n">the <b>Countdown</b><small>held for three whole seconds</small></span></div>
+    <div class="cr"><span class="r">Dec 18</span><span class="n">the <b>Snowflake</b><small>gold, the only one that counted</small></span></div>
+    <div class="cr"><span class="r">Dec 19</span><span class="n">the <b>Ornaments</b><small>in rainbow order, finally</small></span></div>
+    <div class="cr"><span class="r">Dec 20</span><span class="n">the <b>Mistletoe</b><small>at the very bottom, as always</small></span></div>
+    <div class="cr"><span class="r">Dec 21</span><span class="n">the <b>Heart</b><small>drawn on the sky by Brandi</small></span></div>
+    <div class="cr"><span class="r">Dec 22</span><span class="n"><b>Sleeping John</b><small>woken, no acting required</small></span></div>
+    <p class="sect">the drawing unit</p>
+    <p class="role">the picture, assembled</p><p class="pic-wrap"><canvas class="pic" id="crpic" width="640" height="520" aria-hidden="true"></canvas></p><p class="as">one line drawing of <b>Twig</b>, in eight threads</p>
+    <div class="cr"><span class="r">thread one</span><span class="n"><b>left ear</b><small>colour: red, leaning orange</small></span></div>
+    <div class="cr"><span class="r">thread two</span><span class="n"><b>right ear</b><small>colour: orange</small></span></div>
+    <div class="cr"><span class="r">thread three</span><span class="n"><b>the head</b><small>colour: yellow, leaning green</small></span></div>
+    <div class="cr"><span class="r">thread four</span><span class="n"><b>the eyes</b><small>colour: green</small></span></div>
+    <div class="cr"><span class="r">thread five</span><span class="n"><b>the nose</b><small>colour: teal</small></span></div>
+    <div class="cr"><span class="r">thread six</span><span class="n"><b>the sweater</b><small>colour: sky blue</small></span></div>
+    <div class="cr"><span class="r">thread seven</span><span class="n"><b>the pattern and the tail</b><small>colour: blue, leaning violet</small></span></div>
+    <div class="cr"><span class="r">thread eight</span><span class="n"><b>the legs</b><small>colour: violet</small></span></div>
+    <div class="cr"><span class="r">line drawing</span><span class="n"><b>John</b><small>one continuous mistake, corrected eight times</small></span></div>
+    <div class="cr"><span class="r">colour grading</span><span class="n">a <b>rainbow</b><small>dark mode only</small></span></div>
+    <div class="cr"><span class="r">the snap</span><span class="n">one <b>wooden click</b><small>when a thread seats</small></span></div>
+    <p class="sect">the puzzle department</p>
+    <div class="cr"><span class="r">Slide</span><span class="n"><b>fifteen tiles, one gap</b><small>solved with the gap</small></span></div>
+    <div class="cr"><span class="r">String lights</span><span class="n"><b>every bulb lit</b><small>solved with a short circuit</small></span></div>
+    <div class="cr"><span class="r">Little sudoku</span><span class="n"><b>four by four</b><small>solved with a pencil</small></span></div>
+    <div class="cr"><span class="r">Memory</span><span class="n"><b>pairs, face down</b><small>solved with a very good memory</small></span></div>
+    <div class="cr"><span class="r">Crossword</span><span class="n"><b>clues about us</b><small>solved with a dictionary, unopened</small></span></div>
+    <div class="cr"><span class="r">Word search</span><span class="n"><b>hidden words</b><small>solved with a magnifying glass</small></span></div>
+    <div class="cr"><span class="r">Pocket cube</span><span class="n"><b>two by two</b><small>solved with patience</small></span></div>
+    <div class="cr"><span class="r">Mad lib</span><span class="n"><b>eight blanks</b><small>solved with your words</small></span></div>
+    <div class="cr"><span class="r">difficulty consultant</span><span class="n"><b>Twig</b><small>wanted them harder</small></span></div>
+    <div class="cr"><span class="r">hint department</span><span class="n"><b>John</b><small>a nudge a day, no more</small></span></div>
+    <div class="cr"><span class="r">quality control</span><span class="n"><b>Brandi</b><small>eight for eight</small></span></div>
     <p class="sect">crew</p>
     <div class="cr"><span class="r">directed by</span><span class="n">a man with a <b>10:02</b> landing</span></div>
     <div class="cr"><span class="r">screenplay</span><span class="n"><b>Twig</b><small>typing by John</small></span></div>
@@ -419,22 +455,159 @@ html.show-open,html.show-open body{overflow:hidden}
     <div class="cr"><span class="r">stunts</span><span class="n"><b>Twig</b><small>who did not consent</small></span></div>
     <div class="cr"><span class="r">sound</span><span class="n"><b>snoring</b><small>fanfare by eight tiny trumpets</small></span></div>
     <div class="cr"><span class="r">catering</span><span class="n"><b>steak</b><small>medium rare</small></span></div>
+    <div class="cr"><span class="r">craft services</span><span class="n">the <b>fridge</b><small>at two in the morning</small></span></div>
     <div class="cr"><span class="r">location scouting</span><span class="n">the <b>couch</b></span></div>
+    <div class="cr"><span class="r">set decoration</span><span class="n"><b>string lights</b><small>one bulb out, on purpose</small></span></div>
+    <div class="cr"><span class="r">props</span><span class="n">one <b>beanie</b><small>with a white star</small></span></div>
     <div class="cr"><span class="r">continuity</span><span class="n"><b>nobody</b><small>mistakes are canon</small></span></div>
     <div class="cr"><span class="r">special effects</span><span class="n">eight <b>rainbow threads</b><small>one line drawing of Twig</small></span></div>
+    <div class="cr"><span class="r">visual effects</span><span class="n"><b>hearts</b><small>one hundred and sixty a burst</small></span></div>
+    <div class="cr"><span class="r">more visual effects</span><span class="n"><b>stars</b><small>as many as fit</small></span></div>
+    <div class="cr"><span class="r">the gold</span><span class="n"><b>one shade</b><small>used sparingly, except here</small></span></div>
+    <div class="cr"><span class="r">typography</span><span class="n"><b>Nunito</b>, <b>Fredoka</b>, <b>Caveat</b><small>the handwriting is the last one</small></span></div>
+    <div class="cr"><span class="r">transportation</span><span class="n">a <b>plane</b><small>eventually</small></span></div>
+    <div class="cr"><span class="r">weather</span><span class="n"><b>Minnesota</b><small>provided at no charge</small></span></div>
+    <div class="cr"><span class="r">legal</span><span class="n"><b>Brandi</b><small>please do not sue us</small></span></div>
+    <p class="sect">assistants</p>
     <div class="cr"><span class="r">assistant to Ms. Brandi</span><span class="n"><b>Twig</b></span></div>
     <div class="cr"><span class="r">assistant to Mr. Twig</span><span class="n"><b>John</b></span></div>
     <div class="cr"><span class="r">assistant to Mr. John</span><span class="n"><b>nobody</b><small>he is on his own</small></span></div>
-    <div class="cr"><span class="r">legal</span><span class="n"><b>Brandi</b><small>please do not sue us</small></span></div>
+    <div class="cr"><span class="r">second assistant to Mr. Twig</span><span class="n">a <b>squeaky toy</b></span></div>
+    <div class="cr"><span class="r">assistant to the Star</span><span class="n">a <b>stepladder</b></span></div>
+    <div class="cr"><span class="r">assistant to the Mistletoe</span><span class="n"><b>vacant</b><small>no one would take the job</small></span></div>
+    <div class="cr"><span class="r">assistant to the Snowflake</span><span class="n"><b>gravity</b></span></div>
+    <div class="cr"><span class="r">assistant to the Countdown</span><span class="n"><b>time</b><small>itself</small></span></div>
+    <div class="cr"><span class="r">assistant to the Ornaments</span><span class="n">a <b>prism</b><small>for the order</small></span></div>
+    <div class="cr"><span class="r">assistant to the Heart</span><span class="n">your <b>finger</b></span></div>
+    <div class="cr"><span class="r">assistant to Sleeping John</span><span class="n">an <b>alarm</b><small>ignored</small></span></div>
+    <div class="cr"><span class="r">assistant to the assistants</span><span class="n"><b>Twig</b><small>again</small></span></div>
+    <p class="sect">the Minnesota unit</p>
+    <div class="cr"><span class="r">unit manager</span><span class="n">the <b>snow</b></span></div>
+    <div class="cr"><span class="r">set</span><span class="n">the <b>window</b><small>John asleep against it</small></span></div>
+    <div class="cr"><span class="r">lighting</span><span class="n"><b>four in the afternoon</b><small>dark by then</small></span></div>
+    <div class="cr"><span class="r">wardrobe</span><span class="n"><b>layers</b></span></div>
+    <div class="cr"><span class="r">dog wrangler</span><span class="n"><b>Twig</b><small>wrangled himself</small></span></div>
+    <p class="sect">the Santa Barbara unit</p>
+    <div class="cr"><span class="r">unit manager</span><span class="n">the <b>sun</b></span></div>
+    <div class="cr"><span class="r">set</span><span class="n"><b>wherever you are</b></span></div>
+    <div class="cr"><span class="r">lighting</span><span class="n"><b>golden hour</b><small>all of them</small></span></div>
+    <div class="cr"><span class="r">wardrobe</span><span class="n"><b>no layers</b></span></div>
+    <div class="cr"><span class="r">lead</span><span class="n"><b>Brandi</b><small>every scene</small></span></div>
+    <p class="sect">music</p>
+    <div class="cr"><span class="r">Somewhere Over the Rainbow</span><span class="n"><b>Israel Kamakawiwoʻole</b><small>with What a Wonderful World</small></span></div>
+    <div class="cr"><span class="r">fanfare</span><span class="n"><b>eight tiny trumpets</b></span></div>
+    <div class="cr"><span class="r">the chime</span><span class="n"><b>two notes</b><small>when an egg is found</small></span></div>
+    <div class="cr"><span class="r">the snap</span><span class="n"><b>one</b><small>when a thread seats</small></span></div>
+    <div class="cr"><span class="r">soundtrack available</span><span class="n"><b>here</b><small>and only here</small></span></div>
+    <p class="sect">by the numbers</p>
+    <div class="cr"><span class="r">doors</span><span class="n"><b>eight</b></span></div>
+    <div class="cr"><span class="r">puzzles</span><span class="n"><b>eight</b></span></div>
+    <div class="cr"><span class="r">threads</span><span class="n"><b>eight</b></span></div>
+    <div class="cr"><span class="r">dogs</span><span class="n"><b>one</b><small>two ears, one nose, one tail</small></span></div>
+    <div class="cr"><span class="r">nights</span><span class="n"><b>eight</b><small>counted twice, to be sure</small></span></div>
+    <div class="cr"><span class="r">landings</span><span class="n"><b>one</b><small>10:02</small></span></div>
+    <div class="cr"><span class="r">complaints from the dog</span><span class="n"><b>none</b><small>unverified</small></span></div>
+    <div class="cr"><span class="r">hearts</span><span class="n"><b>too many to count</b></span></div>
     <p class="sect">filmed on location</p>
     <div class="cr"><span class="r">snow</span><span class="n"><b>Minnesota</b></span></div>
     <div class="cr"><span class="r">warmth</span><span class="n"><b>Santa Barbara</b></span></div>
-    <div class="cr"><span class="r">hearts</span><span class="n"><b>too many to count</b></span></div>
+    <div class="cr"><span class="r">and the air</span><span class="n"><b>between them</b></span></div>
     <div class="cr"><span class="r">running time</span><span class="n"><b>eight days</b><small>no intermission</small></span></div>
     <div class="cr"><span class="r">rated</span><span class="n"><b>L</b><small>for Love, mild dog</small></span></div>
+    <div class="cr"><span class="r">presented in</span><span class="n"><b>rainbow</b><small>where available</small></span></div>
+    <div class="cr"><span class="r">formatted</span><span class="n">to fit <b>your phone</b></span></div>
+    <p class="sect">notices</p>
     <p class="role">no dogs were harmed in the making of this calendar</p><p class="as">one was mildly inconvenienced</p>
     <p class="role">any resemblance to actual persons</p><p class="as">is entirely the point</p>
-    <p class="role">the producers wish to thank</p><p class="as">Santa, the people of Minnesota, the 10:02 to Santa Barbara, and <b>you</b></p>
+    <p class="role">no part of this calendar may be reproduced</p><p class="as">without a dog</p>
+    <p class="role">the characters and events depicted are real</p><p class="as">especially the dog</p>
+    <p class="role">this calendar contains</p><p class="as">eight doors, one drawing, no spoilers, some snoring</p>
+    <p class="sect">the door department</p>
+    <div class="cr"><span class="r">door one</span><span class="n"><b>Brandi</b><small>opened by</small></span></div>
+    <div class="cr"><span class="r">door two</span><span class="n"><b>Brandi</b><small>opened by</small></span></div>
+    <div class="cr"><span class="r">door three</span><span class="n"><b>Brandi</b><small>opened by</small></span></div>
+    <div class="cr"><span class="r">door four</span><span class="n"><b>Brandi</b><small>opened by</small></span></div>
+    <div class="cr"><span class="r">door five</span><span class="n"><b>Brandi</b><small>opened by</small></span></div>
+    <div class="cr"><span class="r">door six</span><span class="n"><b>Brandi</b><small>opened by</small></span></div>
+    <div class="cr"><span class="r">door seven</span><span class="n"><b>Brandi</b><small>opened by</small></span></div>
+    <div class="cr"><span class="r">door eight</span><span class="n"><b>Brandi</b><small>opened by</small></span></div>
+    <div class="cr"><span class="r">hinges</span><span class="n"><b>your thumb</b></span></div>
+    <div class="cr"><span class="r">locks</span><span class="n"><b>midnight</b><small>Pacific</small></span></div>
+    <div class="cr"><span class="r">keys</span><span class="n"><b>eight eggs</b><small>hidden on the page</small></span></div>
+    <p class="sect">the egg department</p>
+    <div class="cr"><span class="r">the star</span><span class="n">hidden in <b>plain sight</b></span></div>
+    <div class="cr"><span class="r">the word</span><span class="n">hidden in a <b>letter</b><small>to Santa</small></span></div>
+    <div class="cr"><span class="r">three seconds</span><span class="n">hidden in a <b>countdown</b></span></div>
+    <div class="cr"><span class="r">one gold flake</span><span class="n">hidden among <b>white ones</b></span></div>
+    <div class="cr"><span class="r">an order</span><span class="n">hidden in a <b>rainbow</b></span></div>
+    <div class="cr"><span class="r">the mistletoe</span><span class="n">hidden at the <b>bottom</b><small>where it always is</small></span></div>
+    <div class="cr"><span class="r">a heart</span><span class="n">hidden in your <b>finger</b></span></div>
+    <div class="cr"><span class="r">John</span><span class="n">hidden in a <b>dream</b></span></div>
+    <p class="sect">the stars department</p>
+    <div class="cr"><span class="r">first star</span><span class="n"><b>the Star</b><small>top of the tree</small></span></div>
+    <div class="cr"><span class="r">second star</span><span class="n"><b>background</b></span></div>
+    <div class="cr"><span class="r">third star</span><span class="n"><b>background</b></span></div>
+    <div class="cr"><span class="r">all other stars</span><span class="n"><b>background</b><small>they were wonderful</small></span></div>
+    <div class="cr"><span class="r">shooting stars</span><span class="n"><b>none</b><small>budget</small></span></div>
+    <div class="cr"><span class="r">star on the beanie</span><span class="n"><b>white</b><small>one</small></span></div>
+    <p class="sect">the hearts department</p>
+    <div class="cr"><span class="r">hearts per burst</span><span class="n"><b>160</b></span></div>
+    <div class="cr"><span class="r">hearts per dream</span><span class="n"><b>all of them</b></span></div>
+    <div class="cr"><span class="r">hearts drawn on the sky</span><span class="n"><b>one</b><small>by Brandi</small></span></div>
+    <div class="cr"><span class="r">hearts lost</span><span class="n"><b>none</b></span></div>
+    <div class="cr"><span class="r">hearts, total</span><span class="n"><b>too many to count</b><small>we tried</small></span></div>
+    <p class="sect">the dream sequence</p>
+    <div class="cr"><span class="r">dreamt by</span><span class="n"><b>John</b></span></div>
+    <div class="cr"><span class="r">starring</span><span class="n"><b>Brandi</b></span></div>
+    <div class="cr"><span class="r">running time</span><span class="n"><b>all night</b></span></div>
+    <div class="cr"><span class="r">hearts per minute</span><span class="n"><b>160</b><small>sustained</small></span></div>
+    <div class="cr"><span class="r">woken by</span><span class="n"><b>Brandi</b><small>Dec 22, on schedule</small></span></div>
+    <p class="sect">wardrobe</p>
+    <div class="cr"><span class="r">Twig</span><span class="n">the <b>sweater</b><small>with the pattern</small></span></div>
+    <div class="cr"><span class="r">John</span><span class="n">the <b>beanie</b><small>and the green sweatshirt</small></span></div>
+    <div class="cr"><span class="r">Brandi</span><span class="n"><b>her own</b><small>no notes</small></span></div>
+    <div class="cr"><span class="r">the Star</span><span class="n"><b>gold</b></span></div>
+    <div class="cr"><span class="r">the Snowflake</span><span class="n"><b>gold</b><small>also</small></span></div>
+    <p class="sect">the dog's contract</p>
+    <div class="cr"><span class="r">clause one</span><span class="n"><b>top billing</b><small>or nothing</small></span></div>
+    <div class="cr"><span class="r">clause two</span><span class="n"><b>no stunts</b><small>ignored</small></span></div>
+    <div class="cr"><span class="r">clause three</span><span class="n">the <b>sweater</b> stays</span></div>
+    <div class="cr"><span class="r">clause four</span><span class="n"><b>steak</b><small>medium rare, see catering</small></span></div>
+    <div class="cr"><span class="r">clause five</span><span class="n">credit as <b>very patient</b></span></div>
+    <div class="cr"><span class="r">clause six</span><span class="n">a <b>thread</b> of his own<small>make it eight</small></span></div>
+    <div class="cr"><span class="r">clause seven</span><span class="n">the <b>last word</b></span></div>
+    <div class="cr"><span class="r">clause eight</span><span class="n"><b>hi</b></span></div>
+    <p class="sect">outtakes</p>
+    <div class="cr"><span class="r">take one</span><span class="n">the <b>letter B</b><small>briefly opened the wrong thing</small></span></div>
+    <div class="cr"><span class="r">take two</span><span class="n">the <b>credits</b><small>stopped at the hearts</small></span></div>
+    <div class="cr"><span class="r">take three</span><span class="n">a <b>door</b><small>closed before it could be read</small></span></div>
+    <div class="cr"><span class="r">take four</span><span class="n">a <b>reload</b><small>ate the ending</small></span></div>
+    <div class="cr"><span class="r">take five</span><span class="n">all of it<small>fixed before you noticed, <b>mostly</b></small></span></div>
+    <p class="sect">things that were gold</p>
+    <div class="cr"><span class="r">the star</span><span class="n"><b>gold</b></span></div>
+    <div class="cr"><span class="r">the snowflake</span><span class="n"><b>gold</b></span></div>
+    <div class="cr"><span class="r">the key words</span><span class="n"><b>gold</b></span></div>
+    <div class="cr"><span class="r">the lines between sections</span><span class="n"><b>gold</b></span></div>
+    <div class="cr"><span class="r">your mad lib answers</span><span class="n"><b>gold</b></span></div>
+    <div class="cr"><span class="r">everything else</span><span class="n"><b>not gold</b><small>on purpose</small></span></div>
+    <p class="sect">notices, continued</p>
+    <p class="role">this calendar was made on a couch</p><p class="as">in a window, in the snow</p>
+    <p class="role">the gaps between these credits</p><p class="as">were stretched a little to fit the song</p>
+    <p class="role">this line is one of them</p><p class="as">so is this one</p>
+    <p class="role">the dog has approved these credits</p><p class="as">he was asleep</p>
+    <p class="role">closed captions</p><p class="as">[snoring]</p>
+    <p class="sect">special thanks</p>
+    <div class="cr"><span class="r">thanks</span><span class="n"><b>Santa</b></span></div>
+    <div class="cr"><span class="r">thanks</span><span class="n">the people of <b>Minnesota</b></span></div>
+    <div class="cr"><span class="r">thanks</span><span class="n">the <b>10:02</b> to Santa Barbara</span></div>
+    <div class="cr"><span class="r">thanks</span><span class="n">the <b>Wi-Fi</b><small>mostly</small></span></div>
+    <div class="cr"><span class="r">thanks</span><span class="n">the <b>couch</b></span></div>
+    <div class="cr"><span class="r">very special thanks</span><span class="n"><b>Brandi</b><small>for opening eight doors</small></span></div>
+    <div class="cr"><span class="r">extra special thanks</span><span class="n"><b>Twig</b><small>for not eating the phone</small></span></div>
+    <div class="cr"><span class="r">and</span><span class="n"><b>you</b><small>for reading this far</small></span></div>
+    <p class="role">still here?</p><p class="as">the plane is still in the air</p>
+    <p class="role">nothing to do but read credits</p><p class="as">Twig says hi</p>
+    <p class="role">nearly there</p><p class="as">one more thing</p>
     <p class="role">written, built and wrapped by</p><p class="name"><b>J</b></p>
     <p class="role">for</p><p class="name"><b>B</b></p><p class="as">with all of it</p>
     <p class="role">and every day, the same ending</p><p class="name fin"><b>I love you</b></p>
@@ -690,6 +863,8 @@ let thumbsDone=false;function paintThumbs(){const PIECES_SRC=window.TwigBoard&&w
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const src of PIECES_SRC)for(const q of src.polys)if(!q.bg)for(const [px,py] of q.pts){if(px<x0)x0=px;if(py<y0)y0=py;if(px>x1)x1=px;if(py>y1)y1=py;}
     const sc=(Hh*.92)/(y1-y0||1),ox=W-(x1-x0)*sc*.66,oy=(Hh-(y1-y0)*sc)/2;x.lineCap='round';x.lineJoin='round';x.strokeStyle='rgba(150,180,235,.15)';
     for(const src of PIECES_SRC)for(const q of src.polys){if(q.bg)continue;x.lineWidth=1.6*(q.w||1);x.beginPath();q.pts.forEach(([px,py],i)=>{const X=ox+(px-x0)*sc,Y=oy+(py-y0)*sc;if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();}
+    const pic=$('#crpic');if(pic){const q=pic.getContext('2d'),PW=pic.width,PH=pic.height,pad=30,sc2=Math.min((PW-2*pad)/(x1-x0||1),(PH-2*pad)/(y1-y0||1)),ox2=(PW-(x1-x0)*sc2)/2,oy2=(PH-(y1-y0)*sc2)/2;q.lineCap='round';q.lineJoin='round';
+      PIECES_SRC.forEach((src,k)=>{q.strokeStyle='hsl('+(280*(k+.5)/PIECES_SRC.length)+' 92% 70%)';for(const g of src.polys){if(g.bg)continue;q.lineWidth=4*(g.w||1);q.beginPath();g.pts.forEach(([px,py],i)=>{const X=ox2+(px-x0)*sc2,Y=oy2+(py-y0)*sc2;if(i)q.lineTo(X,Y);else q.moveTo(X,Y);});q.stroke();}});}
     x.font='700 96px Caveat,cursive';x.fillStyle='rgba(255,255,255,.055)';x.save();x.translate(14,Hh*.62);x.rotate(-.12);x.fillText('I love you',0,0);x.restore();}
   $$('#roll .th').forEach(cv=>{const k=+cv.dataset.k,src=PIECES_SRC[k];if(!src)return;const x=cv.getContext('2d');const polys=src.polys.filter(q=>!q.bg);
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of polys)for(const [px,py] of q.pts){if(px<x0)x0=px;if(py<y0)y0=py;if(px>x1)x1=px;if(py>y1)y1=py;}
@@ -697,7 +872,7 @@ let thumbsDone=false;function paintThumbs(){const PIECES_SRC=window.TwigBoard&&w
     x.lineCap='round';x.lineJoin='round';const hue=280*(k+.5)/PIECES_SRC.length;x.strokeStyle='hsl('+hue+' 92% 70%)';
     for(const q of polys){x.lineWidth=3.2*(q.w||1);x.beginPath();q.pts.forEach(([px,py],i)=>{const X=ox+(px-x0)*sc,Y=oy+(py-y0)*sc;if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();}});}
 /* the credits music: the songs in media/credits, in order, round again at the end; the mute button silences it */
-const SONGS=['media/credits/01-over-the-rainbow.mp3'];let songI=-1;const song=$('#song');
+const SONGS=['media/credits/01-over-the-rainbow.mp3'];const SONG_SEC=289; /* the first song's length; the roll's spacing stretches a little so the credits last the song */let songI=-1;const song=$('#song');
 function playSong(){if(!S.sound||!SONGS.length)return;if(songI<0){songI=0;song.src=SONGS[0];}const p=song.play();if(p&&p.catch)p.catch(()=>{});}
 song.addEventListener('ended',()=>{songI=(songI+1)%SONGS.length;song.src=SONGS[songI];song.play().catch(()=>{});});
 function stopSong(){song.pause();}
@@ -705,7 +880,7 @@ function stopSong(){song.pause();}
 function unlockSong(){if(!S.sound||songI>=0||!SONGS.length)return;songI=0;song.src=SONGS[0];song.muted=true;const p=song.play();if(p&&p.then)p.then(()=>{song.pause();song.currentTime=0;song.muted=false;}).catch(()=>{song.muted=false;});}
 $('#mute').addEventListener('click',()=>{if(!S.sound)stopSong();else if($('#end').classList.contains('on'))playSong();});
 let creditsAnim=null;function rollCredits(){paintThumbs();playSong();const win=$('#credits'),roll=$('#roll');if(matchMedia('(prefers-reduced-motion: reduce)').matches){win.scrollTop=0;return;}
-  if(creditsAnim)creditsAnim.cancel();const H=win.clientHeight,R=roll.scrollHeight,last=roll.querySelector('.last');const end=-(H+last.offsetTop+last.offsetHeight/2-H/2); /* the roll starts a full window below; hold with the last card centred */
+  if(creditsAnim)creditsAnim.cancel();roll.style.setProperty('--g',1);const H=win.clientHeight,R0=roll.scrollHeight;const need=SONG_SEC*60-H;if(R0<need){roll.style.setProperty('--g',2);const R2=roll.scrollHeight;roll.style.setProperty('--g',Math.min(2.6,1+(need-R0)/Math.max(1,R2-R0)));}const R=roll.scrollHeight,last=roll.querySelector('.last');const end=-(H+last.offsetTop+last.offsetHeight/2-H/2); /* the roll starts a full window below; hold with the last card centred */
   creditsAnim=roll.animate([{transform:'translateY(0)'},{transform:'translateY('+end+'px)'}],{duration:Math.max(8000,(R+H)/60*1000),easing:'linear',fill:'forwards'});creditsPx=-end;}
 /* a finger slide scrubs the roll (up is forward); on release it rolls on from there. A tap pauses and resumes, or rolls again once it has ended. */
 let creditsPx=1,drag=null;const cw=$('#credits');
