@@ -123,7 +123,7 @@ footer a{color:var(--muted)}
 #end p{color:var(--ink);font-size:17px;line-height:1.6;margin:0 0 10px}
 #end .sig{font-size:34px;color:var(--coral)}
 /* the credits roll up through a letterboxed window, like the end of a film; key words in gold */
-#end .credits{position:relative;height:min(56vh,440px);margin:4px -14px 10px;overflow:hidden;background:#05061a;border-top:1px solid var(--line);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);cursor:pointer}
+#end .credits{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;height:min(56vh,440px);margin:4px -14px 10px;overflow:hidden;background:#05061a;border-top:1px solid var(--line);border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);cursor:pointer}
 #end .crbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #end .roll{position:absolute;left:0;right:0;top:100%;padding:0 18px;will-change:transform}
 #end .roll .cr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start;margin-top:9px;text-align:left}
@@ -697,8 +697,15 @@ let thumbsDone=false;function paintThumbs(){const PIECES_SRC=window.TwigBoard&&w
     for(const q of polys){x.lineWidth=3.2*(q.w||1);x.beginPath();q.pts.forEach(([px,py],i)=>{const X=ox+(px-x0)*sc,Y=oy+(py-y0)*sc;if(i)x.lineTo(X,Y);else x.moveTo(X,Y);});x.stroke();}});}
 let creditsAnim=null;function rollCredits(){paintThumbs();const win=$('#credits'),roll=$('#roll');if(matchMedia('(prefers-reduced-motion: reduce)').matches){win.scrollTop=0;return;}
   if(creditsAnim)creditsAnim.cancel();const H=win.clientHeight,R=roll.scrollHeight,last=roll.querySelector('.last');const end=-(H+last.offsetTop+last.offsetHeight/2-H/2); /* the roll starts a full window below; hold with the last card centred */
-  creditsAnim=roll.animate([{transform:'translateY(0)'},{transform:'translateY('+end+'px)'}],{duration:Math.max(8000,(R+H)/60*1000),easing:'linear',fill:'forwards'});}
-$('#credits').addEventListener('click',rollCredits);
+  creditsAnim=roll.animate([{transform:'translateY(0)'},{transform:'translateY('+end+'px)'}],{duration:Math.max(8000,(R+H)/60*1000),easing:'linear',fill:'forwards'});creditsPx=-end;}
+/* a finger slide scrubs the roll (up is forward); on release it rolls on from there. A tap pauses and resumes, or rolls again once it has ended. */
+let creditsPx=1,drag=null;const cw=$('#credits');
+cw.addEventListener('pointerdown',e=>{if(!creditsAnim||!e.isPrimary)return;const T=creditsAnim.effect.getTiming().duration;drag={id:e.pointerId,y:e.clientY,t:Math.min(T,creditsAnim.currentTime||0),moved:false,was:creditsAnim.playState};creditsAnim.pause();try{cw.setPointerCapture(e.pointerId);}catch(x){}});
+cw.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!creditsAnim)return;const dy=e.clientY-drag.y;if(Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;const T=creditsAnim.effect.getTiming().duration;creditsAnim.currentTime=Math.max(0,Math.min(T,drag.t-dy*T/creditsPx));});
+function dragEnd(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;if(!creditsAnim)return;const T=creditsAnim.effect.getTiming().duration,t=creditsAnim.currentTime||0;
+  if(d.moved){if(t<T)creditsAnim.play();return;}
+  if(t>=T||d.was==='finished')rollCredits();else if(d.was==='paused')creditsAnim.play();} /* a tap while rolling leaves it paused; a tap while paused rolls on */
+cw.addEventListener('pointerup',dragEnd);cw.addEventListener('pointercancel',dragEnd);
 $('#creditsBtn').addEventListener('click',()=>{$('#end').classList.add('on');setTimeout(rollCredits,80);});
 /* pieces for solved doors whose drop never happened (closed while solved): release them */
 for(let k=0;k<8;k++)if(S.solved[k]&&board.state(k)==='closed')setTimeout(()=>board.openDoor(k),800+k*300);
