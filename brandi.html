@@ -829,10 +829,8 @@ function tripTick(){const now=Date.now(),trip=new URLSearchParams(location.searc
   /* the landmarks of 494, Plymouth to the airport, roll past the Jeep over the drive; the last one is the terminal */
   if(trip){const ld=$('#land');if(ld){const n=ld.children.length,last=480+(n-1)*150,p=Math.max(0,Math.min(1,(now-DRIVE0)/(DRIVE_MIN*60000)));ld.setAttribute('transform','translate('+(-p*(last-400)).toFixed(1)+' 0)');const tl=$('#jeep .tripLine');if(tl)tl.textContent=p>=1?'At the airport. Terminal 1, Delta, departures.':'Dan is driving him to the airport';}}const tl=$('#thinkLine');if(tl&&!trip){const m=Math.max(0,Math.ceil((LEAVE-now)/60000)),h=Math.floor(m/60),mm=m%60;tl.textContent=m<=1?'Dan is here':(h?h+'h ':'')+mm+'m until Dan';}}
 tripTick();setInterval(tripTick,5000);
-/* in the car he talks to Dan about her, one thing at a time */
-const SAY=[['Dan. She solved all eight.','Every single door.'],['She laughs with her whole face.','You have to see it.'],['Piano and cello. She takes','the melody. Obviously.'],['She drew a heart on the sky.','First try.'],['Movie night, synced. Her couch,','my seat. Same minute.'],['Twig has been listening','for the car all week.'],['She dropped me at the curb','eight days ago. Felt like a year.'],['Dan. Are you listening.','Dan.'],['She found the balloon.','And the kiss in it.'],['Ten hours to go.','That is nothing. That is forever.'],['She did a mad lib with me','and did not roll her eyes.'],['Dan, I like her a lot.','I know. You said. Yes.']];
-let sayI=-1;function sayTick(){if(!$('#scene').classList.contains('trip'))return;const g=$('#say');g.classList.add('off');setTimeout(()=>{sayI=(sayI+1)%SAY.length;$('#say1').textContent=SAY[sayI][0];$('#say2').textContent=SAY[sayI][1]||'';g.classList.remove('off');},520);}
-sayTick();setInterval(sayTick,6500);
+/* in the car, to Dan */
+$('#say1').textContent='...and another thing I really like';$('#say2').textContent='about Brandi is her kindness.';
 /* Twig and Molly play tug: they pull back and forth, tails wag, and now and then Twig hops */
 function tugScene(root){const q=sel=>root.querySelector(sel);const M=q('#molly'),T=q('#twig'),toy=q('#toy'),mt=q('#mtail'),tt=q('#ttail'),mh=q('#mhead'),th=q('#thead');if(!M||!T)return;
   function pose(t){const pull=Math.sin(t*2.3)*2.4+Math.sin(t*5.1)*0.6,cyc=t%5.2,j=cyc<0.5?Math.sin(cyc/0.5*Math.PI)*5:0;
