@@ -366,7 +366,7 @@ function sceneOf(now,T,ph){
   if(ph==='layover'&&now>=T.dep2-20*m)return 'madeit';
   return ph;
 }
-const PHASE_TITLE={work:'At work. Counting down until Dan.',uber:'In Dan\'s Jeep. 494 all the way.',security:'The airport, swamped. In line, watching the clock.',snack:'The Sky Club. No time for food. Time for a cookie.',lounge:'The Sky Club.',togate:'Speed strolling to F13. Not in a hurry. Honest.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',seated:'In his seat. 1C, first row, aisle.',movie:'Movie night. Synced. Her couch, your 1C.',flight1:'In the air to Salt Lake City',layover:'Salt Lake City. Gate to gate.',madeit:'Made it. 4A. First class. Breathing.',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
+const PHASE_TITLE={work:'At work. Counting down until Dan.',uber:'In Dan\'s Jeep. 494 all the way.',security:'The airport, swamped. In line, watching the clock.',snack:'The Sky Club. No time for food. Time for a cookie.',lounge:'The Sky Club.',togate:'Speed strolling to F13. Not in a hurry. Honest.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',seated:'In his seat. 1C, first row, aisle.',movie:'Movie night. Synced. Her couch, your 1C.',flight1:'In the air to Salt Lake City',layover:'Salt Lake City. Gate to gate.',madeit:'In 4A, not in the air yet.',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
 const fmtT=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date(ms));
 const fmtTS=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:tz}).format(new Date(ms));
 const dur=ms=>{const m=Math.round(ms/60000);return (m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m';};
@@ -423,11 +423,11 @@ const RECAP=[
   ['snack1','Through. The Sky Club. No time for food, but there is always time for a cookie.'],
   ['togate','5:40 PM. Speed strolling to F13, pretending he is not in a hurry. So excited.'],
   ['seated','In his seat. 1C, first row, aisle. Backpack full of presents. Taxiing, adding songs to our playlist. Next stop Salt Lake City.'],
-  ['cruise1','In the air to Salt Lake. You on the aisle beside him, obviously. Imagining you are here with me.'],
-  ['approach1','Are we there yet? Not yet. Approaching SLC. Then landing gear down.'],
-  ['sprint','Salt Lake City. Gate to gate, speed strolling again. The heart runs anyway.'],
-  ['madeit','Made it. Seat 4A. Thank goodness for first class. Lungs filing a formal complaint.'],
-  ['flight2','Final leg to Santa Barbara. Headphones in. The Mission Inn photo in the thought bubble, hearts and all.'],
+  ['cruise1','Wheels up at 6:55. He\'s going to make it. Now he can relax. Asleep, dreaming of her. Then the attendant: Could you put your tray table down? Dinner is about to be served. John, handing over an empty water bottle: Could you throw this away? Five minutes later, truffle mac and cheese, but he\'s thinking about Brandi\'s cooking.'],
+  ['approach1','Dinner and tray cleared. Approaching Salt Lake City. Imagining Brandi in the sauna. It\'s getting hotter. Then landed in Salt Lake City.'],
+  ['sprint','Salt Lake City. Walking to the lounge with a spring in his step. He gets to see his person. At the lounge, squeezing a lime, wishing he was squeezing Brandi. Thinking about unwrapping gifts with Brandi, Molly and Twig chasing each other around the tree. Impatiently waiting... all I want for Christmas is your kisses.'],
+  ['madeit','Boarding. It\'s not a front pack, it\'s a backpack. Why is he carrying it that way? Then in 4A, not in the air. Why does this feel like it\'s taking forever? Hearts pouring out of his chest. It aches for her.'],
+  ['flight2','Final leg to Santa Barbara.'],
   ['descent2','Final descent. Plane descending, heart ascending.'],
   ['landed','Landed in Santa Barbara. Fireworks for the last few minutes. Walk fast. Fine, run.'],
   ['reunion','Together.']];
@@ -496,7 +496,7 @@ function applyLive(d){
   const diff=Math.round((after.target-before.target)/60000);
   if(after.a.cancelled&&!before.a.cancelled)toast('DL 2607 shows cancelled. Call Delta now.','pink');
   if(after.b.cancelled&&!before.b.cancelled)toast('DL 3803 shows cancelled. Call Delta now.','pink');
-  if(diff>=3){toast('Update: landing now '+fmtT(after.arr2,TZ.SBA)+' Pacific, '+diff+' min later.','pink');sayCap('Delta added '+diff+' minutes. The stick figure sighs. Still worth it.',5);}
+  if(diff>=3){toast('Update: landing now '+fmtT(after.arr2,TZ.SBA)+' Pacific, '+diff+' min later.','pink');sayCap('Landing now about '+fmtT(after.arr2,TZ.SBA)+' Pacific.',5);}
   else if(diff<=-3){toast('Good news: landing now '+fmtT(after.arr2,TZ.SBA)+' Pacific, '+(-diff)+' min earlier.');sayCap((-diff)+' minutes closer to Brandi. Take it.',5);}
   if(after.a.og&&before.a.og&&after.a.og!==before.a.og)toast('Gate change: DL 2607 now leaves from '+after.a.og+'.');
   if(after.b.og&&before.b.og&&after.b.og!==before.b.og)toast('Gate change: DL 3803 now leaves from '+after.b.og+'.');
@@ -1056,16 +1056,31 @@ function seat(x,G,first,label){ctx.save();ctx.fillStyle=first?'rgba(255,207,92,.
   ctx.restore();}
 function greyFig(x,G,t,i){const p=pose();A.shuffle(t+i*1.3,p);p.x=x;p.y=G;p.color=C.grey;p.mouth='flat';p.y=G-52;drawFigure(p);}
 
+/*STORY: generated from the calendar stages, do not edit by hand*/const STORY=[{k:"taxi",at:Date.UTC(2026,11,23,0,26),label:"Taxiing, adding songs to our playlist",lines:["Taxiing. Adding songs to our playlist.", "Next stop Salt Lake City."]},
+ {k:"air",at:Date.UTC(2026,11,23,0,55),label:"Wheels up, in the air to Salt Lake City",lines:["Wheels up at 6:55.", "He's going to make it."]},
+ {k:"nap",at:Date.UTC(2026,11,23,1,1),label:"Asleep, dreaming of her",lines:["Now he can relax.", "Asleep. Dreaming of her."]},
+ {k:"tray",at:Date.UTC(2026,11,23,2,4),label:"Dinner is about to be served",lines:["The attendant: Could you put your tray table down? Dinner is about to be served.", "John, handing over an empty water bottle: Could you throw this away?", "Tray table down."]},
+ {k:"dinner",at:Date.UTC(2026,11,23,2,35),label:"Truffle mac and cheese",lines:["Five minutes later: truffle mac and cheese.", "But he's thinking about Brandi's cooking.", "Her burrata with roasted pears and prosciutto.", "Her red wine braised short ribs over polenta.", "Her dark chocolate mousse with raspberries.", "Her cinnamon rolls. And her pumpkin pie."]},
+ {k:"descent",at:Date.UTC(2026,11,23,2,58),label:"Approaching Salt Lake City",lines:["Dinner and tray cleared. Approaching Salt Lake City.", "Imagining Brandi in the sauna. It's getting hotter."]},
+ {k:"landed",at:Date.UTC(2026,11,23,3,33),label:"Landed in Salt Lake City",lines:["Landed in Salt Lake City.", "Next: gate B28 for DL 3803 to Santa Barbara."]},
+ {k:"spring",at:Date.UTC(2026,11,23,3,41),label:"To the lounge, a spring in his step",lines:["Walking to the lounge with a spring in his step.", "He gets to see his person."]},
+ {k:"lime",at:Date.UTC(2026,11,23,3,56),label:"At the lounge, squeezing a lime",lines:["At the lounge, squeezing a lime.", "Wishing he was squeezing Brandi."]},
+ {k:"soon",at:Date.UTC(2026,11,23,4,11),label:"Boarding soon for Santa Barbara",lines:["Boarding at 9:24 PM Mountain.", "Then Santa Barbara."]},
+ {k:"gifts",at:Date.UTC(2026,11,23,4,23),label:"Thinking about unwrapping gifts",lines:["Thinking about unwrapping gifts with Brandi.", "Molly and Twig chasing each other around the tree."]},
+ {k:"almost",at:Date.UTC(2026,11,23,4,27),label:"Almost boarding now",lines:["Almost boarding now.", "Thinking about unwrapping gifts with Brandi."]},
+ {k:"waiting",at:Date.UTC(2026,11,23,4,37),label:"Impatiently waiting",lines:["Almost boarding now. Impatiently waiting...", "All I want for Christmas is your kisses."]},
+ {k:"board",at:Date.UTC(2026,11,23,4,45),label:"Boarding for Santa Barbara",lines:["Boarding. It's not a front pack, it's a backpack.", "Why is he carrying it that way?"]},
+ {k:"seat4",at:Date.UTC(2026,11,23,5,0),label:"In 4A, not in the air yet",lines:["In 4A, not in the air. Why does this feel like it's taking forever?", "Hearts pouring out of his chest. It aches for her."]}];/*END STORY*/
 const CAPS={
   home:['Still at home. Technically. Mentally already at the gate.','Packing. Unpacking. Repacking. The classic.','Boarding closes at 5:55 PM. You will not be late. You will be two hours early.','Phone charger. Check for the phone charger.','MSP wants you there two hours early tonight. Holiday crowds. Go.'],
   gate:['You know what rhymes with gate? Date.','Gate F13. Date: tonight. Late, but great.','Paging all daydreamers to Gate F13. F stands for Fever.','Brandi Fever. No cure. Not looking for one.','At MSP. Checking the gate screen for the fourteenth time.','Seat 1C. First row, aisle. First off at SLC. Good choice.','Jumping jacks are a normal thing to do at a gate.','Three hours to Salt Lake. Then {LAY} of speed walking. Then two hours to Brandi.','Free Wi-Fi on this flight. Tell her you are on your way.'],
   movie:['In Time. A movie about running out of it. You are running toward someone instead.','In the movie, time is money. Tonight it is the only thing between you and her.','Your forearm clock reads {HRS}. Hers reads the same. That is the whole point.','Justin Timberlake has 24 hours. You have fewer. Yours end better.','Same movie. Same minute. Her couch, your seat 1C.','You are not really watching it. You are watching it with her. Different thing.','Snack cart comes, you pause. She pauses too. That is the deal.','Twig has opinions about this film. Molly would agree.','Two screens, one timeline. Practice for the real couch.','Credits roll in Santa Barbara time.'],
   seated:['In his seat. 1C, first row, aisle. Backpack full of presents.','Next stop Salt Lake City.','Upgraded to 1C. The heart was never in coach.','Wishing you had gotten dessert. Wait. No. Dessert is in Santa Barbara.','Overhead bins closing. Hearts opening.','Door closes soon. Then three hours of sky between you and her.'],
   boarding:['Boarding. Shuffle, pause, shuffle, pause.','Someone is putting a backpack in the overhead bin sideways. Stay calm.','1C. Aisle, first row. Elbow room is a human right, and tonight a certainty.'],
-  flight1:['Taxied out adding songs to our playlist. Wheels up at 6:55.','He\'s going to make it. Now he can relax.','Asleep under a blanket in 1C. Dreaming of her.','The attendant: Could you put your tray table down? Dinner is about to be served.','John, handing over an empty water bottle: Could you throw this away?','Tray table down.','Five minutes later: truffle mac and cheese.','But he\'s thinking about Brandi\'s cooking.','Her burrata with roasted pears. Her short ribs over polenta. Her dark chocolate mousse.','Her cinnamon rolls. And her pumpkin pie.','Dinner and tray cleared. Approaching Salt Lake City.','Imagining Brandi in the sauna. It\'s getting hotter.','Minneapolis is already behind you.','Seat: upgraded. Heart: upgraded long ago. Delta only managed the first one.','Empty seat next to you. In your head: Brandi in it. Aisle seat, obviously. Planning the next trip.','Running to our date. Across the whole room. No walking.','Ginger ale, no ice. The ritual.','Somewhere over South Dakota. Or Nebraska. It is dark. Nobody knows.','Two hours forty-five to Salt Lake. Brandi is getting closer at 500 miles an hour.','The Rockies are down there somewhere, pretending to be clouds.'],
-  madeit:['Made it. Thank goodness for first class.','4A. Sitting down. Lungs filing a formal complaint.','Legs on strike. Heart still running.','First class seat. First class heart. Matching set, finally.','Door closes soon. Then the last two hours of sky between you and her.','Headphones in. {PL}. It started with {SONG}.','Pushback next. Santa Barbara after that. Her after that.'],
-  layover:['Walking to the lounge with a spring in his step.','He gets to see his person.','At the lounge, squeezing a lime. Wishing he was squeezing Brandi.','Boarding DL 3803 at 9:24 PM Mountain. Then Santa Barbara.','Thinking about unwrapping gifts with Brandi. Molly and Twig chasing each other around the tree.','Almost boarding now.','Impatiently waiting... all I want for Christmas is your kisses.','Boarding. It\'s not a front pack, it\'s a backpack. Why is he carrying it that way?','Imagining a sexy sauna scene with just Brandi solo.','In 4A, not in the air. Why does this feel like it\'s taking forever?','Hearts pouring out of his chest. It aches for her.','{GATES}. Every step is a step closer.','Speed strolling again. The heart runs anyway.','Suitcase wheels screaming. Heart screaming louder.','In your head the whole way: the run across the room. The hug. The kisses.','Salt Lake City. {LAY}. Walk like you mean it.','SLC is one very long terminal. Just keep going.','Pretzel? There is time for a pretzel. Barely.','Time zone number two. Your watch is lying to you now.','Final leg boards 30 minutes before departure. Gate is on the board.'],
-  flight2:['Final leg. Seat 4A. First Class, because the last leg matters.','The E175 is small. Brandi is close. Both true.','The plan for the arrivals hall: run. Both of you. No walking.','The hug that empties the room of air. Then the kisses. All of them. Every one you missed.','Nap if you want. The plane knows the way.','{PL}, all the way down the coast. {ARTIST} started it.','Below you: Nevada, then the Sierras, then the lights of the coast.','Last text of the night: landing soon.'],
+  flight1:['Taxied out adding songs to our playlist. Wheels up at 6:55.','He\'s going to make it. Now he can relax.','Asleep under a blanket in 1C. Dreaming of her.','The attendant: Could you put your tray table down? Dinner is about to be served.','John, handing over an empty water bottle: Could you throw this away?','Tray table down.','Five minutes later: truffle mac and cheese.','But he\'s thinking about Brandi\'s cooking.','Her burrata with roasted pears. Her short ribs over polenta. Her dark chocolate mousse.','Her cinnamon rolls. And her pumpkin pie.','Dinner and tray cleared. Approaching Salt Lake City.','Imagining Brandi in the sauna. It\'s getting hotter.'],
+  madeit:['Boarding. It\'s not a front pack, it\'s a backpack.','Why is he carrying it that way?','In 4A, not in the air. Why does this feel like it\'s taking forever?','Hearts pouring out of his chest. It aches for her.'],
+  layover:['Walking to the lounge with a spring in his step.','He gets to see his person.','At the lounge, squeezing a lime. Wishing he was squeezing Brandi.','Boarding DL 3803 at 9:24 PM Mountain. Then Santa Barbara.','Thinking about unwrapping gifts with Brandi. Molly and Twig chasing each other around the tree.','Almost boarding now.','Impatiently waiting... all I want for Christmas is your kisses.','Boarding. It\'s not a front pack, it\'s a backpack. Why is he carrying it that way?','In 4A, not in the air. Why does this feel like it\'s taking forever?','Hearts pouring out of his chest. It aches for her.'],
+  flight2:['Final leg to Santa Barbara. Seat 4A.'],
   work:['In the Santa suit at three monitors. DWI, T1, FLAIR. Reading brains.','In the thought bubble: Brandi. A long hug. Then the kiss.','An hour and a half of work left. It feels like forever.','Dictating: no acute findings, period. Cannot wait to see Brandi, period. Delete that last one.','Counting down until Dan. Dan is at 3:30.','Impression: one radiologist, acutely distracted. Recommend Santa Barbara.'],
   uber:['Dan at 3:30, in the grey Jeep Grand Cherokee. Roommate rating: 5.0. Brandi: also 5.0.','One big suitcase, one small, one backpack. Presents in every one of them.','Leaving Vagabond Lane. 494 all the way.','The Carlson Towers. Ridgedale. Eden Prairie Center. Flying Cloud and its little planes.','...and another thing I really like about Brandi is her kindness.','...and her love. And her joy. And her peace. And her patience.','The Hyland ski jumps. Normandale Lake. Best Buy, the mothership.','...and her kindness. And her goodness. And her faithfulness.','...and her gentleness. And her self control.','Dan: You said kindness twice.','Yeah, that was intentional. She\'s just so kind.','Mall of America. IKEA. Then MSP, Terminal 1. Dan, you are the best.'],
   togate:['Speed strolling to F13.','Pretending he is not in a hurry.','So excited.','This is not running. This is a stroll. A fast one.','F6. F8. F10. F12. F13.','In your head: the hug. The long one. The one where neither of you lets go first.'],
@@ -1076,10 +1091,14 @@ const CAPS={
   reunion:['You made it. Hi, Brandi.','Countdown complete. Everything else can wait.','Welcome to Santa Barbara, John.']
 };
 let capIdx=0,capPhase='',capTimer=0,capOverride=null,capOverrideT=0;
+/* in real time the caption box and the phase line follow the calendar's current stage, so both pages say the same thing */
+function storyFor(sc){if(preview||sc==='landed'||sc==='reunion')return null;const n=Date.now();let cur=null;for(const e of STORY)if(n>=e.at)cur=e;return cur;}
 function capFill(txt){if(!SONG.on&&/\{SONG\}|\{ARTIST\}/.test(txt))txt='Headphones off. Just the hum of the plane and the thought of her.';txt=txt.replace('{SONG}',SONG.title).replace('{ARTIST}',SONG.artist).replace('{PL}',SONG.plName||SONG.title);const T=times();const h=(T.target-nowMs())/3600000;const hrs=h<1?'Under an hour':h<1.5?'About an hour':'About '+Math.round(h)+' hours';const lay=Math.max(0,Math.round((T.dep2-T.arr1)/60000))+' minutes';const gts=(T.a.dg||'The gate')+' to '+(T.b.og||'B24');return txt.replace(/\{HRS\}/g,hrs).replace(/\{LAY\}/g,lay).replace(/\{GATES\}/g,gts);}
 function setCap(txt){txt=capFill(txt);const el=$('#cap');el.classList.add('hide');setTimeout(()=>{el.textContent=txt;el.classList.remove('hide');},400);}
 function updateCap(dt,ph,T){
-  if(capOverride){capOverrideT-=dt;if(capOverrideT<=0){capOverride=null;setCap(CAPS[ph][capIdx%CAPS[ph].length]);}return;}
+  const st=storyFor(ph);
+  if(capOverride){capOverrideT-=dt;if(capOverrideT<=0){capOverride=null;setCap(st?st.lines[capIdx%st.lines.length]:CAPS[ph][capIdx%CAPS[ph].length]);}return;}
+  if(st){if(capPhase!=='story:'+st.k){capPhase='story:'+st.k;capIdx=0;capTimer=0;setCap(st.lines[0]);return;}capTimer+=dt;if(capTimer>7){capTimer=0;capIdx++;if(st.lines.length>1)setCap(st.lines[capIdx%st.lines.length]);}return;}
   if(ph!==capPhase){capPhase=ph;capIdx=0;capTimer=0;setCap(CAPS[ph][0]);return;}
   capTimer+=dt;if(capTimer>7){capTimer=0;capIdx++;let txt=CAPS[ph][capIdx%CAPS[ph].length];
     const D=delays(T);
@@ -1090,8 +1109,8 @@ function updateCap(dt,ph,T){
     else if(ph==='flight2'&&nowMs()>=T.arr2-30*60000)txt=['Are we there yet? Almost. Approaching Santa Barbara.','Santa Barbara lights. Brandi is under one of them.','Seat belt sign on. This is the last time anyone makes you sit still tonight.'][capIdx%3];
     if(ph==='seated'&&nowMs()>=T.dep1&&capIdx%2===0)txt=T.a.depAct?'Pushed back. Taxiing. The sky is next.':'Past departure time, still at the gate. Every minute here is still a minute closer.';
     if(ph==='madeit'&&nowMs()>=T.dep2&&capIdx%2===0)txt=T.b.depAct?'Pushed back. Taxiing. Last leg.':'Past departure time, still at the gate. You are on board. That is what matters.';
-    if(ph==='layover'&&D.d2>=5&&capIdx%3===0)txt='DL 3803 is running '+D.d2+' minutes late. More pretzel time.';
-    if(ph==='layover'&&nowMs()>=T.dep2-35*60000&&nowMs()<T.dep2-5*60000&&!T.b.depAct)txt=['Your zone is boarding. You are still running. You can do it.','They called your zone. Legs, do not quit now.','You can do it. You can do it. You can do it.','Every stride is a stride closer to her. The gate is right there.','Boarding closes '+fmtT(T.boardClose2,TZ.SLC)+'. You will make it. You always do.'][capIdx%5];
+    if(ph==='layover'&&D.d2>=5&&capIdx%3===0)txt='DL 3803 is running '+D.d2+' minutes late.';
+    if(false){}
     else if(ph==='layover'&&T.b.og&&capIdx%4===1)txt='Gate '+T.b.og+'. Boarding closes '+fmtT(T.boardClose2,TZ.SLC)+' Mountain. You will not miss it.';
     setCap(txt);}
 }
@@ -1439,13 +1458,13 @@ function frame(nowP){
   if(recap){if(!recapPaused&&Date.now()-recapAt>RECAP_SECS*1000)recapShow(recapIdx+1);}
   else if(preview&&Date.now()-previewReal>8*60000){preview=null;prevSel.value='';$('#badge').classList.remove('on');lastPhase=null;toast('Preview ended. Back to real time.','');}
   const T=times();const now=nowMs();const ph=phaseOf(now,T);const sc=sceneOf(now,T,ph);
-  if(lastPhase!==null&&sc!==lastPhase&&!preview){toast(phaseTitle(sc),sc==='reunion'?'pink':'');}
+  if(lastPhase!==null&&sc!==lastPhase&&!preview){toast(storyFor(sc)?storyFor(sc).label:phaseTitle(sc),sc==='reunion'?'pink':'');}
   if(!preview){[[T.uberAt-10*60000,'Dan in 10 minutes. Sign out of the workstation.'],[T.uberAt,'Dan is here. Go.']].forEach(e=>{const k='ev'+e[0];if(now>=e[0]&&now<e[0]+60000&&!firedEvents.has(k)){firedEvents.add(k);toast(e[1]);}});}
   if(ph!=='reunion')reunionFired=false;
   lastPhase=sc;
   const classyRow=$('#classyRow');if(classyRow.hidden!==(sc!=='lounge')){classyRow.hidden=(sc!=='lounge');if(classyRow.hidden&&classyOn)classyToggle();}
   const spotRow=$('#spotRow');const spotOn=SONG.on&&SONG.id&&(sc==='madeit'||sc==='flight2');if(spotOn&&spotRow.dataset.id!==SONG.id){spotRow.dataset.id=SONG.id;spotRow.querySelector('iframe')?.remove();const fr=document.createElement('iframe');fr.src='https://open.spotify.com/embed/track/'+SONG.id+'?utm_source=generator&theme=0';const pl=spotRow.querySelector('.spotPl');if(pl){pl.hidden=!SONG.playlist;if(SONG.playlist)pl.href='https://open.spotify.com/playlist/'+SONG.playlist;}fr.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';fr.loading='lazy';fr.title='Spotify player: '+SONG.title+' by '+SONG.artist;spotRow.prepend(fr);}spotRow.hidden=!spotOn;
-  $('#phaseLine').innerHTML='Phase: <b>'+phaseTitle(sc)+'</b>'+(recap?' <span style="color:var(--gold)">(recap)</span>':preview?' <span style="color:var(--gold)">(preview)</span>':'');
+  $('#phaseLine').innerHTML='Phase: <b>'+(storyFor(sc)?storyFor(sc).label:phaseTitle(sc))+'</b>'+(recap?' <span style="color:var(--gold)">(recap)</span>':preview?' <span style="color:var(--gold)">(preview)</span>':'');
   renderCount(now,T);renderClocks(now,T);renderLegs(now,T,ph);renderPlane(now,T);
   renderFresh();updateCap(dt,sc,T);drawSky(t,dt,sc);drawStage(t,dt,now,T,sc);drawFx(dt);
   requestAnimationFrame(frame);
