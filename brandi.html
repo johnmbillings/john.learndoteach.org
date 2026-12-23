@@ -212,7 +212,7 @@ canvas#c{display:block;width:100%;aspect-ratio:1/1.3;border-radius:16px;touch-ac
 .board p{padding:8px 10px 6px;text-align:center}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .flightLine{font:600 13px "Nunito",sans-serif;color:var(--ink);line-height:1.4;text-align:center;max-width:340px;margin:6px auto 2px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}.flightLine b{color:#ffd56b;font-weight:700}.flightLine .late{color:#ff6f91}.flightLine small{display:block;opacity:.6;font-weight:600;font-size:11px;margin-top:2px}
-.btn.replay{padding:8px 12px}.btn.replay:disabled{opacity:.3;cursor:default}.replayLabel{font:600 13px "Nunito",sans-serif;color:var(--ink);opacity:.85;min-width:0;text-align:center}
+.btn.replay{padding:8px 12px}.btn.replay:disabled{opacity:.3;cursor:default}.replayLabel{font:600 13px "Nunito",sans-serif;color:var(--ink);opacity:.85;min-width:0;text-align:center;flex:1 1 90px}.btn.replay{white-space:nowrap;letter-spacing:-2px}
 .btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font:700 14px "Nunito",sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer}
 .btn.gold{background:var(--gold);color:#2a1d00;border-color:transparent}
 .btn[disabled]{opacity:.4}
@@ -792,7 +792,7 @@ html.show-open,html.show-open body{overflow:hidden}
 
 <div class="flightLine" id="flightLine" style="display:none" aria-live="polite"></div>
 <p class="riddle" id="riddle"></p>
-<div class="row" id="tripRow" style="display:none;margin:4px 0 8px;flex-wrap:wrap;justify-content:center;gap:8px"><button class="btn replay" id="replayBack" type="button" aria-label="Earlier">&#9664;</button><span class="replayLabel" id="replayLabel"></span><button class="btn replay" id="replayFwd" type="button" aria-label="Later">&#9654;</button><a class="btn" href="brandi-dec22-trip.html" style="flex-basis:100%;text-align:center">Where is he now?</a></div>
+<div class="row" id="tripRow" style="display:none;margin:4px 0 8px;flex-wrap:wrap;justify-content:center;gap:8px"><button class="btn replay" id="replayFirst" type="button" aria-label="Back to the beginning">&#10073;&#9664;</button><button class="btn replay" id="replayBack" type="button" aria-label="Earlier">&#9664;</button><span class="replayLabel" id="replayLabel"></span><button class="btn replay" id="replayFwd" type="button" aria-label="Later">&#9654;</button><button class="btn replay" id="replayLast" type="button" aria-label="Back to now">&#9654;&#10073;</button><a class="btn" href="brandi-dec22-trip.html" style="flex-basis:100%;text-align:center">Where is he now?</a></div>
 <section class="doors" id="doors" aria-label="Eight doors"></section>
 
 <section class="card board">
@@ -1200,7 +1200,7 @@ function liveStage(now){const q=new URLSearchParams(location.search);let i=0;STA
 function tripTick(){const now=Date.now(),li=liveStage(now),i=replay>=0?Math.min(replay,li):li,g=STAGES[i],sc=$('#scene');
   const trip=i>0;sc.classList.toggle('trip',trip);sc.classList.toggle('airport',g.k==='airport');const lg=g.k==='soon'||g.k==='gifts'||g.k==='almost'||g.k==='waiting';sc.classList.toggle('lounge',g.k==='lounge'||g.k==='lime'||lg);sc.classList.toggle('lime',g.k==='lime'||lg);sc.classList.toggle('soon',lg);sc.classList.toggle('gifts',g.k==='gifts'||g.k==='almost'||g.k==='waiting');sc.classList.toggle('almost',g.k==='almost'||g.k==='waiting');sc.classList.toggle('waiting',g.k==='waiting');sc.classList.toggle('stroll',g.k==='stroll'||g.k==='spring'||g.k==='board');sc.classList.toggle('board',g.k==='board');sc.classList.toggle('spring',g.k==='spring');sc.classList.toggle('seat',g.k==='seat'||g.k==='taxi'||g.k==='air'||g.k==='nap'||g.k==='tray'||g.k==='dinner'||g.k==='descent'||g.k==='landed'||g.k==='seat4');sc.classList.toggle('seat4',g.k==='seat4');sc.classList.toggle('taxi',g.k==='taxi');sc.classList.toggle('air',g.k==='air');sc.classList.toggle('nap',g.k==='nap');sc.classList.toggle('tray',g.k==='tray');sc.classList.toggle('dinner',g.k==='dinner');sc.classList.toggle('descent',g.k==='descent');sc.classList.toggle('landed',g.k==='landed');
   const tr=$('#tripRow');if(tr)tr.style.display=li>0?'':'none';
-  const rb=$('#replayBack'),rf=$('#replayFwd'),rl=$('#replayLabel');if(rb){rb.disabled=i<=0;rf.disabled=replay<0;rl.textContent=replay<0?'Now: '+g.label:'Earlier: '+g.label;}
+  const rb=$('#replayBack'),rf=$('#replayFwd'),rl=$('#replayLabel');if(rb){rb.disabled=i<=0;rf.disabled=replay<0;const r0=$('#replayFirst'),r9=$('#replayLast');if(r0)r0.disabled=i<=0;if(r9)r9.disabled=replay<0;rl.textContent=replay<0?'Now: '+g.label:'Earlier: '+g.label;}
   /* boarding counts down to 9:24 PM Mountain, fifteen minutes from 9:09 */
   if(g.k==='soon'){const c=$('#soonLine'),r=BOARD-now;if(c)c.textContent=replay>=0?'Boarding at 9:24 PM Mountain.':r>0?'Boarding in '+Math.floor(r/60000)+':'+String(Math.floor(r/1000)%60).padStart(2,'0')+', at 9:24 PM Mountain.':'Almost boarding now.';}
   if(g.k==='airport'){const c=$('#apClock');if(c)c.textContent=(replay<0?new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'}).format(new Date(now)):'5:11 PM')+' and counting';}
@@ -1208,6 +1208,9 @@ function tripTick(){const now=Date.now(),li=liveStage(now),i=replay>=0?Math.min(
   if(g.k==='jeep'){const ld=$('#land');if(ld){const n=ld.children.length,last=480+(n-1)*150,p=Math.max(0,Math.min(1,replay<0?(now-DRIVE0)/(DRIVE_MIN*60000):((now-replayAt)/40000)%1));ld.setAttribute('transform','translate('+(-p*(last-400)).toFixed(1)+' 0)');const tl=$('#jeep .tripLine');if(tl)tl.textContent=p>=1?'At the airport. Terminal 1, Delta, departures.':'Dan is driving him to the airport';}}
   const tl=$('#thinkLine');if(tl&&!trip){const m=Math.max(0,Math.ceil((LEAVE-now)/60000)),h=Math.floor(m/60),mm=m%60;tl.textContent=replay>=0?'1h 30m until Dan':m<=1?'Dan is here':(h?h+'h ':'')+mm+'m until Dan';}}
 function replayStep(d){const li=liveStage(Date.now()),cur=replay<0?li:Math.min(replay,li);let n=cur+d;if(n>=li)n=-1;if(n<0&&d<0)n=0;replay=n;replayAt=Date.now();tripTick();sayRun(0,n>=0&&STAGES[n].k==='jeep');}
+/* all the way back to the beginning, or straight back to now */
+function replayJump(n){replay=liveStage(Date.now())>0?n:-1;replayAt=Date.now();tripTick();sayRun(0,false);}
+$('#replayFirst')?.addEventListener('click',()=>replayJump(0));$('#replayLast')?.addEventListener('click',()=>replayJump(-1));
 $('#replayBack')?.addEventListener('click',()=>replayStep(-1));$('#replayFwd')?.addEventListener('click',()=>replayStep(1));
 tripTick();setInterval(tripTick,1000);
 /* live flight line under the scene: the same feed the tracker page reads, so she need not open it */
