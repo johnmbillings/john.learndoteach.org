@@ -615,7 +615,7 @@ function renderCount(now,T){
   el.classList.remove('done');
   const s=Math.floor(rem/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
   $('#h').textContent=String(h).padStart(2,'0');$('#m').textContent=String(m).padStart(2,'0');$('#s').textContent=String(sec).padStart(2,'0');
-  $('#sub').innerHTML='until John sees Brandi &middot; about <b>'+fmtT(T.target,TZ.SBA)+' Pacific</b>'+(S.delay1||S.delay2?' (plus your extra minutes)':' (live times)')+(T.b.depAct&&!T.b.arrAct&&!onGround2()&&!preview?'<br><span style="font-size:.85em;opacity:.8">The captain says touchdown about '+fmtT(Date.UTC(2026,11,23,7,14),TZ.SBA).replace(/ [AP]M$/,'')+'.</span>':'');
+  $('#sub').innerHTML='until John sees Brandi &middot; about <b>'+fmtT(T.target,TZ.SBA)+' Pacific</b>'+(S.delay1||S.delay2?' (plus your extra minutes)':' (live times)')+(T.b.depAct&&!T.b.arrAct&&!onGround2()&&!preview?'<br><span style="font-size:.85em;opacity:.8">The captain says touchdown about '+fmtT(Date.UTC(2026,11,23,7,15),TZ.SBA)+' Pacific.</span>':'');
   $('#alt').textContent=altMode>=0?ALT[altMode](rem/60000):'';
   const mins=Math.ceil(rem/60000);
   if(!preview){

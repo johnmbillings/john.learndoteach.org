@@ -1258,8 +1258,8 @@ $('#replayFirst')?.addEventListener('click',()=>replayJump(0));$('#replayLast')?
 $('#replayBack')?.addEventListener('click',()=>replayStep(-1));$('#replayFwd')?.addEventListener('click',()=>replayStep(1));
 tripTick();setInterval(tripTick,1000);
 /* live flight line under the scene: the same feed the tracker page reads, so she need not open it */
-/* the captain's word at about 11:01 PM Mountain: one hour three minutes to go */
-const CAPTAIN=Date.UTC(2026,11,23,7,14);
+/* the captain's word at 11:12 PM Mountain: one hour three minutes to go */
+const CAPTAIN=Date.UTC(2026,11,23,7,15);
 const FLIGHT_URL='https://raw.githubusercontent.com/johnmbillings/john.learndoteach.org/flight-status/status.json';let flightFeed=null,flightAt=0,flightBusy=false;try{const c=JSON.parse(localStorage.getItem(KS+'-flight')||'null');if(c&&c.legs&&typeof c.updatedAt==='number')flightFeed=c;}catch(e){}
 /* when he lands: the live estimate for the last leg when the feed has one, else the schedule */
 function landAt(){const b=flightFeed&&flightFeed.legs&&flightFeed.legs.DL3803,t=b&&!b.cancelled&&b.arr&&(b.arr.act||b.arr.est);return t&&Math.abs(t-NEXT)<8*3600000?t:NEXT;}
@@ -1278,7 +1278,7 @@ function flightRender(){const el=$('#flightLine');if(!el)return;const f=flightFe
   else L.push('<b>DL 2607</b> leaves Minneapolis about '+flT(a.dep.est||a.dep.sched,CT)+' Central'+flLate(a.dep)+'.');
   if(b.cancelled)L.push('<b>DL 3803</b> <span class="late">is cancelled.</span>');
   else if(b.arr.act)L.push('<b>DL 3803</b> landed in Santa Barbara at '+flT(b.arr.act,PT)+' Pacific.');
-  else if(b.dep.act){const gk=STAGES[liveStage(Date.now())].k;L.push('<b>DL 3803</b> '+(gk==='seat4'||gk==='deice'?'left the gate at '+flT(b.dep.act,MT)+' Mountain and is not in the air yet.':'is on its way.')+' Santa Barbara about <b>'+flT(bArr,PT)+' Pacific</b>.'+(gk==='seat4'||gk==='deice'?'':' <span class="closer">The captain says 1 hour 3 minutes more: touchdown about '+flT(CAPTAIN,PT).replace(/ [AP]M$/,'')+', at the gate about '+flT(CAPTAIN+5*60000,PT).replace(/ [AP]M$/,'')+'.</span>'));}
+  else if(b.dep.act){const gk=STAGES[liveStage(Date.now())].k;L.push('<b>DL 3803</b> '+(gk==='seat4'||gk==='deice'?'left the gate at '+flT(b.dep.act,MT)+' Mountain and is not in the air yet.':'is on its way.')+' Santa Barbara about <b>'+flT(bArr,PT)+' Pacific</b>.'+(gk==='seat4'||gk==='deice'?'':' <span class="closer">The captain says touchdown about '+flT(CAPTAIN,PT)+' Pacific.</span>'));}
   else{const gap=Math.round((bDep-aArr)/60000);
     L.push('<b>DL 3803</b> leaves Salt Lake '+flT(bDep,MT)+' Mountain'+(b.originGate?', gate '+b.originGate:'')+flLate(b.dep)+'.'+(!a.cancelled&&gap>0&&gap<240?' '+gap+' minutes to change planes.':(!a.cancelled&&gap<=0?' <span class="late">The connection is at risk.</span>':'')));
     L.push('Santa Barbara about <b>'+flT(bArr,PT)+' Pacific</b>.');}
