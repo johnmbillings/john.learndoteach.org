@@ -331,7 +331,8 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
  {k:"seat4",at:Date.UTC(2026,11,23,5,0),label:"In 4A, not in the air yet",lines:["In 4A, not in the air. Why does this feel like it's taking forever?", "Hearts pouring out of his chest. It aches for her."]},
  {k:"deice",at:Date.UTC(2026,11,23,5,14),label:"De-icing, not in the air yet",lines:["Left the gate at 10:06. Not in the air yet. De-icing.", "He could probably melt all that ice with his heart, just thinking about her."]},
  {k:"air2",at:Date.UTC(2026,11,23,5,45),label:"Wheels up, in the air to Santa Barbara",lines:["Wheels up. So tired and so excited at the same time.", "Like Molly and Twig playing tug of war. Excited is winning!"]},
- {k:"dream",at:Date.UTC(2026,11,23,6,45),label:"Daydreaming about doing all the things",lines:["Daydreaming about doing all the things."]}];/*END STORY*/
+ {k:"dream",at:Date.UTC(2026,11,23,6,45),label:"Daydreaming about doing all the things",lines:["Daydreaming about doing all the things."]},
+ {k:"greet",at:Date.UTC(2026,11,23,7,9),label:"Wheels down in Santa Barbara",lines:["Wheels down. He's too excited to act cool. Bouncy steps.", "He can't believe this moment has finally come!"]}];/*END STORY*/
 
 (function(){
 'use strict';
@@ -1104,7 +1105,7 @@ const CAPS={
 };
 let capIdx=0,capPhase='',capTimer=0,capOverride=null,capOverrideT=0;
 /* in real time the caption box and the phase line follow the calendar's current stage, so both pages say the same thing */
-function storyFor(sc){try{if(preview||sc==='landed'||sc==='reunion')return null;const n=Date.now();let cur=null;for(const e of STORY)if(n>=e.at)cur=e;return cur;}catch(e){return null;}}
+function storyFor(sc){try{if(preview)return null;const n=Date.now();let cur=null;for(const e of STORY)if(n>=e.at)cur=e;return cur;}catch(e){return null;}}
 function capFill(txt){if(!SONG.on&&/\{SONG\}|\{ARTIST\}/.test(txt))txt='Headphones off. Just the hum of the plane and the thought of her.';txt=txt.replace('{SONG}',SONG.title).replace('{ARTIST}',SONG.artist).replace('{PL}',SONG.plName||SONG.title);const T=times();const h=(T.target-nowMs())/3600000;const hrs=h<1?'Under an hour':h<1.5?'About an hour':'About '+Math.round(h)+' hours';const lay=Math.max(0,Math.round((T.dep2-T.arr1)/60000))+' minutes';const gts=(T.a.dg||'The gate')+' to '+(T.b.og||'B24');return txt.replace(/\{HRS\}/g,hrs).replace(/\{LAY\}/g,lay).replace(/\{GATES\}/g,gts);}
 function setCap(txt){txt=capFill(txt);const el=$('#cap');el.classList.add('hide');setTimeout(()=>{el.textContent=txt;el.classList.remove('hide');},400);}
 function updateCap(dt,ph,T){
