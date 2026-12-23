@@ -936,14 +936,16 @@ function tripTick(){const now=Date.now(),li=liveStage(now),i=replay>=0?Math.min(
   /* the landmarks of 494, Plymouth to the airport, roll past the Jeep over the drive; the last one is the terminal. In replay the drive takes forty seconds. */
   if(g.k==='jeep'){const ld=$('#land');if(ld){const n=ld.children.length,last=480+(n-1)*150,p=Math.max(0,Math.min(1,replay<0?(now-DRIVE0)/(DRIVE_MIN*60000):((now-replayAt)/40000)%1));ld.setAttribute('transform','translate('+(-p*(last-400)).toFixed(1)+' 0)');const tl=$('#jeep .tripLine');if(tl)tl.textContent=p>=1?'At the airport. Terminal 1, Delta, departures.':'Dan is driving him to the airport';}}
   const tl=$('#thinkLine');if(tl&&!trip){const m=Math.max(0,Math.ceil((LEAVE-now)/60000)),h=Math.floor(m/60),mm=m%60;tl.textContent=replay>=0?'1h 30m until Dan':m<=1?'Dan is here':(h?h+'h ':'')+mm+'m until Dan';}}
-function replayStep(d){const li=liveStage(Date.now()),cur=replay<0?li:Math.min(replay,li);let n=cur+d;if(n>=li)n=-1;if(n<0&&d<0)n=0;replay=n;replayAt=Date.now();tripTick();}
+function replayStep(d){const li=liveStage(Date.now()),cur=replay<0?li:Math.min(replay,li);let n=cur+d;if(n>=li)n=-1;if(n<0&&d<0)n=0;replay=n;replayAt=Date.now();tripTick();sayRun(0,n>=0&&STAGES[n].k==='jeep');}
 $('#replayBack')?.addEventListener('click',()=>replayStep(-1));$('#replayFwd')?.addEventListener('click',()=>replayStep(1));
 tripTick();setInterval(tripTick,1000);
 /* in the car, to Dan: kindness first, held a while, then the rest of the list, one at a time, round again. Yes, kindness is in there twice. */
 const SAY=['kindness','love','joy','peace','patience','kindness','goodness','faithfulness','gentleness','self control'];
-let sayI=0;function saySet(){$('#say1').textContent='...and another thing I really like';$('#say2').textContent='about Brandi is her '+SAY[sayI]+'.';}
-function sayNext(){const g=$('#say');g.classList.add('off');setTimeout(()=>{sayI=(sayI+1)%SAY.length;saySet();g.classList.remove('off');},520);setTimeout(sayNext,sayI===SAY.length-1?16000:8000);}
-saySet();setTimeout(sayNext,16000);
+const SAY_J='M226 92 h126 q6 0 6 6 v30 q0 6 -6 6 h-62 l-10 10 l-2 -10 h-52 q-6 0 -6 -6 v-30 q0 -6 6 -6 Z',SAY_D='M226 92 h126 q6 0 6 6 v30 q0 6 -6 6 h-46 l-9 11 l-3 -11 h-68 q-6 0 -6 -6 v-30 q0 -6 6 -6 Z';
+/* after the list Dan speaks up, and John answers; then round again. In replay it runs faster so the exchange arrives within the forty second drive. */
+let sayI=0,sayT=0;function saySet(){const n=SAY.length,dan=sayI===n;$('#say path').setAttribute('d',dan?SAY_D:SAY_J);$('#say1').textContent=sayI<n?'...and another thing I really like':dan?'Dan: You said kindness twice.':'Yeah, that was intentional.';$('#say2').textContent=sayI<n?'about Brandi is her '+SAY[sayI]+'.':dan?'':'She\'s just so kind.';}
+function sayRun(i,fast){clearTimeout(sayT);const g=$('#say'),n=SAY.length;g.classList.add('off');setTimeout(()=>{sayI=i;saySet();g.classList.remove('off');},i===0&&!fast?0:520);sayT=setTimeout(()=>sayRun((i+1)%(n+2),fast),fast?(i>=n?5200:3000):(i===0?16000:i>=n?9000:8000));}
+sayRun(0,false);
 /* Twig and Molly play tug: they pull back and forth, tails wag, and now and then Twig hops */
 function tugScene(root){const q=sel=>root.querySelector(sel);const M=q('#molly'),T=q('#twig'),toy=q('#toy'),mt=q('#mtail'),tt=q('#ttail'),mh=q('#mhead'),th=q('#thead');if(!M||!T)return;
   function pose(t){const pull=Math.sin(t*2.3)*2.4+Math.sin(t*5.1)*0.6,cyc=t%5.2,j=cyc<0.5?Math.sin(cyc/0.5*Math.PI)*5:0;
