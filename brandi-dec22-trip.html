@@ -314,6 +314,24 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
 </div></div>
 
 <script>
+/*STORY: generated from the calendar stages, do not edit by hand*/const STORY=[{k:"taxi",at:Date.UTC(2026,11,23,0,26),label:"Taxiing, adding songs to our playlist",lines:["Taxiing. Adding songs to our playlist.", "Next stop Salt Lake City."]},
+ {k:"air",at:Date.UTC(2026,11,23,0,55),label:"Wheels up, in the air to Salt Lake City",lines:["Wheels up at 6:55.", "He's going to make it."]},
+ {k:"nap",at:Date.UTC(2026,11,23,1,1),label:"Asleep, dreaming of her",lines:["Now he can relax.", "Asleep. Dreaming of her."]},
+ {k:"tray",at:Date.UTC(2026,11,23,2,4),label:"Dinner is about to be served",lines:["The attendant: Could you put your tray table down? Dinner is about to be served.", "John, handing over an empty water bottle: Could you throw this away?", "Tray table down."]},
+ {k:"dinner",at:Date.UTC(2026,11,23,2,35),label:"Truffle mac and cheese",lines:["Five minutes later: truffle mac and cheese.", "But he's thinking about Brandi's cooking.", "Her burrata with roasted pears and prosciutto.", "Her red wine braised short ribs over polenta.", "Her dark chocolate mousse with raspberries.", "Her cinnamon rolls. And her pumpkin pie."]},
+ {k:"descent",at:Date.UTC(2026,11,23,2,58),label:"Approaching Salt Lake City",lines:["Dinner and tray cleared. Approaching Salt Lake City.", "Imagining Brandi in the sauna. It's getting hotter."]},
+ {k:"landed",at:Date.UTC(2026,11,23,3,33),label:"Landed in Salt Lake City",lines:["Landed in Salt Lake City.", "Next: gate B28 for DL 3803 to Santa Barbara."]},
+ {k:"spring",at:Date.UTC(2026,11,23,3,41),label:"To the lounge, a spring in his step",lines:["Walking to the lounge with a spring in his step.", "He gets to see his person."]},
+ {k:"lime",at:Date.UTC(2026,11,23,3,56),label:"At the lounge, squeezing a lime",lines:["At the lounge, squeezing a lime.", "Wishing he was squeezing Brandi."]},
+ {k:"soon",at:Date.UTC(2026,11,23,4,11),label:"Boarding soon for Santa Barbara",lines:["Boarding at 9:24 PM Mountain.", "Then Santa Barbara."]},
+ {k:"gifts",at:Date.UTC(2026,11,23,4,23),label:"Thinking about unwrapping gifts",lines:["Thinking about unwrapping gifts with Brandi.", "Molly and Twig chasing each other around the tree."]},
+ {k:"almost",at:Date.UTC(2026,11,23,4,27),label:"Almost boarding now",lines:["Almost boarding now.", "Thinking about unwrapping gifts with Brandi."]},
+ {k:"waiting",at:Date.UTC(2026,11,23,4,37),label:"Impatiently waiting",lines:["Almost boarding now. Impatiently waiting...", "All I want for Christmas is your kisses."]},
+ {k:"board",at:Date.UTC(2026,11,23,4,45),label:"Boarding for Santa Barbara",lines:["Boarding. It's not a front pack, it's a backpack.", "Why is he carrying it that way?"]},
+ {k:"seat4",at:Date.UTC(2026,11,23,5,0),label:"In 4A, not in the air yet",lines:["In 4A, not in the air. Why does this feel like it's taking forever?", "Hearts pouring out of his chest. It aches for her."]},
+ {k:"deice",at:Date.UTC(2026,11,23,5,14),label:"De-icing, not in the air yet",lines:["Left the gate at 10:06. Not in the air yet. De-icing.", "He could probably melt all that ice with his heart, just thinking about her."]},
+ {k:"air2",at:Date.UTC(2026,11,23,5,45),label:"Wheels up, in the air to Santa Barbara",lines:["Wheels up. So tired and so excited at the same time.", "Like Molly and Twig playing tug of war. Excited is winning!"]}];/*END STORY*/
+
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
@@ -1064,23 +1082,6 @@ function seat(x,G,first,label){ctx.save();ctx.fillStyle=first?'rgba(255,207,92,.
   ctx.restore();}
 function greyFig(x,G,t,i){const p=pose();A.shuffle(t+i*1.3,p);p.x=x;p.y=G;p.color=C.grey;p.mouth='flat';p.y=G-52;drawFigure(p);}
 
-/*STORY: generated from the calendar stages, do not edit by hand*/const STORY=[{k:"taxi",at:Date.UTC(2026,11,23,0,26),label:"Taxiing, adding songs to our playlist",lines:["Taxiing. Adding songs to our playlist.", "Next stop Salt Lake City."]},
- {k:"air",at:Date.UTC(2026,11,23,0,55),label:"Wheels up, in the air to Salt Lake City",lines:["Wheels up at 6:55.", "He's going to make it."]},
- {k:"nap",at:Date.UTC(2026,11,23,1,1),label:"Asleep, dreaming of her",lines:["Now he can relax.", "Asleep. Dreaming of her."]},
- {k:"tray",at:Date.UTC(2026,11,23,2,4),label:"Dinner is about to be served",lines:["The attendant: Could you put your tray table down? Dinner is about to be served.", "John, handing over an empty water bottle: Could you throw this away?", "Tray table down."]},
- {k:"dinner",at:Date.UTC(2026,11,23,2,35),label:"Truffle mac and cheese",lines:["Five minutes later: truffle mac and cheese.", "But he's thinking about Brandi's cooking.", "Her burrata with roasted pears and prosciutto.", "Her red wine braised short ribs over polenta.", "Her dark chocolate mousse with raspberries.", "Her cinnamon rolls. And her pumpkin pie."]},
- {k:"descent",at:Date.UTC(2026,11,23,2,58),label:"Approaching Salt Lake City",lines:["Dinner and tray cleared. Approaching Salt Lake City.", "Imagining Brandi in the sauna. It's getting hotter."]},
- {k:"landed",at:Date.UTC(2026,11,23,3,33),label:"Landed in Salt Lake City",lines:["Landed in Salt Lake City.", "Next: gate B28 for DL 3803 to Santa Barbara."]},
- {k:"spring",at:Date.UTC(2026,11,23,3,41),label:"To the lounge, a spring in his step",lines:["Walking to the lounge with a spring in his step.", "He gets to see his person."]},
- {k:"lime",at:Date.UTC(2026,11,23,3,56),label:"At the lounge, squeezing a lime",lines:["At the lounge, squeezing a lime.", "Wishing he was squeezing Brandi."]},
- {k:"soon",at:Date.UTC(2026,11,23,4,11),label:"Boarding soon for Santa Barbara",lines:["Boarding at 9:24 PM Mountain.", "Then Santa Barbara."]},
- {k:"gifts",at:Date.UTC(2026,11,23,4,23),label:"Thinking about unwrapping gifts",lines:["Thinking about unwrapping gifts with Brandi.", "Molly and Twig chasing each other around the tree."]},
- {k:"almost",at:Date.UTC(2026,11,23,4,27),label:"Almost boarding now",lines:["Almost boarding now.", "Thinking about unwrapping gifts with Brandi."]},
- {k:"waiting",at:Date.UTC(2026,11,23,4,37),label:"Impatiently waiting",lines:["Almost boarding now. Impatiently waiting...", "All I want for Christmas is your kisses."]},
- {k:"board",at:Date.UTC(2026,11,23,4,45),label:"Boarding for Santa Barbara",lines:["Boarding. It's not a front pack, it's a backpack.", "Why is he carrying it that way?"]},
- {k:"seat4",at:Date.UTC(2026,11,23,5,0),label:"In 4A, not in the air yet",lines:["In 4A, not in the air. Why does this feel like it's taking forever?", "Hearts pouring out of his chest. It aches for her."]},
- {k:"deice",at:Date.UTC(2026,11,23,5,14),label:"De-icing, not in the air yet",lines:["Left the gate at 10:06. Not in the air yet. De-icing.", "He could probably melt all that ice with his heart, just thinking about her."]},
- {k:"air2",at:Date.UTC(2026,11,23,5,45),label:"Wheels up, in the air to Santa Barbara",lines:["Wheels up. So tired and so excited at the same time.", "Like Molly and Twig playing tug of war. Excited is winning!"]}];/*END STORY*/
 const CAPS={
   home:['Still at home. Technically. Mentally already at the gate.','Packing. Unpacking. Repacking. The classic.','Boarding closes at 5:55 PM. You will not be late. You will be two hours early.','Phone charger. Check for the phone charger.','MSP wants you there two hours early tonight. Holiday crowds. Go.'],
   gate:['You know what rhymes with gate? Date.','Gate F13. Date: tonight. Late, but great.','Paging all daydreamers to Gate F13. F stands for Fever.','Brandi Fever. No cure. Not looking for one.','At MSP. Checking the gate screen for the fourteenth time.','Seat 1C. First row, aisle. First off at SLC. Good choice.','Jumping jacks are a normal thing to do at a gate.','Three hours to Salt Lake. Then {LAY} of speed walking. Then two hours to Brandi.','Free Wi-Fi on this flight. Tell her you are on your way.'],
@@ -1102,7 +1103,7 @@ const CAPS={
 };
 let capIdx=0,capPhase='',capTimer=0,capOverride=null,capOverrideT=0;
 /* in real time the caption box and the phase line follow the calendar's current stage, so both pages say the same thing */
-function storyFor(sc){if(preview||sc==='landed'||sc==='reunion')return null;const n=Date.now();let cur=null;for(const e of STORY)if(n>=e.at)cur=e;return cur;}
+function storyFor(sc){try{if(preview||sc==='landed'||sc==='reunion')return null;const n=Date.now();let cur=null;for(const e of STORY)if(n>=e.at)cur=e;return cur;}catch(e){return null;}}
 function capFill(txt){if(!SONG.on&&/\{SONG\}|\{ARTIST\}/.test(txt))txt='Headphones off. Just the hum of the plane and the thought of her.';txt=txt.replace('{SONG}',SONG.title).replace('{ARTIST}',SONG.artist).replace('{PL}',SONG.plName||SONG.title);const T=times();const h=(T.target-nowMs())/3600000;const hrs=h<1?'Under an hour':h<1.5?'About an hour':'About '+Math.round(h)+' hours';const lay=Math.max(0,Math.round((T.dep2-T.arr1)/60000))+' minutes';const gts=(T.a.dg||'The gate')+' to '+(T.b.og||'B24');return txt.replace(/\{HRS\}/g,hrs).replace(/\{LAY\}/g,lay).replace(/\{GATES\}/g,gts);}
 function setCap(txt){txt=capFill(txt);const el=$('#cap');el.classList.add('hide');setTimeout(()=>{el.textContent=txt;el.classList.remove('hide');},400);}
 function updateCap(dt,ph,T){
