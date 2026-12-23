@@ -469,10 +469,13 @@ function renderStatic(){
 renderStatic();
 
 /* ---------- Live status card ---------- */
+/* the calendar's stage knows when he has left the gate but not the ground; FlightAware's departure time is the gate */
+function onGround2(){const e=storyFor('x');return !!e&&(e.k==='seat4'||e.k==='deice');}
 function statusChip(leg,dd,da){
   if(leg.cancelled)return ['Cancelled','late'];
   const st=leg.status.toLowerCase();
   if(leg.arrAct||st.indexOf('arrived')>=0||st.indexOf('landed')>=0)return ['Landed'+(da<0?', '+(-da)+' min early':da>0?', '+da+' min late':''),'done'];
+  if(leg.depAct&&!leg.arrAct&&onGround2()&&legT('DL3803').depAct===leg.depAct)return ['Left the gate, not in the air yet','late'];
   if(leg.depAct||st.indexOf('route')>=0||st.indexOf('air')>=0||st.indexOf('departed')>=0||st.indexOf('flight')>=0)return ['In the air'+(da<0?', '+(-da)+' min early':da>0?', +'+da+' min':''),'air'];
   if(dd>=5)return ['Delayed +'+dd+' min','late'];
   if(dd<=-2)return ['Leaving '+(-dd)+' min early','now'];
@@ -616,7 +619,7 @@ function renderLegs(now,T,ph){
   if(T.a.cancelled)set(p1,'Cancelled','late');else if(now<T.dep1-35*60000)set(p1,D.d1>=5?'Delayed +'+D.d1+'m':'Upcoming',D.d1>=5?'late':'');
   else if(now<T.dep1)set(p1,'Boarding','now');else if(now<T.arr1)set(p1,'In the air','air');else set(p1,'Landed','done');
   if(T.b.cancelled)set(p2,'Cancelled','late');else if(now<T.dep2-35*60000)set(p2,D.d2>=5?'Delayed +'+D.d2+'m':'Upcoming',D.d2>=5?'late':'');
-  else if(now<T.dep2)set(p2,'Boarding','now');else if(now<T.arr2)set(p2,'In the air','air');else set(p2,'Landed','done');
+  else if(now<T.dep2)set(p2,'Boarding','now');else if(now<T.arr2)set(p2,onGround2()?'Left the gate':'In the air','air');else set(p2,'Landed','done');
   $('#dMSP').className.baseVal='dot'+(now>=T.dep1?' passed':ph==='gate'||ph==='boarding'?' here':'');
   $('#dSLC').className.baseVal='dot'+(now>=T.dep2?' passed':ph==='layover'?' here':'');
   $('#dSBA').className.baseVal='dot'+(now>=T.target?' passed':ph==='landed'?' here':'');
@@ -1076,7 +1079,7 @@ function greyFig(x,G,t,i){const p=pose();A.shuffle(t+i*1.3,p);p.x=x;p.y=G;p.colo
  {k:"waiting",at:Date.UTC(2026,11,23,4,37),label:"Impatiently waiting",lines:["Almost boarding now. Impatiently waiting...", "All I want for Christmas is your kisses."]},
  {k:"board",at:Date.UTC(2026,11,23,4,45),label:"Boarding for Santa Barbara",lines:["Boarding. It's not a front pack, it's a backpack.", "Why is he carrying it that way?"]},
  {k:"seat4",at:Date.UTC(2026,11,23,5,0),label:"In 4A, not in the air yet",lines:["In 4A, not in the air. Why does this feel like it's taking forever?", "Hearts pouring out of his chest. It aches for her."]},
- {k:"deice",at:Date.UTC(2026,11,23,5,14),label:"De-icing, not in the air yet",lines:["Left the gate at 10:06. Not in the air yet. De-icing.", "Hearts pouring out of his chest. It aches for her."]}];/*END STORY*/
+ {k:"deice",at:Date.UTC(2026,11,23,5,14),label:"De-icing, not in the air yet",lines:["Left the gate at 10:06. Not in the air yet. De-icing.", "He could probably melt all that ice with his heart, just thinking about her."]}];/*END STORY*/
 const CAPS={
   home:['Still at home. Technically. Mentally already at the gate.','Packing. Unpacking. Repacking. The classic.','Boarding closes at 5:55 PM. You will not be late. You will be two hours early.','Phone charger. Check for the phone charger.','MSP wants you there two hours early tonight. Holiday crowds. Go.'],
   gate:['You know what rhymes with gate? Date.','Gate F13. Date: tonight. Late, but great.','Paging all daydreamers to Gate F13. F stands for Fever.','Brandi Fever. No cure. Not looking for one.','At MSP. Checking the gate screen for the fourteenth time.','Seat 1C. First row, aisle. First off at SLC. Good choice.','Jumping jacks are a normal thing to do at a gate.','Three hours to Salt Lake. Then {LAY} of speed walking. Then two hours to Brandi.','Free Wi-Fi on this flight. Tell her you are on your way.'],
@@ -1465,7 +1468,7 @@ function frame(nowP){
   else if(preview&&Date.now()-previewReal>8*60000){preview=null;prevSel.value='';$('#badge').classList.remove('on');lastPhase=null;toast('Preview ended. Back to real time.','');}
   const T=times();const now=nowMs();const ph=phaseOf(now,T);const sc=sceneOf(now,T,ph);
   {const stOn=!!storyFor(sc),sw=$('#stageWrap');if(sw.classList.contains('story')!==stOn){sw.classList.toggle('story',stOn);const f=$('#calScene');if(stOn&&!f.getAttribute('src'))f.setAttribute('src',f.dataset.src);}
-   if(stOn){let tx='';if(ph==='flight1'||ph==='flight2'){const l1=ph==='flight1',d=l1?T.dep1:T.dep2,a=l1?T.arr1:T.arr2,fr=Math.max(0,Math.min(1,(now-d)/(a-d))),m=Math.max(0,Math.round((a-now)/60000));tx=(l1?'MSP to SLC':'SLC to SBA')+': '+Math.round(fr*100)+'% there \u00b7 '+(m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min')+' left';}const ll=$('#legLine');if(ll.textContent!==tx)ll.textContent=tx;}}
+   if(stOn){let tx='';if((ph==='flight1'||ph==='flight2')&&!onGround2()){const l1=ph==='flight1',d=l1?T.dep1:T.dep2,a=l1?T.arr1:T.arr2,fr=Math.max(0,Math.min(1,(now-d)/(a-d))),m=Math.max(0,Math.round((a-now)/60000));tx=(l1?'MSP to SLC':'SLC to SBA')+': '+Math.round(fr*100)+'% there \u00b7 '+(m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min')+' left';}const ll=$('#legLine');if(ll.textContent!==tx)ll.textContent=tx;}}
   if(lastPhase!==null&&sc!==lastPhase&&!preview){toast(storyFor(sc)?storyFor(sc).label:phaseTitle(sc),sc==='reunion'?'pink':'');}
   if(!preview){[[T.uberAt-10*60000,'Dan in 10 minutes. Sign out of the workstation.'],[T.uberAt,'Dan is here. Go.']].forEach(e=>{const k='ev'+e[0];if(now>=e[0]&&now<e[0]+60000&&!firedEvents.has(k)){firedEvents.add(k);toast(e[1]);}});}
   if(ph!=='reunion')reunionFired=false;
