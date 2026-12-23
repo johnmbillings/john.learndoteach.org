@@ -149,6 +149,7 @@ canvas#c{display:block;width:100%;aspect-ratio:1/1.3;border-radius:16px;touch-ac
 .board{padding:6px}
 .board p{padding:8px 10px 6px;text-align:center}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.flightLine{font:600 13px "Nunito",sans-serif;color:var(--ink);line-height:1.4;text-align:center;max-width:340px;margin:6px auto 2px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}.flightLine b{color:#ffd56b;font-weight:700}.flightLine .late{color:#ff6f91}.flightLine small{display:block;opacity:.6;font-weight:600;font-size:11px;margin-top:2px}
 .btn.replay{padding:8px 12px}.btn.replay:disabled{opacity:.3;cursor:default}.replayLabel{font:600 13px "Nunito",sans-serif;color:var(--ink);opacity:.85;min-width:0;text-align:center}
 .btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font:700 14px "Nunito",sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer}
 .btn.gold{background:var(--gold);color:#2a1d00;border-color:transparent}
@@ -594,6 +595,7 @@ html.show-open,html.show-open body{overflow:hidden}
 <canvas id="trail"></canvas>
 </section>
 
+<div class="flightLine" id="flightLine" style="display:none" aria-live="polite"></div>
 <p class="riddle" id="riddle"></p>
 <div class="row" id="tripRow" style="display:none;margin:4px 0 8px;flex-wrap:wrap;justify-content:center;gap:8px"><button class="btn replay" id="replayBack" type="button" aria-label="Earlier">&#9664;</button><span class="replayLabel" id="replayLabel"></span><button class="btn replay" id="replayFwd" type="button" aria-label="Later">&#9654;</button><a class="btn" href="brandi-dec22-trip.html" style="flex-basis:100%;text-align:center">Where is he now?</a></div>
 <section class="doors" id="doors" aria-label="Eight doors"></section>
@@ -999,6 +1001,34 @@ function tripTick(){const now=Date.now(),li=liveStage(now),i=replay>=0?Math.min(
 function replayStep(d){const li=liveStage(Date.now()),cur=replay<0?li:Math.min(replay,li);let n=cur+d;if(n>=li)n=-1;if(n<0&&d<0)n=0;replay=n;replayAt=Date.now();tripTick();sayRun(0,n>=0&&STAGES[n].k==='jeep');}
 $('#replayBack')?.addEventListener('click',()=>replayStep(-1));$('#replayFwd')?.addEventListener('click',()=>replayStep(1));
 tripTick();setInterval(tripTick,1000);
+/* live flight line under the scene: the same feed the tracker page reads, so she need not open it */
+const FLIGHT_URL='https://raw.githubusercontent.com/johnmbillings/john.learndoteach.org/flight-status/status.json';let flightFeed=null,flightAt=0,flightBusy=false;try{const c=JSON.parse(localStorage.getItem(KS+'-flight')||'null');if(c&&c.legs&&typeof c.updatedAt==='number')flightFeed=c;}catch(e){}
+/* when he lands: the live estimate for the last leg when the feed has one, else the schedule */
+function landAt(){const b=flightFeed&&flightFeed.legs&&flightFeed.legs.DL3803,t=b&&!b.cancelled&&b.arr&&(b.arr.act||b.arr.est);return t&&Math.abs(t-NEXT)<8*3600000?t:NEXT;}
+function flT(ms,tz){return new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date(ms));}
+function flLate(t){if(!t||!t.sched)return '';const at=t.act||t.est;if(!at)return '';const d=Math.round((at-t.sched)/60000);return d>4?', <span class="late">'+d+' min late</span>':d<-4?', '+(-d)+' min early':', on time';}
+function flightRender(){const el=$('#flightLine');if(!el)return;const f=flightFeed,now=Date.now(),on=$('#scene')&&$('#scene').classList.contains('trip');
+  const a=f&&f.legs&&f.legs.DL2607,b=f&&f.legs&&f.legs.DL3803;
+  if(!on||!a||!b||!a.dep||!a.arr||!b.dep||!b.arr||now-f.updatedAt>6*3600000||(b.arr.act&&now-b.arr.act>3*3600000)){el.style.display='none';return;}
+  const MT='America/Denver',PT='America/Los_Angeles',CT='America/Chicago',L=[];
+  const aArr=a.arr.act||a.arr.est||a.arr.sched,bDep=b.dep.act||b.dep.est||b.dep.sched,bArr=b.arr.act||b.arr.est||b.arr.sched;
+  if(a.cancelled)L.push('<b>DL 2607</b> <span class="late">is cancelled.</span>');
+  else if(a.arr.act)L.push('<b>DL 2607</b> landed in Salt Lake at '+flT(a.arr.act,MT)+' Mountain'+(a.destGate?', gate '+a.destGate:'')+flLate(a.arr)+'.');
+  else if(a.dep.act)L.push('<b>DL 2607</b> is in the air. Salt Lake about '+flT(aArr,MT)+' Mountain'+flLate(a.arr)+'.');
+  else L.push('<b>DL 2607</b> leaves Minneapolis about '+flT(a.dep.est||a.dep.sched,CT)+' Central'+flLate(a.dep)+'.');
+  if(b.cancelled)L.push('<b>DL 3803</b> <span class="late">is cancelled.</span>');
+  else if(b.arr.act)L.push('<b>DL 3803</b> landed in Santa Barbara at '+flT(b.arr.act,PT)+' Pacific.');
+  else if(b.dep.act)L.push('<b>DL 3803</b> is on its way. Santa Barbara about <b>'+flT(bArr,PT)+' Pacific</b>.');
+  else{const gap=Math.round((bDep-aArr)/60000);
+    L.push('<b>DL 3803</b> leaves Salt Lake '+flT(bDep,MT)+' Mountain'+(b.originGate?', gate '+b.originGate:'')+flLate(b.dep)+'.'+(!a.cancelled&&gap>0&&gap<240?' '+gap+' minutes to change planes.':(!a.cancelled&&gap<=0?' <span class="late">The connection is at risk.</span>':'')));
+    L.push('Santa Barbara about <b>'+flT(bArr,PT)+' Pacific</b>.');}
+  const ago=Math.max(0,Math.round((now-f.updatedAt)/60000));
+  el.innerHTML=L.join('<br>')+'<small>Live flight times, checked '+(ago<1?'just now':ago+' min ago')+'</small>';el.style.display='';}
+async function flightPull(){if(flightBusy||!$('#scene')||!$('#scene').classList.contains('trip'))return;flightBusy=true;
+  try{const r=await fetch(FLIGHT_URL+'?t='+Date.now(),{cache:'no-store'});if(r.ok){const d=await r.json();if(d&&d.legs&&typeof d.updatedAt==='number'&&(!flightFeed||d.updatedAt>=flightFeed.updatedAt)){flightFeed=d;try{localStorage.setItem(KS+'-flight',JSON.stringify(d));}catch(e){}}}}catch(e){}
+  flightAt=Date.now();flightBusy=false;flightRender();}
+flightRender();flightPull();setInterval(flightPull,3*60000);setInterval(flightRender,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-flightAt>60000)flightPull();});
 /* in the car, to Dan: kindness first, held a while, then the rest of the list, one at a time, round again. Yes, kindness is in there twice. */
 const SAY=['kindness','love','joy','peace','patience','kindness','goodness','faithfulness','gentleness','self control'];
 const SAY_J='M226 92 h126 q6 0 6 6 v30 q0 6 -6 6 h-62 l-10 10 l-2 -10 h-52 q-6 0 -6 -6 v-30 q0 -6 6 -6 Z',SAY_D='M226 92 h126 q6 0 6 6 v30 q0 6 -6 6 h-46 l-9 11 l-3 -11 h-68 q-6 0 -6 -6 v-30 q0 -6 6 -6 Z';
@@ -1183,8 +1213,8 @@ $('#mute').addEventListener('click',()=>{if(!S.sound)stopSong();else if($('#end'
 let crBal=null;function mountBal(){const el=$('#crbal');if(crBal||!el||!window.Balloon)return;crBal=Balloon.mount(el,{fireAt:2600,awayAt:9e8});}
 function unmountBal(){if(crBal){crBal.destroy();crBal=null;}}
 /* the plane line says where the plane is now: 10:02 pm Pacific on Dec 22 is the landing */
-function planeNow(){const LAND=Date.UTC(2026,11,23,6,2),now=Date.now(),el=$('#planeNow');if(!el)return;
-  el.textContent=now<LAND-5*3600e3?'the plane has not even taken off yet':now<LAND?'the plane is still in the air':now<LAND+26*3600e3?'the plane landed at 10:02':'the plane landed on Dec 22, at 10:02';}
+function planeNow(){const LAND=landAt(),now=Date.now(),el=$('#planeNow');if(!el)return;const at=flT(LAND,PT).replace(/\s?[AP]M$/,'');
+  el.textContent=now<LAND-5*3600e3?'the plane has not even taken off yet':now<LAND?'the plane is still in the air':now<LAND+26*3600e3?'the plane landed at '+at:'the plane landed on Dec 22, at '+at;}
 /* little animated dogs beside their credits: Twig from his own drawing (head tilt, tail wag, blink), Molly drawn here, sitting in the snow (tail wag, ear flop, blink, breathing) */
 let dogRaf=0;const dogs=[];
 function dogTwig(cv,o){o=o||{};const CW=o.w||118,CH=o.h||150,LW=o.lw||1.2,pad=o.pad||8;const P=window.TwigBoard&&window.TwigBoard.PIECES_SRC;if(!P)return null;const x=cv.getContext('2d');const d=2;cv.width=CW*d;cv.height=CH*d;x.setTransform(d,0,0,d,0,0);
@@ -1238,8 +1268,8 @@ function renderHints(){const di=dayIndex();const now=Date.now();$('#hintList').i
   return s+'</li>';}).join('');}
 /* ---------- header ---------- */
 function tick(){const now=Date.now();const di=dayIndex();const sleeps=Math.max(0,Math.ceil((Date.UTC(2026,11,22,8)-now)/864e5));
-  if(now>=NEXT)$('#h1').textContent='He is here.';else if(sleeps===0)$('#h1').textContent='Tonight.';else $('#h1').textContent=sleeps+(sleeps===1?' sleep':' sleeps');
-  const ms=Math.max(0,NEXT-now);const d=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4),ss=Math.floor(ms%6e4/1e3);
+  const land=landAt();if(now>=land)$('#h1').textContent='He is here.';else if(sleeps===0)$('#h1').textContent='Tonight.';else $('#h1').textContent=sleeps+(sleeps===1?' sleep':' sleeps');
+  const ms=Math.max(0,land-now);const d=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4),ss=Math.floor(ms%6e4/1e3);
   $('#cline').innerHTML=ms?'<b>'+d+'</b>d <b>'+hh+'</b>h <b>'+mm+'</b>m <b>'+String(ss).padStart(2,'0')+'</b>s until he lands':'Landed. Go get him.';
   if(tick.di!==di){tick.di=di;renderDoors();}}
 tick();setInterval(tick,1000);
