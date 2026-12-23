@@ -266,22 +266,15 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
       <button class="btn" id="recapBtn" type="button" style="margin-bottom:10px">Replay the whole trip (recap for Brandi)</button>
       <label class="f">Preview a phase<select id="prev">
         <option value="">Live (real time)</option>
-        <option value="work">At work, daydreaming</option>
+        <option value="work">At work, counting down</option>
         <option value="uber">In Dan's Jeep</option>
-        <option value="security">TSA pat-down</option>
-        <option value="home">Still at home</option>
-        <option value="gate">At the gate, MSP</option>
-        <option value="snack1">Sky Club snack bar, MSP</option>
-        <option value="lounge1">Sky Club bathroom, MSP</option>
-        <option value="togate">Walking to the gate</option>
-        <option value="boarding">Boarding</option>
-        <option value="seated">Seated, still boarding</option><option value="madeit">Made it. First class.</option>
+        <option value="security">The airport, swamped</option>
+                        <option value="snack1">Sky Club: a cookie</option>
+                <option value="togate">Speed strolling to F13</option>
+                <option value="seated">In his seat, 1C</option><option value="madeit">Made it. First class.</option>
         <option value="flight1">Flight 1: MSP to SLC</option>
-        <option value="movie">Synced movie with Brandi</option>
-        <option value="layover">Layover in SLC</option>
-        <option value="snack2">Sky Club snack bar, SLC</option>
-        <option value="lounge2">Sky Club bathroom, SLC</option>
-        <option value="flight2">Flight 2: SLC to SBA</option>
+                <option value="layover">Layover in SLC</option>
+                        <option value="flight2">Flight 2: SLC to SBA</option>
         <option value="landed">Landed in SBA</option>
         <option value="reunion">The reunion</option>
       </select></label>
@@ -339,9 +332,9 @@ function legT(name){const l=LIVE&&LIVE.legs&&LIVE.legs[name];const pick=(k,sched
 function delays(T){return {d1:Math.round((T.dep1-SCHED.DL2607.dep)/60000),a1:Math.round((T.arr1-SCHED.DL2607.arr)/60000),d2:Math.round((T.dep2-SCHED.DL3803.dep)/60000),a2:Math.round((T.arr2-SCHED.DL3803.arr)/60000)};}
 const TZ={MSP:'America/Chicago',SLC:'America/Denver',SBA:'America/Los_Angeles'};
 const KS='brandi-countdown-settings-dec22', KX='brandi-countdown-secrets-dec22';
-let S={delay1:0,delay2:0,buffer:10,uber:'15:30',drive:40,sec:8,loo:'16:19',walk:'17:05',movie:'18:48',movieMin:108,v:8};
-try{const sv=JSON.parse(localStorage.getItem(KS)||'{}');if(!(sv.v>=2)){delete sv.uber;}if(!(sv.v>=3)){delete sv.drive;}if(!(sv.v>=4)){delete sv.drive;delete sv.sec;}if(!(sv.v>=5)){delete sv.loo;sv.v=5;}if(!(sv.v>=6)){delete sv.walk;sv.v=6;}if(!(sv.v>=7)){delete sv.movie;delete sv.movieMin;sv.v=7;}if(!(sv.v>=8)){delete sv.movieMin;sv.v=8;}Object.assign(S,sv);}catch(e){}
-S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,120);if(!/^\d\d:\d\d$/.test(S.uber||''))S.uber='15:30';if(!/^\d\d:\d\d$/.test(S.loo||''))S.loo='16:19';if(!/^\d\d:\d\d$/.test(S.walk||''))S.walk='17:05';if(!/^\d\d:\d\d$/.test(S.movie||''))S.movie='18:48';S.movieMin=clamp(+S.movieMin||108,0,300);S.drive=clamp(+S.drive||40,0,180);S.sec=clamp(+S.sec||8,0,120);
+let S={delay1:0,delay2:0,buffer:10,uber:'15:30',drive:78,sec:36,loo:'16:19',walk:'17:40',movie:'18:48',movieMin:108,v:9};
+try{const sv=JSON.parse(localStorage.getItem(KS)||'{}');if(!(sv.v>=2)){delete sv.uber;}if(!(sv.v>=3)){delete sv.drive;}if(!(sv.v>=4)){delete sv.drive;delete sv.sec;}if(!(sv.v>=5)){delete sv.loo;sv.v=5;}if(!(sv.v>=6)){delete sv.walk;sv.v=6;}if(!(sv.v>=7)){delete sv.movie;delete sv.movieMin;sv.v=7;}if(!(sv.v>=8)){delete sv.movieMin;sv.v=8;}if(!(sv.v>=9)){delete sv.drive;delete sv.sec;delete sv.walk;sv.v=9;}Object.assign(S,sv);}catch(e){}
+S.delay1=clamp(+S.delay1||0,0,900);S.delay2=clamp(+S.delay2||0,0,900);S.buffer=clamp(+S.buffer||0,0,120);if(!/^\d\d:\d\d$/.test(S.uber||''))S.uber='15:30';if(!/^\d\d:\d\d$/.test(S.loo||''))S.loo='16:19';if(!/^\d\d:\d\d$/.test(S.walk||''))S.walk='17:40';if(!/^\d\d:\d\d$/.test(S.movie||''))S.movie='18:48';S.movieMin=clamp(+S.movieMin||108,0,300);S.drive=clamp(+S.drive||78,0,180);S.sec=clamp(+S.sec||36,0,120);
 const saveS=()=>{try{localStorage.setItem(KS,JSON.stringify(S));}catch(e){}};
 function times(){
   const a=legT('DL2607'),b=legT('DL3803');const d1=S.delay1*60000,d2=S.delay2*60000;
@@ -361,20 +354,19 @@ function phaseOf(now,T){
 /* Delta Sky Club windows: MSP about 110 to 40 minutes before departure (arrive 2h early, boarding at 35 min); SLC from 15 minutes after landing until boarding. Both move with live times. */
 function sceneOf(now,T,ph){
   const m=60000;
-  if(ph==='home'||ph==='gate'){
+  if(ph==='home'||ph==='gate'||ph==='boarding'){
     if(now<T.uberAt)return 'work';
     if(now<T.airport)return 'uber';
     if(now<T.secEnd)return 'security';
-    const end=T.dep1-40*m;
-    if(now<end){if(now>=T.walkAt)return now<T.walkAt+12*m?'togate':ph;return (now>=T.looAt&&now<T.looAt+25*m)?'lounge':'snack';}
+    if(now<T.walkAt)return 'snack';
+    if(now<T.dep1-16*m)return 'togate';
+    return 'seated';
   }
-  if(ph==='boarding'&&now>=T.dep1-30*m)return 'seated';
-  if(ph==='flight1'&&now>=T.movieAt&&now<T.movieEnd)return 'movie';
   if(ph==='layover'&&now>=T.arr1+15*m&&now<T.dep2-35*m)return now<T.arr1+25*m?'snack':'lounge';
   if(ph==='layover'&&now>=T.dep2-20*m)return 'madeit';
   return ph;
 }
-const PHASE_TITLE={work:'At work. Body at the desk, mind elsewhere.',uber:'In Dan\'s Jeep. Daydreaming.',security:'TSA. Hands off.',snack:'Sky Club snack bar. Round one.',lounge:'Sky Club. The bathroom, specifically.',togate:'Walking to F13. Already somewhere else.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',seated:'In 1C. Boarding continues behind you.',movie:'Movie night. Synced. Her couch, your 1C.',flight1:'In the air to Salt Lake City',layover:'Salt Lake City. Gate to gate.',madeit:'Made it. 4A. First class. Breathing.',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
+const PHASE_TITLE={work:'At work. Counting down until Dan.',uber:'In Dan\'s Jeep. 494 all the way.',security:'The airport, swamped. In line, watching the clock.',snack:'The Sky Club. No time for food. Time for a cookie.',lounge:'The Sky Club.',togate:'Speed strolling to F13. Not in a hurry. Honest.',home:'Still at home, mentally at the gate',gate:'At MSP, watching the board',boarding:'Boarding DL 2607',seated:'In his seat. 1C, first row, aisle.',movie:'Movie night. Synced. Her couch, your 1C.',flight1:'In the air to Salt Lake City',layover:'Salt Lake City. Gate to gate.',madeit:'Made it. 4A. First class. Breathing.',flight2:'Final leg to Santa Barbara',landed:'Landed in Santa Barbara',reunion:'Together'};
 const fmtT=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:tz}).format(new Date(ms));
 const fmtTS=(ms,tz)=>new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit',timeZone:tz}).format(new Date(ms));
 const dur=ms=>{const m=Math.round(ms/60000);return (m>=60?Math.floor(m/60)+'h ':'')+(m%60)+'m';};
@@ -421,23 +413,19 @@ $('#resetSecrets').addEventListener('click',()=>{found=new Set();try{localStorag
 let preview=null,previewBase=0,previewReal=0;
 function prevBase(v,T){
   const mid=(a,b)=>a+(b-a)/2;
-  return {work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,togate:T.walkAt+3*60000,home:T.dep1-5*3600000,gate:T.walkAt+15*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-33*60000,seated:T.dep1-20*60000,madeit:T.dep2-10*60000,movie:T.movieAt+5*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200,cruise1:T.dep1+28*60000,approach1:T.arr1-6*60000,sprint:T.dep2-30*60000,descent2:T.arr2-5*60000}[v];}
+  return {work:T.uberAt-60*60000,uber:T.uberAt+8*60000,security:T.airport+5*60000,snack1:T.secEnd+2*60000,lounge1:T.looAt+2*60000,togate:T.walkAt+3*60000,home:T.dep1-5*3600000,gate:T.walkAt+15*60000,snack2:T.arr1+18*60000,lounge2:T.arr1+28*60000,boarding:T.dep1-33*60000,seated:T.dep1-10*60000,madeit:T.dep2-10*60000,movie:T.movieAt+5*60000,flight1:mid(T.dep1,T.arr1),layover:mid(T.arr1,T.dep2),flight2:mid(T.dep2,T.arr2),landed:T.arr2+Math.max(1,S.buffer/2)*60000,reunion:T.target+200,cruise1:T.dep1+28*60000,approach1:T.arr1-6*60000,sprint:T.dep2-30*60000,descent2:T.arr2-5*60000}[v];}
 prevSel.addEventListener('change',()=>{const T=times();const v=prevSel.value;preview=v||null;previewBase=prevBase(v,T)||0;previewReal=Date.now();$('#badge').classList.toggle('on',!!preview);lastPhase=null;});
 // ---------- Recap mode: the whole day replayed in order, for Brandi ----------
 const RECAP=[
-  ['work','Tuesday, 2 PM. Body at the desk. Mind already in Santa Barbara.'],
-  ['uber','3:30 PM. Signed out. Dan at the curb in the grey Jeep, two suitcases and a backpack at the door, presents in all three. 494 all the way, past the Carlson Towers, the ski jumps and the Mall, and the whole ride he told Dan what he likes about Brandi: her kindness, her love, joy, peace, patience, kindness, goodness, faithfulness, gentleness and self control. Yes, kindness twice. He counted.'],
-  ['security','3:40 PM. TSA at MSP. Hands off. Shoes on, somehow.'],
-  ['snack1','Sky Club snack bar. Round one. Fuel for a long night.'],
-  ['lounge1','The Sky Club bathroom. There is a Sound on button. Tap it.'],
-  ['togate','5:05 PM. Walking to gate F13, daydreaming of holding you tight. The PA had opinions about F.'],
-  ['gate','At the gate, watching the board. Gate rhymes with date. Noted.'],
-  ['boarding','Boarding DL 2607 to Salt Lake City. Zone 1. Seat 1C, First Class. The upgrade came through.'],
-  ['seated','In 1C while everyone else boards. Seat upgraded. Heart was never in coach.'],
-  ['movie','6:48 PM. Movie night, synced: you on your couch, John in 1C, forearm countdowns and all.'],
+  ['work','Tuesday afternoon. In the Santa suit at three monitors, reading brains. In the thought bubble: Brandi, a long hug, then the kiss. An hour and a half of work left felt like forever.'],
+  ['uber','3:30 PM. Signed out. Dan at the curb in the grey Jeep, two suitcases and a backpack, presents in all three. 494 all the way, past the Carlson Towers, the ski jumps and the Mall, and the whole ride he told Dan what he likes about Brandi: her kindness, her love, joy, peace, patience, kindness, goodness, faithfulness, gentleness and self control. Dan: You said kindness twice. John: Yeah, that was intentional. She\'s just so kind.'],
+  ['security','4:48 PM. The airport is swamped. In line with all the bags, watching the clock, in jeopardy of missing the flight.'],
+  ['snack1','Through. The Sky Club. No time for food, but there is always time for a cookie.'],
+  ['togate','5:40 PM. Speed strolling to F13, pretending he is not in a hurry. So excited.'],
+  ['seated','In his seat. 1C, first row, aisle. Backpack full of presents. Next stop Salt Lake City.'],
   ['cruise1','In the air to Salt Lake. You on the aisle beside him, obviously. Imagining you are here with me.'],
   ['approach1','Are we there yet? Not yet. Approaching SLC. Then landing gear down.'],
-  ['sprint','Salt Lake City. B29 to B24, a few gates down. No run this time. The heart runs anyway.'],
+  ['sprint','Salt Lake City. Gate to gate, speed strolling again. The heart runs anyway.'],
   ['madeit','Made it. Seat 4A. Thank goodness for first class. Lungs filing a formal complaint.'],
   ['flight2','Final leg to Santa Barbara. Headphones in. The Mission Inn photo in the thought bubble, hearts and all.'],
   ['descent2','Final descent. Plane descending, heart ascending.'],
@@ -1072,23 +1060,23 @@ const CAPS={
   home:['Still at home. Technically. Mentally already at the gate.','Packing. Unpacking. Repacking. The classic.','Boarding closes at 5:55 PM. You will not be late. You will be two hours early.','Phone charger. Check for the phone charger.','MSP wants you there two hours early tonight. Holiday crowds. Go.'],
   gate:['You know what rhymes with gate? Date.','Gate F13. Date: tonight. Late, but great.','Paging all daydreamers to Gate F13. F stands for Fever.','Brandi Fever. No cure. Not looking for one.','At MSP. Checking the gate screen for the fourteenth time.','Seat 1C. First row, aisle. First off at SLC. Good choice.','Jumping jacks are a normal thing to do at a gate.','Three hours to Salt Lake. Then {LAY} of speed walking. Then two hours to Brandi.','Free Wi-Fi on this flight. Tell her you are on your way.'],
   movie:['In Time. A movie about running out of it. You are running toward someone instead.','In the movie, time is money. Tonight it is the only thing between you and her.','Your forearm clock reads {HRS}. Hers reads the same. That is the whole point.','Justin Timberlake has 24 hours. You have fewer. Yours end better.','Same movie. Same minute. Her couch, your seat 1C.','You are not really watching it. You are watching it with her. Different thing.','Snack cart comes, you pause. She pauses too. That is the deal.','Twig has opinions about this film. Molly would agree.','Two screens, one timeline. Practice for the real couch.','Credits roll in Santa Barbara time.'],
-  seated:['Upgraded to 1C. The heart was never in coach.','Sitting in 1C. Still boarding. Wishing you had gotten dessert.','Wait. No. Dessert is later. Dessert is in Santa Barbara.','Aisle seat. Elbows guarded. Mind in California.','Overhead bins closing. Hearts opening.','Door closes soon. Then three hours of sky between you and her.'],
+  seated:['In his seat. 1C, first row, aisle. Backpack full of presents.','Next stop Salt Lake City.','Upgraded to 1C. The heart was never in coach.','Wishing you had gotten dessert. Wait. No. Dessert is in Santa Barbara.','Overhead bins closing. Hearts opening.','Door closes soon. Then three hours of sky between you and her.'],
   boarding:['Boarding. Shuffle, pause, shuffle, pause.','Someone is putting a backpack in the overhead bin sideways. Stay calm.','1C. Aisle, first row. Elbow room is a human right, and tonight a certainty.'],
   flight1:['Wheels up. Minneapolis is already behind you.','Seat: upgraded. Heart: upgraded long ago. Delta only managed the first one.','Empty seat next to you. In your head: Brandi in it. Aisle seat, obviously. Planning the next trip.','Running to our date. Across the whole room. No walking.','Ginger ale, no ice. The ritual.','Somewhere over South Dakota. Or Nebraska. It is dark. Nobody knows.','Two hours forty-five to Salt Lake. Brandi is getting closer at 500 miles an hour.','The Rockies are down there somewhere, pretending to be clouds.'],
   madeit:['Made it. Thank goodness for first class.','4A. Sitting down. Lungs filing a formal complaint.','Legs on strike. Heart still running.','First class seat. First class heart. Matching set, finally.','Door closes soon. Then the last two hours of sky between you and her.','Headphones in. {PL}. It started with {SONG}.','Pushback next. Santa Barbara after that. Her after that.'],
-  layover:['B29 to B24. Same concourse. Every step is a step closer.','No sprint this time. The heart runs anyway.','Suitcase wheels screaming. Heart screaming louder.','In your head the whole way: the run across the room. The hug. The kisses.','Salt Lake City. {LAY}. Walk like you mean it.','SLC is one very long terminal. Just keep going.','Pretzel? There is time for a pretzel. Barely.','Time zone number two. Your watch is lying to you now.','Final leg boards 35 minutes before departure. Gate is on the board.'],
+  layover:['{GATES}. Every step is a step closer.','Speed strolling again. The heart runs anyway.','Suitcase wheels screaming. Heart screaming louder.','In your head the whole way: the run across the room. The hug. The kisses.','Salt Lake City. {LAY}. Walk like you mean it.','SLC is one very long terminal. Just keep going.','Pretzel? There is time for a pretzel. Barely.','Time zone number two. Your watch is lying to you now.','Final leg boards 30 minutes before departure. Gate is on the board.'],
   flight2:['Final leg. Seat 4A. First Class, because the last leg matters.','The E175 is small. Brandi is close. Both true.','The plan for the arrivals hall: run. Both of you. No walking.','The hug that empties the room of air. Then the kisses. All of them. Every one you missed.','Nap if you want. The plane knows the way.','{PL}, all the way down the coast. {ARTIST} started it.','Below you: Nevada, then the Sierras, then the lights of the coast.','Last text of the night: landing soon.'],
-  work:['Reading studies. Thinking about one person.','Monitor one: a brain MRI. Monitor two: a chest CT. Monitor three: Brandi, Brandi, Brandi.','Dictating: no acute findings, period. Cannot wait to see Brandi, period. Delete that last one.','The reading list is not moving. The clock is barely moving. Dan is at 3:30. A 6 AM start buys you an hour.','Every study today: unremarkable. Tonight: remarkable.','Impression: one radiologist, acutely distracted. Recommend Santa Barbara.'],
-  uber:['Dan at 3:30, in the grey Jeep Grand Cherokee. Roommate rating: 5.0. Brandi: also 5.0.','Window cracked, thinking about a duet. Cello and piano. Brandi takes the melody.','Dan has the radio on. In your head it is the two of you, and the piano is a little out of tune, and it is perfect.','Traffic is fine. Traffic is irrelevant.','Terminal 1, Delta, departures level. Dan knows the way.','One big suitcase, one small, one backpack. Presents in every one of them. Heart already in Santa Barbara.','...and another thing I really like about Brandi is her kindness.','...and her love. And her joy. And her peace. Dan, are you writing this down.','...and her patience. And her kindness. Yes, twice. And her goodness.','...and her faithfulness, her gentleness, her self control. Dan. Dan.'],
-  togate:['Walking to F13. The concourse is long. The daydream is longer.','In your head: the hug. The long one. The one where neither of you lets go first.','Holding her tight. No words needed. {HRS} from now, for real.','Suitcase rolling, feet moving, mind already in Santa Barbara.','Gate F13 is ahead. Brandi is ahead of that.'],
-  security:['TSA pat-down. Hey! Brandi\u2019s hands only!','Belt off, shoes off, laptop out. Dignity mostly intact.','The agent did not laugh. The agent has heard worse.','Through. Rebuild yourself at the bench. Then: Sky Club.'],
-  snack:['Sky Club snack bar. Hummus, cheese cubes, the eternal soup.','One plate. Then a second plate. Nobody is counting.','The cookies are fine. Take two. One is for the plane.','Sparkling water from the fancy tap. Living well.','Scouting the restrooms for later. Research.','Platinum Medallion. 273,000 miles. Earned every cheese cube.'],
+  work:['In the Santa suit at three monitors. DWI, T1, FLAIR. Reading brains.','In the thought bubble: Brandi. A long hug. Then the kiss.','An hour and a half of work left. It feels like forever.','Dictating: no acute findings, period. Cannot wait to see Brandi, period. Delete that last one.','Counting down until Dan. Dan is at 3:30.','Impression: one radiologist, acutely distracted. Recommend Santa Barbara.'],
+  uber:['Dan at 3:30, in the grey Jeep Grand Cherokee. Roommate rating: 5.0. Brandi: also 5.0.','One big suitcase, one small, one backpack. Presents in every one of them.','Leaving Vagabond Lane. 494 all the way.','The Carlson Towers. Ridgedale. Eden Prairie Center. Flying Cloud and its little planes.','...and another thing I really like about Brandi is her kindness.','...and her love. And her joy. And her peace. And her patience.','The Hyland ski jumps. Normandale Lake. Best Buy, the mothership.','...and her kindness. And her goodness. And her faithfulness.','...and her gentleness. And her self control.','Dan: You said kindness twice.','Yeah, that was intentional. She\'s just so kind.','Mall of America. IKEA. Then MSP, Terminal 1. Dan, you are the best.'],
+  togate:['Speed strolling to F13.','Pretending he is not in a hurry.','So excited.','This is not running. This is a stroll. A fast one.','F6. F8. F10. F12. F13.','In your head: the hug. The long one. The one where neither of you lets go first.'],
+  security:['The airport is swamped.','In line. Watching the clock. DL 2607 boards at 5:30.','Two suitcases, one backpack, presents in all three. The line does not care.','Shuffle. Stop. Shuffle. Stop. Check the clock again.','In jeopardy of missing the flight. Not going to miss the flight.','Through. Barely. Go.'],
+  snack:['Through. The Sky Club.','No time for food.','But there is always time for a cookie.','Chocolate chip. Eaten standing up. Crumbs on the Santa suit.','One cookie. Maybe one for the plane. Go.'],
   lounge:['Sky Club. Specifically the bathroom. Specifically this stall.','Rumor among us peasants: the Delta One lounge flushes with sparkling water. This stall flushes with tap. Grateful.','One day, sparkling. Today, Sky Club. Still better than the concourse.','Eyes closed. Salsa night. Brandi leads, obviously. You keep up.','Quick-quick-slow. Quick-quick-slow. The stall has decent acoustics.','Refreshing the countdown from the toilet. Growth.','The snacks are out there. The Wi-Fi is in here.','Someone is waiting for this stall. They can wait.','Check the phone battery. Charge it before boarding, not after.','Free drinks, quiet seats, and this. Mostly this.','Fifteen more minutes of scrolling, tops. Then the gate.'],
   landed:['Fireworks for the last few minutes. Santa Barbara knows.','Landed in Santa Barbara. Walk fast. Do not run. Fine, run.','SBA is small. The curb is right there.','Deep breath. Fix hair. Go.'],
   reunion:['You made it. Hi, Brandi.','Countdown complete. Everything else can wait.','Welcome to Santa Barbara, John.']
 };
 let capIdx=0,capPhase='',capTimer=0,capOverride=null,capOverrideT=0;
-function capFill(txt){if(!SONG.on&&/\{SONG\}|\{ARTIST\}/.test(txt))txt='Headphones off. Just the hum of the plane and the thought of her.';txt=txt.replace('{SONG}',SONG.title).replace('{ARTIST}',SONG.artist).replace('{PL}',SONG.plName||SONG.title);const T=times();const h=(T.target-nowMs())/3600000;const hrs=h<1?'Under an hour':h<1.5?'About an hour':'About '+Math.round(h)+' hours';const lay=Math.max(0,Math.round((T.dep2-T.arr1)/60000))+' minutes';return txt.replace(/\{HRS\}/g,hrs).replace(/\{LAY\}/g,lay);}
+function capFill(txt){if(!SONG.on&&/\{SONG\}|\{ARTIST\}/.test(txt))txt='Headphones off. Just the hum of the plane and the thought of her.';txt=txt.replace('{SONG}',SONG.title).replace('{ARTIST}',SONG.artist).replace('{PL}',SONG.plName||SONG.title);const T=times();const h=(T.target-nowMs())/3600000;const hrs=h<1?'Under an hour':h<1.5?'About an hour':'About '+Math.round(h)+' hours';const lay=Math.max(0,Math.round((T.dep2-T.arr1)/60000))+' minutes';const gts=(T.a.dg||'The gate')+' to '+(T.b.og||'B24');return txt.replace(/\{HRS\}/g,hrs).replace(/\{LAY\}/g,lay).replace(/\{GATES\}/g,gts);}
 function setCap(txt){txt=capFill(txt);const el=$('#cap');el.classList.add('hide');setTimeout(()=>{el.textContent=txt;el.classList.remove('hide');},400);}
 function updateCap(dt,ph,T){
   if(capOverride){capOverrideT-=dt;if(capOverrideT<=0){capOverride=null;setCap(CAPS[ph][capIdx%CAPS[ph].length]);}return;}
@@ -1096,8 +1084,8 @@ function updateCap(dt,ph,T){
   capTimer+=dt;if(capTimer>7){capTimer=0;capIdx++;let txt=CAPS[ph][capIdx%CAPS[ph].length];
     const D=delays(T);
     if((ph==='gate'||ph==='home')&&D.d1>=5&&capIdx%3===0)txt='DL 2607 is running '+D.d1+' minutes late. Annoying. Still worth it.';
-    if(ph==='flight1'&&nowMs()>=T.arr1-10*60000)txt=['Landing gear down. Final approach. Salt Lake in minutes.','Brace for the bump. Then the sprint to A2. Then the last leg.','Phone to Salt Lake time. Heart to Santa Barbara time.'][capIdx%3];
-    else if(ph==='flight1'&&nowMs()>=T.arr1-30*60000)txt=['Are we there yet? Not yet. Approaching SLC.','Seat belt sign on. Tray tables up. Heart stays exactly where it is.','Salt Lake lights below. One more hop after this one.','Landing soon. Then walk fast, text faster. Gate '+(T.b.og||'A2')+'.'][capIdx%4];
+    if(ph==='flight1'&&nowMs()>=T.arr1-10*60000)txt=['Landing gear down. Final approach. Salt Lake in minutes.','Brace for the bump. Then gate to gate. Then the last leg.','Phone to Salt Lake time. Heart to Santa Barbara time.'][capIdx%3];
+    else if(ph==='flight1'&&nowMs()>=T.arr1-30*60000)txt=['Are we there yet? Not yet. Approaching SLC.','Seat belt sign on. Tray tables up. Heart stays exactly where it is.','Salt Lake lights below. One more hop after this one.','Landing soon. Then walk fast, text faster. Gate '+(T.b.og||'B24')+'.'][capIdx%4];
     if(ph==='flight2'&&nowMs()>=T.arr2-10*60000)txt=['Plane descending. Heart ascending.','Final descent into Santa Barbara. Every foot lower is a foot closer.','Brace for the bump. Then the arrivals hall. Then her.','Phone to Pacific time. Heart already there.'][capIdx%4];
     else if(ph==='flight2'&&nowMs()>=T.arr2-30*60000)txt=['Are we there yet? Almost. Approaching Santa Barbara.','Santa Barbara lights. Brandi is under one of them.','Seat belt sign on. This is the last time anyone makes you sit still tonight.'][capIdx%3];
     if(ph==='seated'&&nowMs()>=T.dep1&&capIdx%2===0)txt=T.a.depAct?'Pushed back. Taxiing. The sky is next.':'Past departure time, still at the gate. Every minute here is still a minute closer.';
@@ -1147,43 +1135,41 @@ function drawStage(t,dt,now,T,ph){
     ground(G);const off=(t*150)%W;
     ctx.save();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=3;ctx.setLineDash([26,22]);ctx.lineDashOffset=off;ctx.beginPath();ctx.moveTo(0,G+16);ctx.lineTo(W,G+16);ctx.stroke();ctx.setLineDash([]);
     ctx.strokeStyle='rgba(255,255,255,.2)';for(let i=-1;i<4;i++){const x=i*300-off*0.6%W+W;ctx.beginPath();ctx.moveTo(x,G);ctx.lineTo(x,G-150);ctx.lineTo(x+18,G-150);ctx.stroke();ctx.fillStyle=C.gold;ctx.beginPath();ctx.arc(x+20,G-150,4,0,PI*2);ctx.fill();}
-    const sx=((W*1.6)-(t*60)%(W*2.2))+W*0.1;ctx.fillStyle='rgba(115,200,255,.18)';ctx.strokeStyle=C.sky;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(sx-44,G-170,88,26,4):ctx.rect(sx-44,G-170,88,26);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(115,200,255,.5)';ctx.beginPath();ctx.moveTo(sx,G-144);ctx.lineTo(sx,G-128);ctx.stroke();ctx.fillStyle=C.ink;ctx.font='700 11px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('MSP  \u2708  AIRPORT',sx,G-152);ctx.textAlign='left';ctx.restore();
+    const sx=((W*1.6)-(t*60)%(W*2.2))+W*0.1;ctx.fillStyle='rgba(115,200,255,.18)';ctx.strokeStyle=C.sky;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(sx-44,G-170,88,26,4):ctx.rect(sx-44,G-170,88,26);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(115,200,255,.5)';ctx.beginPath();ctx.moveTo(sx,G-144);ctx.lineTo(sx,G-128);ctx.stroke();ctx.fillStyle=C.ink;ctx.font='700 11px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText(['494 SOUTH','CARLSON TOWERS','RIDGEDALE','EDEN PRAIRIE CTR','FLYING CLOUD','HYLAND SKI JUMPS','NORMANDALE LAKE','BEST BUY HQ','MALL OF AMERICA','IKEA','MSP  \u2708  TERMINAL 1'][Math.floor(t*60/(W*2.2))%11],sx,G-152);ctx.textAlign='left';ctx.restore();
     const kx=cx-10;const cs=W<560?0.72:1;ctx.save();ctx.translate(kx,G);ctx.scale(cs,cs);ctx.translate(-kx,-G);
     const j=pose();A.sit(t,j);j.s=0.85;j.x=kx-56;j.y=G-58;j.head=0.1;j.ua=[0.6,0.5];j.fa=[1.6,1.5];const d=pose();A.sit(t,d);d.s=0.85;d.color=C.grey;d.x=kx+52;d.y=G-58;d.ua=[1.3,1.2];d.fa=[1.5,1.4];d.mouth='flat';
-    const dream=(t%14)>5;if(dream){j.head=-0.25;j.eyes='closed';j.mouth='smile';}
+    const dream=false;const SAYS=['Her kindness.','Her love.','Her joy.','Her peace.','Her patience.','Her kindness.','Her goodness.','Her faithfulness.','Her gentleness.','Her self control.','You said kindness twice.','Yeah, that was intentional.','She\u2019s just so kind.'];const si=Math.floor(t/3.2)%SAYS.length;const danSays=si===10;j.mouth=danSays?'smile':((t*5)%2<1?'big':'smile');d.mouth=danSays?((t*5)%2<1?'big':'flat'):'flat';
     drawFigure(d);drawFigure(j);
     ctx.save();ctx.fillStyle='rgba(20,24,70,.97)';ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect?ctx.roundRect(kx-150,G-72,300,52,10):ctx.rect(kx-150,G-72,300,52);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.moveTo(kx-110,G-72);ctx.lineTo(kx-80,G-124);ctx.lineTo(kx+86,G-124);ctx.lineTo(kx+122,G-72);ctx.stroke();ctx.beginPath();ctx.moveTo(kx+2,G-124);ctx.lineTo(kx+2,G-72);ctx.stroke();
     ctx.fillStyle=C.gold;ctx.fillRect(kx+146,G-62,6,10);ctx.fillStyle=C.coral;ctx.fillRect(kx-152,G-62,6,10);
     for(const wx of[kx-92,kx+92]){ctx.fillStyle='#0a0c1a';ctx.strokeStyle=C.ink;ctx.lineWidth=3;ctx.beginPath();ctx.arc(wx,G-18,19,0,PI*2);ctx.fill();ctx.stroke();ctx.save();ctx.translate(wx,G-18);ctx.rotate(t*9);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2;for(let k=0;k<4;k++){ctx.rotate(PI/4);ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(14,0);ctx.stroke();}ctx.restore();}
     ctx.fillStyle=C.ink;ctx.font='700 10px Nunito, sans-serif';ctx.fillText('DAN',kx-22,G-28);ctx.restore();ctx.restore();
-    if(dream)thought(Math.max(110,kx-170),112,190,106,kx-56*cs,G-128*cs,t,(x,y)=>miniDuet(x,y,t),G-124*cs+4);
+    if(danSays)speech(Math.min(W-130,kx+52*cs),G-168*cs-20,SAYS[si],kx+52*cs,G-128*cs,C.sky);else speech(Math.max(90,kx-56*cs),G-168*cs-20,SAYS[si],kx-56*cs,G-128*cs,C.coral);
     p=null;
   }
   else if(ph==='togate'){
     ground(G);
-    ctx.save();ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=2;ctx.fillStyle='rgba(115,200,255,.06)';const per=230,off=(t*48)%per;
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=2;ctx.fillStyle='rgba(115,200,255,.06)';const per=230,off=(t*110)%per;
     for(let k=-1;k<Math.ceil(W/per)+1;k++){const x0=k*per-off;ctx.beginPath();ctx.roundRect?ctx.roundRect(x0+20,G-150,120,70,6):ctx.rect(x0+20,G-150,120,70);ctx.fill();ctx.stroke();
-      const n=((Math.floor(t*48/per)+k)%4+4)%4;ctx.fillStyle='rgba(0,0,0,.45)';ctx.strokeStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.moveTo(x0+170,0);ctx.lineTo(x0+170,24);ctx.stroke();ctx.beginPath();ctx.roundRect?ctx.roundRect(x0+150,24,40,22,4):ctx.rect(x0+150,24,40,22);ctx.fill();ctx.stroke();
+      const n=((Math.floor(t*110/per)+k)%4+4)%4;ctx.fillStyle='rgba(0,0,0,.45)';ctx.strokeStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.moveTo(x0+170,0);ctx.lineTo(x0+170,24);ctx.stroke();ctx.beginPath();ctx.roundRect?ctx.roundRect(x0+150,24,40,22,4):ctx.rect(x0+150,24,40,22);ctx.fill();ctx.stroke();
       ctx.fillStyle=n===3?C.gold:'rgba(255,255,255,.7)';ctx.font='700 12px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText('F'+(10+n),x0+170,40);ctx.textAlign='start';ctx.fillStyle='rgba(115,200,255,.06)';ctx.strokeStyle='rgba(255,255,255,.14)';}
     ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,G-8);ctx.lineTo(W,G-8);ctx.stroke();for(let x0=-off;x0<W;x0+=46){ctx.beginPath();ctx.moveTo(x0,G-8);ctx.lineTo(x0-6,G);ctx.stroke();}
     ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='700 9px Nunito, sans-serif';ctx.fillText('moving walkway · please hold the handrail · or a hand',12,G+14);ctx.restore();
-    A.walk(t,p,0.65,8,0.12);p.x=Math.min(cx-70,W*0.3);
+    A.walk(t*1.9,p,0.8,8,0.12);p.x=Math.min(cx-70,W*0.3);
     for(let i=0;i<2;i++){const gx=W-80-i*120;if(gx<p.x+110)continue;const g=pose();A.walk(t+i*1.7,g,0.6,7,0.1);g.x=gx;g.y=G-52+g.y;g.color=C.grey;g.mouth='flat';drawFigure(g);}
-p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
+p.y=G-52+p.y;p.eyes='open';p.mouth='big';p.head=-0.05;props=null;
     thought(Math.max(110,p.x-150),112,180,104,p.x-28,G-98,t,(x,y)=>miniEmbrace(x,y,t),G-104);
     heartTimer+=dt;if(heartTimer>1.5){heartTimer=0;heartAt(p.x+14,G-112);}paging(t,G,p,dt);
   }
   else if(ph==='security'){
     ground(G);
-    ctx.save();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=3;ctx.fillStyle='rgba(255,255,255,.08)';
-    ctx.beginPath();ctx.roundRect?ctx.roundRect(40,G-58,170,14,3):ctx.rect(40,G-58,170,14);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(60,G-44);ctx.lineTo(60,G);ctx.moveTo(190,G-44);ctx.lineTo(190,G);ctx.stroke();
-    const bo=(t*30)%60;for(let k=0;k<3;k++){const bx=48+k*60-bo+30;if(bx>40&&bx<170){ctx.fillStyle='rgba(115,200,255,.25)';ctx.strokeStyle=C.sky;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,G-76,40,18,3):ctx.rect(bx,G-76,40,18);ctx.fill();ctx.stroke();ctx.fillStyle=C.ink;ctx.font='700 8px Nunito, sans-serif';ctx.fillText(['SHOES','BELT','LAPTOP'][k],bx+5,G-64);}}
-    ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(W-150,G);ctx.lineTo(W-150,G-150);ctx.lineTo(W-80,G-150);ctx.lineTo(W-80,G);ctx.stroke();ctx.fillStyle=(t%1)<0.5?C.coral:'rgba(255,111,145,.3)';ctx.beginPath();ctx.arc(W-115,G-140,5,0,PI*2);ctx.fill();
-    ctx.fillStyle='rgba(0,0,0,.45)';ctx.strokeStyle=C.sky;ctx.lineWidth=2;ctx.beginPath();ctx.font='700 13px Fredoka, sans-serif';const tsaT='TSA PRE\u2713  \u00b7  ADDITIONAL SCREENING';const tw=ctx.measureText(tsaT).width+24;ctx.roundRect?ctx.roundRect(W-tw-18,14,tw,32,8):ctx.rect(W-tw-18,14,tw,32);ctx.fill();ctx.stroke();ctx.fillStyle=C.sky;ctx.fillText(tsaT,W-tw-6,35);ctx.restore();
-    const a=pose();A.idle(t,a);a.color=C.grey;a.cap=true;a.x=cx-56;a.y=G-52;a.mouth='flat';a.ua[0]=1.25+0.3*Math.sin(t*8);a.fa[0]=1.45+0.35*Math.sin(t*8+1);a.ua[1]=0.9+0.2*Math.sin(t*8+2);a.fa[1]=1.1+0.2*Math.sin(t*8+2);a.head=0.2;drawFigure(a);
-    A.idle(t,p);p.x=cx+36;p.y=G-52;p.flip=-1;p.ua=[1.5,-1.5];p.fa=[1.5+0.1*Math.sin(t*3),-1.5];p.th=[0.3,-0.3];p.sh=[0.3,-0.3];p.eyes='wide';p.mouth='big';p.head=-0.1;
-    const cyc=t%10;if(cyc<5.5)speech(Math.min(W-150,cx+40),G-170,'Hey! Brandi\u2019s hands only!',cx+36,G-128,C.coral);else if(cyc<7.5){speech(cx-56,G-170,'Sir.',cx-56,G-128,C.sky);p.mouth='flat';p.eyes='open';}
+    board(W-190,14,[['DL2607  SLC  '+fmtT(T.dep1,TZ.MSP),C.gold],['GATE '+(T.a.og||'F13')+'  BOARDS 5:30 PM',C.sky],[fmtT(now,TZ.MSP)+' AND COUNTING',C.coral]]);
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(10,G-30);ctx.lineTo(W-10,G-30);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(0,0,0,.45)';ctx.strokeStyle=C.sky;ctx.beginPath();ctx.roundRect?ctx.roundRect(14,14,96,26,6):ctx.rect(14,14,96,26);ctx.fill();ctx.stroke();ctx.fillStyle=C.ink;ctx.font='700 12px Fredoka, sans-serif';ctx.fillText('TSA PRE \u2713',26,32);ctx.restore();
+    const gap=Math.max(34,Math.min(46,(W-60)/8));const n=Math.floor((W-40)/gap);const me=Math.floor(n*0.4);
+    for(let i=0;i<n;i++){if(i===me)continue;greyFig(W-30-i*gap,G,t,i);}
+    p.x=W-30-me*gap;A.shuffle(t,p);p.y=G-52+p.y;p.eyes='wide';p.mouth='flat';p.head=0.15*Math.sin(t*1.3);props={suitcaseAt:p.x-22,handle:'B'};
   }
   else if(ph==='home'){
     ground(G);
@@ -1343,7 +1329,7 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
   else if(ph==='snack'){
     ground(G);
     ctx.save();ctx.fillStyle='rgba(0,0,0,.45)';ctx.strokeStyle=C.coral;ctx.lineWidth=2;ctx.beginPath();ctx.roundRect?ctx.roundRect(W-226,14,196,48,8):ctx.rect(W-226,14,196,48);ctx.fill();ctx.stroke();
-    ctx.fillStyle=C.coral;ctx.font='700 16px Fredoka, sans-serif';ctx.fillText('DELTA SKY CLUB',W-214,35);ctx.fillStyle=C.muted;ctx.font='700 11px Nunito, sans-serif';ctx.fillText('SNACK BAR  \u2192  HELP YOURSELF',W-214,53);ctx.restore();
+    ctx.fillStyle=C.coral;ctx.font='700 16px Fredoka, sans-serif';ctx.fillText('DELTA SKY CLUB',W-214,35);ctx.fillStyle=C.muted;ctx.font='700 11px Nunito, sans-serif';ctx.fillText('NO TIME FOR FOOD  \u00b7  COOKIE',W-214,53);ctx.restore();
     const cy=G-62,cl=40,cr=W-40;
     ctx.save();ctx.fillStyle='rgba(255,255,255,.08)';ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=3;
     ctx.beginPath();ctx.roundRect?ctx.roundRect(cl,cy,cr-cl,16,4):ctx.rect(cl,cy,cr-cl,16);ctx.fill();ctx.stroke();
@@ -1353,8 +1339,8 @@ p.y=G-52+p.y;p.eyes='closed';p.mouth='smile';p.head=-0.05;props={suitcase:true};
     bowls.forEach((bw,i)=>{const bx=cl+40+i*span;ctx.fillStyle='rgba(255,255,255,.14)';ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(bx-18,cy-14);ctx.quadraticCurveTo(bx,cy+6,bx+18,cy-14);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.fillStyle=bw[1];ctx.beginPath();ctx.ellipse(bx,cy-14,16,4,0,0,PI*2);ctx.fill();ctx.fillStyle=C.muted;ctx.font='700 9px Nunito, sans-serif';ctx.textAlign='center';ctx.fillText(bw[0],bx,cy-24);ctx.textAlign='left';});
     ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2.5;ctx.fillStyle='rgba(255,255,255,.1)';ctx.beginPath();ctx.roundRect?ctx.roundRect(cr-60,cy-46,34,46,4):ctx.rect(cr-60,cy-46,34,46);ctx.fill();ctx.stroke();ctx.fillStyle=C.sky;ctx.font='700 8px Nunito, sans-serif';ctx.fillText('SPARKLING',cr-58,cy-32);ctx.fillText('WATER',cr-52,cy-22);ctx.restore();
-    const which=subAnim(ph,t,dt,['reach','reach','eat','walk','ponder','reach','eat','walk'],[3,3,2.5,4,2.5,3,2.5,4]);
-    const bx=W*0.38;A.idle(t,p);p.ua[1]=0.95;p.fa[1]=2.05;p.plate=true;p.x=bx+40*Math.sin(t*0.5);p.flip=1;
+    const which=subAnim(ph,t,dt,['reach','eat','eat','ponder'],[2.5,3,3,2]);
+    const bx=W*0.5;A.idle(t,p);p.x=bx;p.flip=1;
     if(which==='reach'){p.ua[0]=1.35+0.3*Math.sin(t*5);p.fa[0]=1.55+0.35*Math.sin(t*5);p.head=0.25;p.mouth='o';}
     else if(which==='eat'){p.ua[0]=0.95;p.fa[0]=2.95;p.head=0.1;p.mouth=(t*6)%2<1?'big':'flat';}
     else if(which==='ponder'){p.ua[0]=0.6;p.fa[0]=2.65;p.head=0.12;p.mouth='flat';}
