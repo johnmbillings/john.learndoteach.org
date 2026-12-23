@@ -218,7 +218,7 @@ canvas#c{display:block;width:100%;aspect-ratio:1/1.3;border-radius:16px;touch-ac
 .board{padding:6px}
 .board p{padding:8px 10px 6px;text-align:center}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.flightLine{font:600 13px "Nunito",sans-serif;color:var(--ink);line-height:1.4;text-align:center;max-width:340px;margin:6px auto 2px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}.flightLine b{color:#ffd56b;font-weight:700}.flightLine .late{color:#ff6f91}.flightLine small{display:block;opacity:.6;font-weight:600;font-size:11px;margin-top:2px}
+.flightLine{font:600 13px "Nunito",sans-serif;color:var(--ink);line-height:1.4;text-align:center;max-width:340px;margin:6px auto 2px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16)}.flightLine b{color:#ffd56b;font-weight:700}.flightLine .closer{display:block;font-weight:500;font-size:12px;opacity:.8}.flightLine .late{color:#ff6f91}.flightLine small{display:block;opacity:.6;font-weight:600;font-size:11px;margin-top:2px}
 .btn.replay{padding:8px 12px}.btn.replay:disabled{opacity:.3;cursor:default}.replayLabel{font:600 13px "Nunito",sans-serif;color:var(--ink);opacity:.85;min-width:0;text-align:center;flex:1 1 90px}.btn.replay{white-space:nowrap;letter-spacing:-2px}
 .btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font:700 14px "Nunito",sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer}
 .btn.gold{background:var(--gold);color:#2a1d00;border-color:transparent}
@@ -1276,7 +1276,7 @@ function flightRender(){const el=$('#flightLine');if(!el)return;const f=flightFe
   else L.push('<b>DL 2607</b> leaves Minneapolis about '+flT(a.dep.est||a.dep.sched,CT)+' Central'+flLate(a.dep)+'.');
   if(b.cancelled)L.push('<b>DL 3803</b> <span class="late">is cancelled.</span>');
   else if(b.arr.act)L.push('<b>DL 3803</b> landed in Santa Barbara at '+flT(b.arr.act,PT)+' Pacific.');
-  else if(b.dep.act){const gk=STAGES[liveStage(Date.now())].k;L.push('<b>DL 3803</b> '+(gk==='seat4'||gk==='deice'?'left the gate at '+flT(b.dep.act,MT)+' Mountain and is not in the air yet.':'is on its way.')+' Santa Barbara about <b>'+flT(bArr,PT)+' Pacific</b>.');}
+  else if(b.dep.act){const gk=STAGES[liveStage(Date.now())].k;L.push('<b>DL 3803</b> '+(gk==='seat4'||gk==='deice'?'left the gate at '+flT(b.dep.act,MT)+' Mountain and is not in the air yet.':'is on its way.')+' Santa Barbara about <b>'+flT(bArr,PT)+' Pacific</b>.'+(gk==='seat4'||gk==='deice'?'':' <span class="closer">Probably closer to '+flT(bArr-5*60000,PT).replace(/ [AP]M$/,'')+'. The estimate allows ten minutes to taxi in, and Santa Barbara is small.</span>'));}
   else{const gap=Math.round((bDep-aArr)/60000);
     L.push('<b>DL 3803</b> leaves Salt Lake '+flT(bDep,MT)+' Mountain'+(b.originGate?', gate '+b.originGate:'')+flLate(b.dep)+'.'+(!a.cancelled&&gap>0&&gap<240?' '+gap+' minutes to change planes.':(!a.cancelled&&gap<=0?' <span class="late">The connection is at risk.</span>':'')));
     L.push('Santa Barbara about <b>'+flT(bArr,PT)+' Pacific</b>.');}
