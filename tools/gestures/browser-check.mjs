@@ -1,4 +1,4 @@
-// End-to-end check of the sky gestures on brandi.html: star opens the plan, heart finds its egg, B opens the workshop, lookalikes do nothing, #workshop routes. Needs a static server at the repo root.
+// End-to-end check of the sky gestures on brandi.html (the Playground): star opens the plan, a heart opens nothing, B opens the workshop, lookalikes do nothing, #workshop routes. Needs a static server at the repo root.
 import {createRequire} from 'node:module';import {samples} from './samples.mjs';const require=createRequire(import.meta.url);let pw;try{pw=require('playwright');}catch(e){pw=require('/opt/node-tools/node_modules/playwright');}const {chromium}=pw;
 const B=process.argv[2]||'http://127.0.0.1:8777/';const br=await chromium.launch();
 const ctx=await br.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});const page=await ctx.newPage();
@@ -13,9 +13,9 @@ const bySample=n=>samples.find(s=>s.name.startsWith(n)).strokes;
 await strokes(bySample('star #0'));await page.waitForTimeout(400);console.log('star toast:',await page.$eval('#toast',t=>t.textContent));await page.waitForTimeout(1500);
 console.log('show overlay on after star:',await page.$eval('#showOv',o=>o.classList.contains('on')),'iframe src:',await page.$eval('#showOv iframe',f=>f.getAttribute('src')).catch(()=>'none'));
 if(await page.$eval('#showOv',o=>o.classList.contains('on'))){await page.click('#showX');await page.waitForTimeout(600);}
-// 2. heart gives the egg toast
-await strokes(bySample('heart #0'));await page.waitForTimeout(300);console.log('heart toast:',await page.$eval('#toast',t=>t.textContent));
-// 3. a B opens the workshop (scroll back up first: the egg scrolled the page to door 7)
+// 2. a heart throws hearts and opens nothing
+await strokes(bySample('heart #0'));await page.waitForTimeout(300);console.log('heart: overlay on',await page.$eval('#showOv',o=>o.classList.contains('on')));
+// 3. a B opens the workshop
 await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(600);console.log('siv',await page.evaluate(()=>JSON.stringify(window.__siv)),'scrolls',await page.evaluate(()=>JSON.stringify(window.__sc.slice(-8))));console.log('scrollY before B',await page.evaluate(()=>scrollY));await page.evaluate(()=>{const o=window.openWorkshop;window.__ow=0;window.__pd=0;document.addEventListener('pointerdown',e=>{window.__pd++;window.__tg=e.target.id||e.target.tagName;},true);window.openWorkshop=function(){window.__ow++;return o.apply(this,arguments);};});
 await page.waitForTimeout(1500);await strokes(bySample('B 2-stroke h110 tilt0 #36'));await page.waitForTimeout(1200);
 console.log('state',await page.evaluate(()=>{const b=document.getElementById('scene').getBoundingClientRect();return {rect:[b.left,b.top,b.width,b.height],scrollY,ih:innerHeight,htmlCls:document.documentElement.className,bodyOverflow:getComputedStyle(document.body).overflow,showOv:getComputedStyle(document.getElementById('showOv')).display,vv:[visualViewport.pageTop,visualViewport.height]};}));console.log('pd',await page.evaluate(()=>[window.__pd,window.__tg]),'efp',await page.evaluate(()=>{const b=document.getElementById('scene').getBoundingClientRect();const e=document.elementFromPoint(b.left+20,b.top+20);return e&&(e.id||e.tagName)+' '+JSON.stringify([b.left,b.top,b.width,b.height]);}));console.log('ow calls',await page.evaluate(()=>window.__ow),'lastPts',await page.evaluate(()=>window.__lastPts.length),'cls',await page.$eval('#showOv',o=>o.className),'hist',await page.evaluate(()=>JSON.stringify(history.state)));console.log('after B: overlay on',await page.$eval('#showOv',o=>o.classList.contains('on')),'src',await page.$eval('#showOv iframe',f=>f.getAttribute('src')).catch(()=>'none'));

@@ -43,6 +43,19 @@ page served stale from a browser cache reloads at its first check. New pages mus
 include the script; the stamp is added at deploy, not in the source. A page can define
 `window.selfUpdateHold = () => true` to postpone a reload mid-interaction.
 
+## Brandi's Playground
+
+`brandi.html` is Brandi's Playground ("where work becomes play"): a sky to draw on, where each
+shape opens a project. The shapes and what they open are the `PROJECTS` table in the page's
+script (B: the workshop, star: the plan, heart: hearts, circle: the balloon); `shapeOf()` reads
+the stroke. To add a project, teach `shapeOf()` the new shape if it is new and add a line to
+`PROJECTS`; add samples to `tools/gestures/samples.mjs` and run `node tools/gestures/run.mjs`
+and `node tools/gestures/browser-check.mjs` (static server at the repo root on 8777). Projects
+open over the page in a frame (`openShowOverlay(src)`). The page keeps one setting of its own
+under `playground-v1` and must never write the calendar's keys (`advent-2026` and the rest):
+the archived calendar owns them. The sealed plan (`#showlock`) stays in this page, because
+`brandi-show.html` reads it from here. The workshop stays unlinked: the B, or `#workshop`.
+
 ## Archives
 
 `brandi-advent-2026.html` is the advent calendar and the Dec 22 trip to Santa Barbara as they
