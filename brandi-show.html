@@ -235,14 +235,14 @@ body.locked #locked{display:flex}body.locked #deck,body.locked #aud,body.locked 
   <p class="eyebrow">Locked, for now</p>
   <h2>This one opens from the eight doors</h2>
   <p class="mut">Go back to the advent calendar and draw a star on the sky. One finger, one line, five points.</p>
-  <a class="btn gold" href="brandi.html" style="align-self:center;text-decoration:none">To the eight doors</a>
+  <a class="btn gold" href="brandi.html" style="align-self:center;text-decoration:none">To the Playground</a>
 </div></div>
 
 <canvas id="aud" aria-hidden="true"></canvas>
 <canvas id="fx" aria-hidden="true"></canvas>
 <footer>
   <button id="prev" aria-label="Previous slide">&lsaquo;</button>
-  <span>made with love, between cases &middot; <a href="brandi.html">the eight doors</a></span>
+  <span>made with love, between cases &middot; <a href="brandi.html">Brandi's Playground</a></span>
   <button id="next" aria-label="Next slide">&rsaquo;</button>
 </footer>
 </div>
@@ -254,7 +254,7 @@ const PI=Math.PI,C={ink:'#f5f2ff',muted:'#aaa7cc',gold:'#ffcf5c',coral:'#ff6f91'
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wrap=$('#wrap'),deck=$('#deck');
 
-/* Opened inside the eight doors page (brandi.html shows this page in an overlay): links back to it close the overlay instead. */
+/* Opened inside the Playground (brandi.html shows this page in an overlay): links back to it close the overlay instead. */
 const EMBED=window.parent!==window;
 if(EMBED){document.documentElement.classList.add('embed');document.addEventListener('click',e=>{const a=e.target.closest('a[href^="brandi.html"]');if(!a)return;e.preventDefault();try{parent.postMessage({brandiShow:'close'},location.origin);}catch(_){}});}
 /* ---------- the plan itself is not in this file. The eight doors page unlocks it with a star and hands it over. ---------- */
