@@ -42,3 +42,13 @@ commit (`<meta name="site-build">`) and writes the same stamp to `version.txt`, 
 page served stale from a browser cache reloads at its first check. New pages must
 include the script; the stamp is added at deploy, not in the source. A page can define
 `window.selfUpdateHold = () => true` to postpone a reload mid-interaction.
+
+## Archives
+
+`brandi-advent-2026.html` is the advent calendar and the Dec 22 trip to Santa Barbara as they
+ended: a copy of the calendar page with its scripts frozen in `archive/advent-2026/` and the
+flight times in `flight-status-dec22.json`. `?recap=1` (or the button under the scene) replays
+the trip a scene at a time. `brandi-dec22-trip.html` is that trip's tracker, frozen at landing;
+it shows the archive's scene in a frame (`brandi-advent-2026.html?embed`). Both share the
+calendar's localStorage keys, so they show the same progress. Leave them alone, like the
+earlier archives (`brandi-dec11.html`, `brandi-dec14.html`, `brandi-dec22.html`).

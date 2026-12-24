@@ -176,6 +176,7 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
 <main>
   <header class="hdr">
     <p class="eyebrow" id="dateline">Tuesday, December 22, 2026</p>
+    <p class="eyebrow" style="margin-top:10px">Archived. The trip to Santa Barbara, December 22, 2026. Times frozen at landing. <a href="brandi-advent-2026.html?recap=1" style="color:var(--gold)">Replay it for Brandi</a> &middot; <a href="brandi-advent-2026.html" style="color:var(--gold)">The advent calendar (archived)</a></p>
     <h1 id="title">Countdown to <span class="b">Brandi</span></h1>
     <p class="phase" id="phaseLine">Phase: <b>loading</b></p>
   </header>
@@ -190,7 +191,7 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
   </section>
 
   <section class="card live" id="live" aria-live="polite">
-    <div class="lhead"><h2>Live status</h2><span class="fresh" id="fresh">checking...</span><button class="btn sm" id="refreshBtn" type="button">Refresh</button></div>
+    <div class="lhead"><h2>Final status</h2><span class="fresh" id="fresh">checking...</span><button class="btn sm" id="refreshBtn" type="button" hidden>Refresh</button></div>
     <div class="lrow" id="lr1"></div>
     <div class="lrow" id="lr2"></div>
     <p class="lnote" id="lnote"></p>
@@ -204,7 +205,7 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
   <section class="card stage" id="stageWrap">
     <div class="caption"><span id="cap">Loading the little guy...</span></div>
     <canvas id="stage" aria-label="Animated stick figure acting out the trip"></canvas>
-    <iframe id="calScene" data-src="brandi.html?embed" title="The scene from the calendar" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+    <iframe id="calScene" data-src="brandi-advent-2026.html?embed" title="The scene from the calendar" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
     <div class="legLine" id="legLine"></div>
   </section>
   <div class="row classy" id="classyRow" hidden><button class="btn" id="classyBtn" type="button">Sound on</button><span class="classyNote" id="classyNote"></span></div>
@@ -268,7 +269,7 @@ body.disco main,body.disco #sky{animation:hue 1.2s linear infinite}
     <div class="warn" id="warn"></div>
     <p class="links"><a href="https://www.delta.com/flight-status" target="_blank" rel="noopener">Delta flight status</a><a href="https://www.flightaware.com/live/flight/DAL2607" target="_blank" rel="noopener">Track DL 2607</a><a href="https://www.flightaware.com/live/flight/SKW3803" target="_blank" rel="noopener">Track DL 3803 (SkyWest)</a></p>
     <div class="grid">
-      <a class="btn" href="brandi.html" style="margin-bottom:10px;display:inline-block">Replay the whole trip on the calendar</a><button class="btn" id="recapBtn" type="button" hidden>Replay the whole trip (recap for Brandi)</button>
+      <a class="btn" href="brandi-advent-2026.html?recap=1" style="margin-bottom:10px;display:inline-block">Replay the whole trip</a><button class="btn" id="recapBtn" type="button" hidden>Replay the whole trip (recap for Brandi)</button>
       <label class="f">Preview a phase<select id="prev">
         <option value="">Live (real time)</option>
         <option value="work">At work, counting down</option>
@@ -511,10 +512,11 @@ function renderLive(T,esc){
 let lastFresh='';
 function renderFresh(){
   const age=Date.now()-(LIVE.updatedAt||0);const m=Math.floor(age/60000);
-  const txt=(LIVE.source||'FlightAware')+' \u00b7 checked '+(m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+'h '+(m%60)+'m ago');
-  const stale=m>45;const el=$('#fresh');
+  /* archived: the times are final */
+  const txt=(LIVE.source||'FlightAware')+' \u00b7 frozen at landing';
+  const stale=false;const el=$('#fresh');
   if(txt!==lastFresh){lastFresh=txt;el.textContent=txt;el.classList.toggle('stale',stale);}
-  const note=$('#lnote');const want=(!everFetched&&fetchErr)?(fetchErr.indexOf('404')>=0?'The status feed has not published its first check yet. Showing the snapshot baked into the page.':'Status feed unreachable right now. Showing the last known times.'):stale?'No fresh check in a while (the feed updates every 5 minutes when GitHub runs it on time). If Delta\u2019s app says something different, trust Delta and add minutes below.':'The feed rechecks FlightAware every 5 minutes. This page re-reads it every 5 minutes, when you come back to the tab, or when you tap Refresh. If Delta\u2019s app disagrees, trust Delta and add minutes below.';
+  const note=$('#lnote');const want=(!everFetched&&fetchErr)?(fetchErr.indexOf('404')>=0?'The status feed has not published its first check yet. Showing the snapshot baked into the page.':'Status feed unreachable right now. Showing the last known times.'):stale?'No fresh check in a while (the feed updates every 5 minutes when GitHub runs it on time). If Delta\u2019s app says something different, trust Delta and add minutes below.':'Both flights have landed. These are the final times.';
   if(note.textContent!==want)note.textContent=want;
 }
 function applyLive(d){
@@ -524,14 +526,15 @@ function applyLive(d){
   const diff=Math.round((after.target-before.target)/60000);
   if(after.a.cancelled&&!before.a.cancelled)toast('DL 2607 shows cancelled. Call Delta now.','pink');
   if(after.b.cancelled&&!before.b.cancelled)toast('DL 3803 shows cancelled. Call Delta now.','pink');
-  if(diff>=3){toast('Update: landing now '+fmtT(after.arr2,TZ.SBA)+' Pacific, '+diff+' min later.','pink');sayCap('Landing now about '+fmtT(after.arr2,TZ.SBA)+' Pacific.',5);}
+  /* archived: the times are final, so no late-update notice */
+  if(false){toast('Update: landing now '+fmtT(after.arr2,TZ.SBA)+' Pacific, '+diff+' min later.','pink');sayCap('Landing now about '+fmtT(after.arr2,TZ.SBA)+' Pacific.',5);}
   else if(diff<=-3){toast('Good news: landing now '+fmtT(after.arr2,TZ.SBA)+' Pacific, '+(-diff)+' min earlier.');sayCap((-diff)+' minutes closer to Brandi. Take it.',5);}
   if(after.a.og&&before.a.og&&after.a.og!==before.a.og)toast('Gate change: DL 2607 now leaves from '+after.a.og+'.');
   if(after.b.og&&before.b.og&&after.b.og!==before.b.og)toast('Gate change: DL 3803 now leaves from '+after.b.og+'.');
   if(DA.d1>DB.d1+2&&diff<3)toast('DL 2607 now departing '+fmtT(after.dep1,TZ.MSP)+' CT (+'+DA.d1+' min).');
   renderStatic();
 }
-const LIVE_URL='https://raw.githubusercontent.com/johnmbillings/john.learndoteach.org/flight-status/status.json';
+const LIVE_URL='flight-status-dec22.json';
 let fetchBusy=false,lastFetchAt=0,fetchErr='',everFetched=false;
 async function refreshLive(manual){
   if(fetchBusy)return;fetchBusy=true;const btn=$('#refreshBtn');btn.disabled=true;btn.textContent='Checking...';
