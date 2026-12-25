@@ -4,13 +4,15 @@
                                key poses, joints, outlines and a stand-in "video" frame, or the real video when it exists
      WS.Release.play(stage,..) the shared ending: the toy's last picture becomes the dance, the music box plays, the
                                bare dancers are given pajamas, twirl into their party clothes, and burst into a firework
-                               that leaves the card video playing; Merry Christmas drops in at its end; a quiet replay
+                               that leaves the card video playing; Merry Christmas drops in at its end and the card
+                               photo fades in behind it; a quiet replay
      WS.Ladder(stage, diff, h) the help ladder: gentle nudge, stronger nudge, then the toy helps itself
      WS.sound                  Web Audio tones, honoring the calendar's sound toggle; WS.media unlocks sound on first touch
      WS.register(id, module)   how a toy joins the bench
    The real dance video goes at media/card/dance.mp4 (see WS.VIDEO_SRC). Until it is there, the rig stands in.
    The card video is media/card/card.mp4 (WS.CARD_VIDEO): the two of them dancing in. VLEAD and VTEXT in the release are
-   read off it (when he first comes in, and when the room is empty again), so a new video needs new numbers. */
+   read off it (when he first comes in, and when the room is empty again), so a new video needs new numbers.
+   The card photo is media/card/us.jpg (WS.CARD_PHOTO): it fades in when the video is done. FOCUS is where their faces are. */
 (function(){
 'use strict';
 const WS=window.WS={};
@@ -151,6 +153,10 @@ const Dancers=WS.Dancers={LOOP,KEYS,FRAME,LEN,poseAt,figJoints,figLines,headOf,d
 const TEE='#fbfaf6',PJ='#c7233b',PJ2='#a51c31',BLONDE='#f0cf7a',SHOE='#0b0b0f',SUIT='#dc2c4a',SUIT2='#b51e39',TEAL='#46cdb9',TEAL2='#2fae9c',PINK='#ff9cbc',LEAF='#3fae6a';
 /* the card video, made once. Phones play sound only from a touch, so the first touches on the page start and stop it once. */
 WS.CARD_VIDEO='media/card/card.mp4';
+/* the card photo, loaded once; it covers the stage with FOCUS (the middle of their two faces, as fractions of the photo) kept near the middle */
+WS.CARD_PHOTO='media/card/us.jpg';const FOCUS=[.44,.36];
+let cardPic=null;
+WS.cardPhoto=function(){if(!cardPic){const img=new Image();cardPic={img,ok:false};img.onload=()=>{cardPic.ok=img.naturalWidth>0;};img.src=WS.CARD_PHOTO;}return cardPic;};
 let cardVid=null;
 WS.cardVideo=function(){if(cardVid)return cardVid;const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.loop=false;v.src=WS.CARD_VIDEO;
   const cv=cardVid={v,live:false,primed:false,trying:false},evs=['pointerup','touchend','click','keydown'];
@@ -268,11 +274,11 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
      They dance; he gives her a twirl, two ribbons of sparkles wind down round them and the pajamas turn to their party
      clothes; the turn quickens, they lift, and they burst into a firework. A wave of light rolls out from the burst and
      leaves the card video behind it, already playing: the empty room, then the two of them dancing in. Glitter falls.
-     When the room is empty again, Merry Christmas drops in. Nothing is cut out and nothing is wiped: every change is a
-     soft bloom. The video starts unseen VLEAD seconds before the burst, so its music comes in under the twirl (the music
-     box fades) and he walks in just as the light clears. If the video cannot play, the firework leaves the night sky. */
-  const cv=vid?null:WS.cardVideo(),V=cv&&cv.v;let tB=null,useVid=false,vStarted=false,vFail=false,needTap=false,tText=null,P0=null,B0=null,lastT=0,fdt=0,glitAcc=0,textKey='',ema=.016,q=1; /* q: fewer sparkles when frames come slowly */
-  const BARE=1.5,TRAIL=.8,BLOOM=1.7,FIN=7.4,PREP=.8,SPIN=2.6,TB=FIN+PREP+SPIN,LIGHT=1.9,TXT=2.3,VLEAD=4,VTEXT=18.9,WAIT=4;
+     When the room is empty again, Merry Christmas drops in, and when the video is done the card photo fades in behind
+     the words. Nothing is cut out and nothing is wiped: every change is a soft bloom. The video starts unseen VLEAD seconds before the burst, so its music comes in under the twirl (the music
+     box fades) and he walks in just as the light clears. If the video cannot play, the firework leaves the photo (or, without that, the night sky). */
+  const cv=vid?null:WS.cardVideo(),V=cv&&cv.v,photo=WS.cardPhoto();let tPhoto=null,canReplay=true,tB=null,useVid=false,vStarted=false,vFail=false,needTap=false,tText=null,P0=null,B0=null,lastT=0,fdt=0,glitAcc=0,textKey='',ema=.016,q=1; /* q: fewer sparkles when frames come slowly */
+  const BARE=1.5,TRAIL=.8,BLOOM=1.7,FIN=7.4,PREP=.8,SPIN=2.6,TB=FIN+PREP+SPIN,LIGHT=1.9,TXT=2.3,VLEAD=4,VTEXT=18.9,WAIT=4,PFADE=1.8;
   const GOLD='255,224,150',PALE='255,246,214',MINT='176,240,216',RED='255,96,110',GREEN='120,232,160';
   const HALO={bare:[255,255,255,.28,9],pj:[255,255,255,.28,9],party:[255,238,204,.5,10]};
   const done={};function once(k){if(done[k])return false;done[k]=1;return true;}
@@ -351,10 +357,16 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
     return gl;}
   /* ---- the stage ---- */
   /* the card itself: the video, covering the stage (on a wide stage most of its height, with the video itself, dimmed, at the
-     sides); the night sky if there is no video to show */
-  function drawCard(c,W,H,td){if(!(useVid&&V.readyState>=2&&V.videoWidth)){scene(c,matchT+td,W,H,td);return;}const vw=V.videoWidth,vh=V.videoHeight,K=.72;let sc=Math.max(W/vw,H/vh);
-    if(H/(vh*sc)<K){const s2=sc*1.08;c.drawImage(V,(W-vw*s2)/2,(H-vh*s2)*.42,vw*s2,vh*s2);c.fillStyle='rgba(14,17,48,.72)';c.fillRect(0,0,W,H);sc=H/(K*vh);}
-    const w=vw*sc,h=vh*sc;c.drawImage(V,(W-w)/2,(H-h)*.42,w,h);}
+     sides), and when the video is done the photo fades in over its last picture. With no video to show: the photo, or the night sky */
+  function drawPhoto(c,W,H){const im=photo.img,pw=im.naturalWidth,ph=im.naturalHeight,sc=Math.max(W/pw,H/ph),w=pw*sc,h=ph*sc;c.drawImage(im,clamp(W/2-FOCUS[0]*w,W-w,0),clamp(H*.4-FOCUS[1]*h,H-h,0),w,h);}
+  function drawCard(c,W,H,td){if(!(useVid&&V.readyState>=2&&V.videoWidth)){if(photo.ok)drawPhoto(c,W,H);else scene(c,matchT+td,W,H,td);return;}
+    if(tPhoto==null&&photo.ok&&tB!=null&&(V.ended||td-tB>(V.duration||22)-VLEAD+6))tPhoto=td;
+    const pa=tPhoto==null?0:ease(clamp((td-tPhoto)/PFADE,0,1));
+    if(pa<1){const vw=V.videoWidth,vh=V.videoHeight,K=.72;let sc=Math.max(W/vw,H/vh);
+      if(H/(vh*sc)<K){const s2=sc*1.08;c.drawImage(V,(W-vw*s2)/2,(H-vh*s2)*.42,vw*s2,vh*s2);c.fillStyle='rgba(14,17,48,.72)';c.fillRect(0,0,W,H);sc=H/(K*vh);}
+      const w=vw*sc,h=vh*sc;c.drawImage(V,(W-w)/2,(H-h)*.42,w,h);}
+    if(pa>0){const ga=c.globalAlpha;c.globalAlpha=ga*pa;drawPhoto(c,W,H);c.globalAlpha=ga;}
+    canReplay=!photo.ok||(tPhoto!=null&&td-tPhoto>=PFADE); /* the replay button waits for the photo */}
   /* start the video, with its sound if the browser allows that here; if not, without, and a button offers the sound */
   function startCard(){cv.live=true;const snd=soundOn();try{V.pause();V.currentTime=0;}catch(e){}V.muted=!snd;let p;try{p=V.play();}catch(e){vFail=true;return;}
     const ok=()=>{if(!dead&&!V.muted)Music.fade(1.6);};
@@ -420,7 +432,7 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
       const us=fade?clamp((t-.5)/1.2,0,1):clamp((t-SIG)/.8,0,1);if(us>0){c.globalAlpha=ease(us);c.textAlign='center';c.textBaseline='middle';c.font='700 '+(size*.5)+'px Caveat, cursive';c.fillStyle=WS.CORAL;c.fillText(sig,W/2,y0+size*.95+(1-ease(us))*10);}c.restore();};
     if(!all){letters(ctx,ta);return;}
     /* once it has settled, it is drawn once and kept */
-    const key=stage.canvas.width+'x'+stage.canvas.height;if(textKey!==key){textKey=key;letters(layer('T',fullRect()),99);}ctx.drawImage(LY.T,0,0,W,H);showReplay();}
+    const key=stage.canvas.width+'x'+stage.canvas.height;if(textKey!==key){textKey=key;letters(layer('T',fullRect()),99);}ctx.drawImage(LY.T,0,0,W,H);if(canReplay)showReplay();}
   /* when the words come: over the video, once the room is empty again (or the video has ended or stuck); else soon after the burst */
   function textTime(td,tb){if(tText==null&&(useVid?(V.ended||V.currentTime>=VTEXT||tb>(V.duration||22)-VLEAD+4):tb>=TXT))tText=td;return tText==null?-1:td-tText;}
   function burstFrame(ctx,td,tb,W,H){const tt=matchT+td,c=B0||(B0=twirlEnd(W,H)),u=c.F.john.unit,Rm=Math.hypot(Math.max(c.x,W-c.x),Math.max(c.y,H-c.y))+40;
@@ -483,5 +495,5 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
 WS.toys=[];WS.byId={};
 WS.register=function(id,mod){mod.id=id;WS.byId[id]=mod;WS.toys.push(mod);};
 WS.toast=function(msg,ms){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(WS.toast.id);WS.toast.id=setTimeout(()=>t.classList.remove('on'),ms||2600);};
-Dancers.whenProbed(()=>{});WS.cardVideo();
+Dancers.whenProbed(()=>{});WS.cardVideo();WS.cardPhoto();
 })();
