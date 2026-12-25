@@ -4,7 +4,7 @@
                                key poses, joints, outlines and a stand-in "video" frame, or the real video when it exists
      WS.Release.play(stage,..) the shared ending: the toy's last picture becomes the dance, the music box plays, the
                                dancers (dressed as in the card photo) glide into the photo's pose and become the photo,
-                               gold script writes Merry Christmas, signed John & Brandi, with a quiet replay
+                               gold script writes Merry Christmas, signed Brandi & John, with a quiet replay
      WS.Ladder(stage, diff, h) the help ladder: gentle nudge, stronger nudge, then the toy helps itself
      WS.sound                  Web Audio tones, honoring the calendar's sound toggle; WS.media unlocks sound on first touch
      WS.register(id, module)   how a toy joins the bench
@@ -66,7 +66,8 @@ function figLines(p){const J=figJoints(p),T=q=>toFrame(p,q);const L=[];
   L.push({pts:[T(J.hip),T(J.sh)],w:1.15});L.push({pts:[T(J.hip),T(J.knee[0]),T(J.foot[0])],w:1});L.push({pts:[T(J.sh),T(J.elbow[0]),T(J.hand[0])],w:1});
   return L;}
 function headOf(p){const J=figJoints(p);return {c:toFrame(p,J.head),r:LEN.head*p.s,a:J.headA,J};}
-/* ---- the dance: key poses for both, looping. John stands left facing right, Brandi right facing left. ---- */
+/* ---- the dance: key poses for both, looping. Brandi stands left facing right, John right facing left, as in their card photo.
+   (The keys below were written the other way round; the line after them mirrors the whole phrase.) ---- */
 /* Each key: time in seconds and the two poses. Angles: ua/fa/th/sh = [front, back] from straight down, + toward facing. */
 const FLOOR_Y=0; /* the hip height is the reference; feet reach about 52 units below it */
 function J(o){return Object.assign(basePose(),{x:-30,y:0,s:1,flip:1,color:WS.INK},o);}
@@ -93,6 +94,7 @@ const KEYS=[
  {t:7.9,name:'rise',   j:J({x:-22,lean:.12,head:.12,ua:[1.25,-.5],fa:[2.05,-.9],th:[.3,-.25],sh:[.1,-.2]}),
                         b:Bp({x:24,lean:-.1,head:.15,ua:[1.25,-.55],fa:[2.0,-.85],th:[.2,-.2],sh:[.1,-.1]})},
 ];
+for(const k of KEYS)for(const q of [k.j,k.b]){q.x=-q.x;q.flip=-q.flip;} /* mirrored: Brandi left, John right */
 const LOOP=8.8; /* seconds; the last key eases back to the first */
 function mixPose(a,b,u){const o=Object.assign({},a);for(const k of ['x','y','s','lean','head','spin'])o[k]=lerp(a[k],b[k],u);for(const k of ['ua','fa','th','sh'])o[k]=[lerp(a[k][0],b[k][0],u),lerp(a[k][1],b[k][1],u)];return o;}
 function poseAt(t){t=((t%LOOP)+LOOP)%LOOP;let i=KEYS.length-1;while(i>0&&KEYS[i].t>t)i--;const a=KEYS[i],b=KEYS[(i+1)%KEYS.length];const t1=i===KEYS.length-1?LOOP:b.t;const u=ease(clamp((t-a.t)/(t1-a.t),0,1));
@@ -152,9 +154,9 @@ let card=null;
 WS.cardPhoto=function(){if(!card){const img=new Image();card={img,ok:false};img.onload=()=>{card.ok=img.naturalWidth>0;};img.src=WS.PHOTO_SRC;}return card;};
 const PHOTO_POSE={
   brandi:{head:[.44,.405],neck:[.43,.5],sh:[[.53,.54],[.295,.55]],elbow:[[.56,.69],[.215,.74]],hand:[[.63,.555],[.195,.945]],hip:[.43,.86],hp:[[.515,.86],[.345,.86]],knee:[[.52,1.08],[.33,1.08]],foot:[[.52,1.35],[.33,1.35]],
-    bowl:[.64,.475],base:[.64,.64],hatA:.55,hatL:1.2,hatUp:.8,tee:.67,pantW:.17},
+    bowl:[.64,.475],base:[.64,.64],hatA:.55,hatL:1.2,hatUp:.8,hatW:1.06,tee:.67,pantW:.185,maskR:.085},
   john:{head:[.605,.352],neck:[.635,.44],sh:[[.785,.465],[.575,.475]],elbow:[[.9,.63],[.4,.56]],hand:[[.83,.45],[.235,.585]],hip:[.74,.8],hp:[[.81,.8],[.675,.8]],knee:[[.82,1.04],[.67,1.04]],foot:[[.82,1.3],[.67,1.3]],
-    bowl:[.8,.4],base:[.845,.545],hatA:.02,hatL:1.75,hatUp:1.2,tee:.78,pantW:.15}};
+    bowl:[.8,.4],base:[.845,.545],hatA:.02,hatL:1.75,hatUp:1.2,hatW:1,tee:.78,pantW:.16,maskR:.08}};
 /* where the photo sits in a W by H box: it covers the box, but never crops the band from the hat tips to the pajamas */
 function photoRect(W,H,img){const pw=img.naturalWidth,ph=img.naturalHeight,K0=.17,K1=.97;let sc=Math.max(W/pw,H/ph);if(H/(ph*sc)<K1-K0)sc=H/((K1-K0)*ph);
   const w=pw*sc,h=ph*sc,X0=.15,X1=.9; /* and, side to side, keeps her hanging hand and his glass in view when it can */
@@ -162,26 +164,28 @@ function photoRect(W,H,img){const pw=img.naturalWidth,ph=img.naturalHeight,K0=.1
 function dressOf(p,who,X){const Jr=figJoints(p),C=q=>{const f=toFrame(p,q);return [X.ox+f[0]*X.sc,X.oy+f[1]*X.sc];};const u=X.sc*p.s,sq=p.spin?Math.cos(p.spin*2*PI):1,dx=2.5*u*p.flip*sq;
   const sh=C(Jr.sh),hip=C(Jr.hip),hand=Jr.hand.map(C),hr=LEN.head*u;
   return {who,color:p.color,unit:u,head:C(Jr.head),headR:hr,neck:sh,sh:[[sh[0]+dx,sh[1]],[sh[0]-dx,sh[1]]],elbow:Jr.elbow.map(C),hand,hip,hp:[[hip[0]+dx*.8,hip[1]],[hip[0]-dx*.8,hip[1]]],knee:Jr.knee.map(C),foot:Jr.foot.map(C),
-    faceRot:Jr.headA*p.flip,faceSX:p.flip*(p.spin?Math.max(.2,Math.abs(sq)):1),front:0,hatA:-.3*p.flip,hatL:1.9*hr,hatUp:.8,
-    bowl:[hand[0][0],hand[0][1]-1.1*hr],base:[hand[0][0],hand[0][1]+.35*hr],bowlR:.7*hr,glass:0,pantW:8.5*u,shirtW:9*u,sleeveW:6.5*u,tee:who==='brandi'?.8:.97};}
+    faceRot:Jr.headA*p.flip,faceSX:p.flip*(p.spin?Math.max(.2,Math.abs(sq)):1),front:0,hatA:-.3*p.flip,hatL:1.9*hr,hatUp:.8,hatW:1.02,hatB:.5,
+    bowl:[hand[0][0],hand[0][1]-1.1*hr],base:[hand[0][0],hand[0][1]+.35*hr],bowlR:.7*hr,glass:0,pantW:8.5*u,shirtW:9*u,sleeveW:6.5*u,armW:1.7*u,maskR:hr,tee:who==='brandi'?.8:.97};}
 function photoDress(who,R,color){const q=PHOTO_POSE[who],P=a=>[R.x+a[0]*R.w,R.y+a[1]*R.h],hr=.068*R.w;
   return {who,color,unit:hr/LEN.head,head:P(q.head),headR:hr,neck:P(q.neck),sh:q.sh.map(P),elbow:q.elbow.map(P),hand:q.hand.map(P),hip:P(q.hip),hp:q.hp.map(P),knee:q.knee.map(P),foot:q.foot.map(P),
-    faceRot:0,faceSX:1,front:1,hatA:q.hatA,hatL:q.hatL*hr,hatUp:q.hatUp,bowl:P(q.bowl),base:P(q.base),bowlR:.07*R.w,glass:1,pantW:q.pantW*R.w,shirtW:.035*R.w,sleeveW:.07*R.w,tee:q.tee};}
+    faceRot:0,faceSX:1,front:1,hatA:q.hatA,hatL:q.hatL*hr,hatUp:q.hatUp,hatW:q.hatW,hatB:.85,bowl:P(q.bowl),base:P(q.base),bowlR:.07*R.w,glass:1,pantW:q.pantW*R.w,shirtW:.035*R.w,sleeveW:.07*R.w,armW:.05*R.w,maskR:q.maskR*R.w,tee:q.tee};}
 function mixDress(a,b,t){const o={who:a.who,color:a.color};for(const k in a){const v=a[k];if(typeof v==='number')o[k]=lerp(v,b[k],t);else if(Array.isArray(v))o[k]=typeof v[0]==='number'?[lerp(v[0],b[k][0],t),lerp(v[1],b[k][1],t)]:v.map((q,i)=>[lerp(q[0],b[k][i][0],t),lerp(q[1],b[k][i][1],t)]);}return o;}
 function shiftDress(d,dx,dy){for(const k in d){const v=d[k];if(!Array.isArray(v))continue;if(typeof v[0]==='number'){v[0]+=dx;v[1]+=dy;}else for(const q of v){q[0]+=dx;q[1]+=dy;}}return d;}
-/* o.sil draws the same shapes in solid white, each fattened by o.grow px: the mask the photo is revealed through */
+/* o.sil draws the same shapes in solid white, each fattened by o.grow px: the mask the photo is revealed through. In the mask the
+   arms and heads take the photo's own widths (armW, maskR), so what shows through is whole arms and whole heads of hair. */
 function drawDressed(ctx,D,o){o=o||{};const sil=!!o.sil,g=o.grow||0,u=D.unit,lw=1.7*u,A=o.alpha==null?1:o.alpha,ink=sil?'#fff':D.color,hr=D.headR;
   const C=c=>sil?'#fff':c,mid=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
+  const HAIR=[[[-11.5,-1],[-23,27],[-26.5,46]],[[10.6,3.5],[10.6,27],[5.3,50]]].map(h=>h.map(q=>[D.head[0]+q[0]*u,D.head[1]+q[1]*u])); /* her hair, as it falls in the photo */
   const line=(pts,w,col)=>{ctx.strokeStyle=C(col);ctx.lineWidth=w+g;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();};
   const dot=(c,r,col)=>{ctx.fillStyle=C(col);ctx.beginPath();ctx.arc(c[0],c[1],r+g/2,0,7);ctx.fill();};
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=A;if(o.glow&&!sil){ctx.shadowColor=o.glow;ctx.shadowBlur=o.glowBlur||10;}
-  const arm=i=>{line([D.sh[i],D.elbow[i],D.hand[i]],lw,ink);line([D.sh[i],mid(D.sh[i],D.elbow[i],.55)],D.sleeveW,TEE);};
+  const arm=i=>{line([D.sh[i],D.elbow[i],D.hand[i]],sil?D.armW:lw,ink);line([D.sh[i],mid(D.sh[i],D.elbow[i],.55)],D.sleeveW,TEE);};
   const leg=i=>{line([D.hp[i],D.knee[i],D.foot[i]],lw,ink);const cuff=mid(D.knee[i],D.foot[i],.86);line([D.hp[i],D.knee[i],cuff],D.pantW,i?PJ2:PJ);
     if(!sil){/* the print: small white marks down the leg */ctx.save();ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.8)';let n=i;for(const [a,b] of [[D.hp[i],D.knee[i]],[D.knee[i],cuff]]){const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
       for(const t of [.3,.62,.94]){const sd=(n++%2?1:-1)*D.pantW*.22,q=mid(a,b,t);ctx.beginPath();ctx.arc(q[0]+nx*sd,q[1]+ny*sd,D.pantW*.075,0,7);ctx.fill();}}ctx.restore();}};
-  arm(1);line([D.neck,D.hip],lw*1.15,ink);leg(1);leg(0);line([D.hp[0],D.hp[1]],D.pantW,PJ);
+  arm(1);line([D.neck,D.hip],sil?Math.hypot(D.sh[0][0]-D.sh[1][0],D.sh[0][1]-D.sh[1][1]):lw*1.15,ink);leg(1);leg(0);line([D.hp[0],D.hp[1]],D.pantW,PJ);
   /* the tee */
-  const w0=mid(D.sh[0],D.hp[0],D.tee),w1=mid(D.sh[1],D.hp[1],D.tee);ctx.fillStyle=C(TEE);ctx.strokeStyle=C(TEE);ctx.lineWidth=D.shirtW+g;ctx.beginPath();ctx.moveTo(D.sh[0][0],D.sh[0][1]);ctx.lineTo(D.sh[1][0],D.sh[1][1]);ctx.lineTo(w1[0],w1[1]);ctx.lineTo(w0[0],w0[1]);ctx.closePath();ctx.fill();ctx.stroke();
+  const tl=sil?1:D.tee,w0=mid(D.sh[0],D.hp[0],tl),w1=mid(D.sh[1],D.hp[1],tl);ctx.fillStyle=C(TEE);ctx.strokeStyle=C(TEE);ctx.lineWidth=D.shirtW+g;ctx.beginPath();ctx.moveTo(D.sh[0][0],D.sh[0][1]);ctx.lineTo(D.sh[1][0],D.sh[1][1]);ctx.lineTo(w1[0],w1[1]);ctx.lineTo(w0[0],w0[1]);ctx.closePath();ctx.fill();ctx.stroke();
   arm(0);
   /* the glass, in hand 0 */
   if(D.glass>.02){ctx.save();ctx.globalAlpha=A*clamp(D.glass,0,1);const b=D.bowl,r=D.bowlR;
@@ -190,18 +194,18 @@ function drawDressed(ctx,D,o){o=o||{};const sil=!!o.sil,g=o.grow||0,u=D.unit,lw=
       ctx.fillStyle=WINE;ctx.beginPath();ctx.arc(b[0],b[1],r*.93,.12,PI-.12);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=lw*.6;ctx.beginPath();ctx.arc(b[0],b[1],r,0,7);ctx.stroke();}
     ctx.restore();}
   /* head, hair, face */
-  if(sil){dot(D.head,hr,'#fff');if(D.who==='brandi'&&D.front>.5)for(const sd of [-1,1])line([[D.head[0]+sd*11*u,D.head[1]-4*u],[D.head[0]+sd*15*u,D.head[1]+14*u],[D.head[0]+sd*17*u,D.head[1]+34*u]],5*u,'#fff');}else{ctx.fillStyle=WS.NIGHT;ctx.beginPath();ctx.arc(D.head[0],D.head[1],hr,0,7);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=lw;ctx.stroke();
+  if(sil){dot(D.head,D.maskR,'#fff');line([D.head,D.neck],D.maskR*1.1,'#fff');if(D.who==='brandi'&&D.front>.5)for(const h of HAIR)line(h,14*u,'#fff');}else{ctx.fillStyle=WS.NIGHT;ctx.beginPath();ctx.arc(D.head[0],D.head[1],hr,0,7);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=lw;ctx.stroke();
     ctx.save();ctx.shadowBlur=0;ctx.translate(D.head[0],D.head[1]);ctx.rotate(D.faceRot);
     if(D.who==='brandi'){/* her hair: the rig's side sweep while she dances; long and loose once she faces us */
       if(D.front<.98){ctx.save();ctx.scale(u*D.faceSX,u);ctx.globalAlpha=A*(1-D.front);ctx.strokeStyle=ink;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(-4,-12);ctx.quadraticCurveTo(-16,-10,-14,6);ctx.moveTo(2,-12);ctx.quadraticCurveTo(-12,-14,-20,0);ctx.moveTo(-11,-2);ctx.quadraticCurveTo(-22,8,-16,22);ctx.stroke();ctx.restore();}
-      if(D.front>.02){ctx.save();ctx.scale(u,u);ctx.globalAlpha=A*D.front;ctx.strokeStyle=BLONDE;ctx.lineWidth=2.6;ctx.beginPath();for(const sd of [-1,1]){ctx.moveTo(sd*10,-6);ctx.bezierCurveTo(sd*17,6,sd*11,16,sd*15,26);ctx.moveTo(sd*12,0);ctx.bezierCurveTo(sd*21,12,sd*14,24,sd*19,36);}ctx.stroke();ctx.restore();}}
+      if(D.front>.02){ctx.save();ctx.rotate(-D.faceRot);ctx.translate(-D.head[0],-D.head[1]);ctx.globalAlpha=A*D.front;ctx.strokeStyle=BLONDE;ctx.lineWidth=2.6*u;ctx.beginPath();for(const h of HAIR)for(const off of [-3*u,3*u]){ctx.moveTo(h[0][0]+off,h[0][1]);ctx.quadraticCurveTo(h[1][0]+off*1.6,h[1][1],h[2][0]+off,h[2][1]-Math.abs(off)*2+6*u);}ctx.stroke();ctx.restore();}}
     ctx.scale(u*D.faceSX,u);const ox=5*(1-D.front);ctx.lineWidth=2.2;ctx.strokeStyle=ink;ctx.fillStyle=ink;
     ctx.beginPath();ctx.arc(ox-3,-3.5,1.7,0,7);ctx.arc(ox+3,-3.5,1.7,0,7);ctx.fill();
     ctx.beginPath();ctx.arc(ox,D.who==='brandi'?2.8:3.8,D.who==='brandi'?5:4,0,PI);ctx.stroke();ctx.restore();}
   /* the hat */
-  const up=[Math.sin(D.faceRot),-Math.cos(D.faceRot)],pr=[-up[1],up[0]],B=[D.head[0]+up[0]*hr*D.hatUp,D.head[1]+up[1]*hr*D.hatUp],ha=D.faceRot+D.hatA,tip=[B[0]+Math.sin(ha)*D.hatL,B[1]-Math.cos(ha)*D.hatL],e0=[B[0]-pr[0]*hr*1.02,B[1]-pr[1]*hr*1.02],e1=[B[0]+pr[0]*hr*1.02,B[1]+pr[1]*hr*1.02];
+  const up=[Math.sin(D.faceRot),-Math.cos(D.faceRot)],pr=[-up[1],up[0]],B=[D.head[0]+up[0]*hr*D.hatUp,D.head[1]+up[1]*hr*D.hatUp],ha=D.faceRot+D.hatA,tip=[B[0]+Math.sin(ha)*D.hatL,B[1]-Math.cos(ha)*D.hatL],e0=[B[0]-pr[0]*hr*D.hatW,B[1]-pr[1]*hr*D.hatW],e1=[B[0]+pr[0]*hr*D.hatW,B[1]+pr[1]*hr*D.hatW];
   ctx.fillStyle=C(PJ);ctx.strokeStyle=C(PJ);ctx.lineWidth=lw+g;ctx.beginPath();ctx.moveTo(e0[0],e0[1]);ctx.lineTo(tip[0],tip[1]);ctx.lineTo(e1[0],e1[1]);ctx.closePath();ctx.fill();ctx.stroke();
-  line([e0,e1],hr*.5,'#fff');dot(tip,hr*.3,'#fff');
+  line([e0,e1],hr*D.hatB,'#fff');dot(tip,hr*.3,'#fff');
   ctx.restore();}
 /* a tree behind the dancers, as in the photo */
 function drawTree(ctx,t,W,H){const x=W*.8,b=H*.9,h=H*.6,w=W*.4;ctx.save();ctx.globalAlpha=.5;ctx.fillStyle='#5a3a1e';ctx.fillRect(x-w*.05,b-h*.1,w*.1,h*.1);
@@ -259,16 +263,17 @@ WS.Ladder=function(stage,difficulty,h){const mult={gentle:.8,medium:1,coy:1.3}[d
 WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=performance.now();const matchT=o.matchT||0;let phase='fade';
   const vid=Dancers.hasVideo()?Dancers.video():null;let vidOk=false;
   const scratch=document.createElement('canvas');
-  /* The card ending (when there is no video): the dancers, dressed as in the photo, glide into its pose; the photo shows through
-     their shapes; the shapes swell until the photo fills the stage. If the photo has not arrived in time, the old ending plays. */
-  const photo=vid?null:WS.cardPhoto();let finaleAt=-1,plainEnd=false;const GLIDE=2.6,HOLD=.5,FILL=.9,GROW=2.6,sparks=[];let pcv=null;
+  /* The card ending (when there is no video): the dancers, dressed as in the photo, settle into its pose; a line of light passes
+     down them and what it leaves behind is the photo, inside their shapes; the shapes swell until the photo fills the stage.
+     If the photo has not arrived in time, the old ending plays. */
+  const photo=vid?null:WS.cardPhoto();let finaleAt=-1,plainEnd=false;const GLIDE=2.2,HOLD=.6,FILL=1.3,GROW=2.6,sparks=[];let pcv=null;
   function photoCanvas(W,H,R){const cw=stage.canvas.width,ch=stage.canvas.height;if(pcv&&pcv.width===cw&&pcv.height===ch)return pcv;pcv=document.createElement('canvas');pcv.width=cw;pcv.height=ch;const c=pcv.getContext('2d'),img=photo.img;c.setTransform(stage.dpr,0,0,stage.dpr,0,0);
     if(R.w<W-1){const sc=Math.max(W/img.naturalWidth,H/img.naturalHeight)*1.15,w=img.naturalWidth*sc,h=img.naturalHeight*sc;c.drawImage(img,(W-w)/2,(H-h)/2,w,h);c.fillStyle='rgba(14,17,48,.72)';c.fillRect(0,0,W,H);} /* a wide stage: the photo itself, dimmed, fills the sides */
     c.drawImage(img,R.x,R.y,R.w,R.h);return pcv;}
   /* the dressed dance; k (0..1) blends the live pose into the photo's pose, R the photo's rectangle */
   function dressed(ctx,td,W,H,k,R){const tt=matchT+td;ctx.fillStyle=WS.NIGHT;ctx.fillRect(0,0,W,H);Dancers.drawScene(ctx,tt,W,H);drawTree(ctx,tt,W,H);
     const P=poseAt(tt),f=frameToCanvas(W,H*.84,10),X={sc:f.sc,ox:f.ox,oy:H*.08+f.oy},e=ease(clamp(k||0,0,1)),hop=Math.sin(PI*e),F={};
-    for(const who of ['john','brandi']){let d=dressOf(P[who],who,X);if(R&&e>0){d=mixDress(d,photoDress(who,R,d.color),e);shiftDress(d,0,-hop*(who==='brandi'?16:5)*d.unit);}F[who]=d;}
+    for(const who of ['john','brandi']){let d=dressOf(P[who],who,X);if(R&&e>0){d=mixDress(d,photoDress(who,R,d.color),e);shiftDress(d,0,-hop*3*d.unit);}F[who]=d;}
     const order=e>.5||(P.brandi.spin&&Math.cos(P.brandi.spin*2*PI)<0)?['john','brandi']:['brandi','john'];for(const n of order)drawDressed(ctx,F[n],{glow:'rgba(255,255,255,.25)',glowBlur:10});return F;}
   function sparkle(ctx,F,grow,gu,W,H){if(gu<=0||gu>=1)return;if(!sparks.length){const pts=[];for(const n of ['john','brandi']){const d=F[n];pts.push(d.head,d.neck,d.hip,d.hand[0],d.hand[1],d.elbow[0],d.elbow[1],d.bowl);}for(let i=0;i<72;i++)sparks.push({p:pts[i%pts.length],a:i/72*2*PI+Math.random()*.3,ph:Math.random()*7,r:1+Math.random()*1.6});}
     ctx.save();ctx.strokeStyle='#fff6d6';ctx.fillStyle='#fff6d6';ctx.shadowColor=WS.GOLD;ctx.shadowBlur=10;ctx.lineWidth=1.2;ctx.lineCap='round';
@@ -287,13 +292,17 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
     if(grow>0){sx.shadowColor='#fff';sx.shadowBlur=Math.min(22,grow*.5)*stage.dpr;} /* a soft edge to the swelling shapes */
     drawDressed(sx,F.john,{sil:true,grow});drawDressed(sx,F.brandi,{sil:true,grow});
     sx.shadowBlur=0;sx.shadowColor='transparent';sx.globalCompositeOperation='source-in';sx.drawImage(pc,0,0,W,H);sx.globalCompositeOperation='source-over';
-    ctx.globalAlpha=ease(clamp(m/FILL,0,1));ctx.drawImage(scratch,0,0,W,H);ctx.globalAlpha=1;sparkle(ctx,F,grow,gu,W,H);}
+    /* the wipe: above the line the photo, below it still the drawing; no double image */
+    const wu=clamp(m/FILL,0,1);if(wu<1){const y0=Math.min(F.john.head[1],F.brandi.head[1])-F.john.headR*3.4,wy=lerp(y0,H+8,ease(wu));ctx.save();ctx.beginPath();ctx.rect(0,0,W,wy);ctx.clip();ctx.drawImage(scratch,0,0,W,H);ctx.restore();
+      const g=ctx.createLinearGradient(0,wy-16,0,wy+3);g.addColorStop(0,'rgba(255,214,107,0)');g.addColorStop(.8,'rgba(255,214,107,.5)');g.addColorStop(1,'rgba(255,246,214,.95)');ctx.fillStyle=g;ctx.fillRect(0,wy-16,W,19);}
+    else ctx.drawImage(scratch,0,0,W,H);
+    sparkle(ctx,F,grow,gu,W,H);}
   function startVideo(){if(!vid)return;vid.loop=true;vid.muted=false;if(!o.keepPlaying)vid.currentTime=0; /* keepPlaying: the toy was already showing this playback; do not rewind */const p=vid.play();if(p&&p.then)p.then(()=>{vidOk=true;},()=>{vid.muted=true;vid.play().then(()=>{vidOk=true;showTap();}).catch(()=>{});});}
   function showTap(){const b=document.createElement('button');b.className='tapsound on';b.type='button';b.textContent='tap for sound';b.onclick=()=>{vid.muted=false;b.remove();};stage.el.appendChild(b);stage.after(12000,()=>b.remove());}
   const FADE=1.4,DANCE=vid?Math.max(6,Math.min(16,vid.duration||10)):LOOP,WRITE=3.2;
   let musicStarted=false;
   function dance(ctx,t,W,H){if(vid&&vidOk&&vid.readyState>=2){const vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s;ctx.fillStyle=WS.NIGHT;ctx.fillRect(0,0,W,H);ctx.drawImage(vid,(W-dw)/2,(H-dh)/2,dw,dh);}else dressed(ctx,t,W,H,0,null);}
-  const text='Merry Christmas',sig='John & Brandi';
+  const text='Merry Christmas',sig='Brandi & John';
   function script(ctx,W,H,u,u2,yf){let size=Math.min(W*.14,64);ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 '+size+'px Caveat, cursive';let tw=ctx.measureText(text).width;if(tw>W*.86){size*=W*.86/tw;ctx.font='700 '+size+'px Caveat, cursive';tw=ctx.measureText(text).width;}const y=H*(yf||.5);const x0=W/2-tw/2;
     /* the thread writes left to right: reveal through a moving mask, a bright bead at the pen */
     ctx.save();ctx.beginPath();ctx.rect(0,y-size,x0+tw*u+size*.1,size*2);ctx.clip();ctx.shadowColor='rgba(255,207,92,.7)';ctx.shadowBlur=22;ctx.fillStyle=WS.GOLD;ctx.fillText(text,W/2,y);ctx.restore();
