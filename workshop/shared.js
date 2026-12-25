@@ -420,7 +420,9 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
   const text='Merry Christmas',sig='John & Brandi';
   function cardFont(ctx,W){let size=Math.min(W*.14,64);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 '+size+'px Caveat, cursive';let tw=ctx.measureText(text).width;if(tw>W*.86){size*=W*.86/tw;ctx.font='700 '+size+'px Caveat, cursive';tw=ctx.measureText(text).width;}return {size,tw};}
   /* each letter of Merry Christmas, drawn once with its glow, so that dropping them is only moving pictures */
-  function glyphs(W){const d=stage.dpr,key=W+'@'+d;let GLY=CARD.GLY;if(GLY&&GLY.key===key)return GLY;const m=cardFont(ctx,W),size=m.size,pad=Math.ceil(size*.5),L=[];
+  /* the letters are kept between plays; if they were first drawn before the handwriting font arrived, they are drawn again once it has */
+  function fontIn(){try{return !document.fonts||document.fonts.check('700 40px Caveat');}catch(e){return true;}}
+  function glyphs(W){const d=stage.dpr,key=W+'@'+d+(fontIn()?'':'~');let GLY=CARD.GLY;if(GLY&&GLY.key===key)return GLY;const m=cardFont(ctx,W),size=m.size,pad=Math.ceil(size*.5),L=[];
     for(let i=0;i<text.length;i++){const ch=text[i];if(ch===' ')continue;const cw=ctx.measureText(ch).width,pre=ctx.measureText(text.slice(0,i)).width,c=document.createElement('canvas'),w=cw+2*pad,h=size*1.5+2*pad;c.width=Math.ceil(w*d);c.height=Math.ceil(h*d);
       const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.textAlign='center';x.textBaseline='middle';x.font='700 '+size+'px Caveat, cursive';x.shadowColor='rgba(255,207,92,.7)';x.shadowBlur=22;x.fillStyle=WS.GOLD;x.fillText(ch,w/2,h/2);L.push({c,w,h,i,x:pre+cw/2});}
     return CARD.GLY={key,L,size,tw:m.tw};}
@@ -434,7 +436,7 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
       const us=fade?clamp((t-.5)/1.2,0,1):clamp((t-SIG)/.8,0,1);if(us>0){c.globalAlpha=ease(us);c.textAlign='center';c.textBaseline='middle';c.font='700 '+(size*.5)+'px Caveat, cursive';c.fillStyle=WS.CORAL;c.fillText(sig,W/2,y0+size*.95+(1-ease(us))*10);}c.restore();};
     if(!all){letters(ctx,ta);return;}
     /* once it has settled, it is drawn once and kept */
-    const key=stage.canvas.width+'x'+stage.canvas.height;if(textKey!==key){textKey=key;letters(layer('T',fullRect()),99);}ctx.drawImage(LY.T,0,0,W,H);if(canReplay)showReplay();}
+    const key=stage.canvas.width+'x'+stage.canvas.height+(fontIn()?'':'~');if(textKey!==key){textKey=key;letters(layer('T',fullRect()),99);}ctx.drawImage(LY.T,0,0,W,H);if(canReplay)showReplay();}
   /* when the words come: over the video, once the room is empty again (or the video has ended or stuck); else soon after the burst */
   function textTime(td,tb){if(tText==null&&(useVid?(V.ended||V.currentTime>=VTEXT||tb>(V.duration||22)-VLEAD+4):tb>=TXT))tText=td;return tText==null?-1:td-tText;}
   function burstFrame(ctx,td,tb,W,H){const tt=matchT+td,c=B0||(B0=twirlEnd(W,H)),u=c.F.john.unit,Rm=Math.hypot(Math.max(c.x,W-c.x),Math.max(c.y,H-c.y))+40;
@@ -498,4 +500,5 @@ WS.toys=[];WS.byId={};
 WS.register=function(id,mod){mod.id=id;WS.byId[id]=mod;WS.toys.push(mod);};
 WS.toast=function(msg,ms){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(WS.toast.id);WS.toast.id=setTimeout(()=>t.classList.remove('on'),ms||2600);};
 Dancers.whenProbed(()=>{});WS.cardVideo();WS.cardPhoto();
+try{if(document.fonts)document.fonts.load('700 40px Caveat');}catch(e){} /* the card's lettering is drawn on a canvas, which does not wait for a font */
 })();

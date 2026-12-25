@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e1130">
+<title>John &amp; Brandi's Christmas card puzzle</title>
+<meta property="og:title" content="John &amp; Brandi's Christmas card puzzle">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workshop/workshop.css?v=1">
+<script src="self-update.js" defer></script>
+</head>
+<body class="in-demo">
+<!-- The Christmas card: the constellation toy from the workshop (workshop/angle.js) on its own, with the shared ending
+     (workshop/shared.js). Nothing here links to the workshop or to the Playground. -->
+<section class="demo on vis"><div class="stage" id="stage"></div></section>
+<script src="workshop/shared.js?v=9"></script>
+<script src="workshop/angle.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+const el=document.getElementById('stage');let stage=null,inst=null,release=null,solved=false,touched=false;
+function mount(){el.innerHTML='';stage=WS.Stage(el);
+  const api={difficulty:'medium',sound:WS.sound,hint:(t,ms)=>stage.hint(t,ms),
+    /* solved: hand over to the shared ending */
+    solved(o){if(solved)return;solved=true;stage.solvedAt=performance.now();WS.sound.chime();
+      const run=()=>{if(release)release.stop();release=WS.Release.play(stage,Object.assign({onReplay:run},o||{}));};run();}};
+  try{inst=WS.byId.angle.mount(stage,api)||{};}catch(e){console.error(e);inst={};}}
+mount();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&inst&&inst.pause)try{inst.pause();}catch(e){}});
+/* a newer version of the page is picked up as it opens, and never once the puzzle has been touched */
+addEventListener('pointerdown',()=>{touched=true;},true);
+window.selfUpdateHold=()=>touched;
+addEventListener('load',()=>{try{if(window.SelfUpdate)window.SelfUpdate.check();}catch(e){}});
+window.CardPuzzle={get stage(){return stage;},get inst(){return inst;},get solved(){return solved;}};
+})();
+</script>
+</body>
+</html>
