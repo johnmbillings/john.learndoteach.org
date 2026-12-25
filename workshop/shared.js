@@ -3,13 +3,14 @@
      WS.Dancers                John and Brandi, the site's own stick figures, dancing a looping partner phrase;
                                key poses, joints, outlines and a stand-in "video" frame, or the real video when it exists
      WS.Release.play(stage,..) the shared ending: the toy's last picture becomes the dance, the music box plays, the
-                               bare dancers are given pajamas, twirl into black, and burst into a firework that leaves
-                               the card photo; glitter falls, Merry Christmas drops in, signed John & Brandi; a quiet replay
+                               bare dancers are given pajamas, twirl into their party clothes, and burst into a firework
+                               that leaves the card video playing; Merry Christmas drops in at its end; a quiet replay
      WS.Ladder(stage, diff, h) the help ladder: gentle nudge, stronger nudge, then the toy helps itself
      WS.sound                  Web Audio tones, honoring the calendar's sound toggle; WS.media unlocks sound on first touch
      WS.register(id, module)   how a toy joins the bench
    The real dance video goes at media/card/dance.mp4 (see WS.VIDEO_SRC). Until it is there, the rig stands in.
-   The card photo is media/card/formal.jpg (WS.PHOTO_SRC); COUPLE says where the two of them stand in it. */
+   The card video is media/card/card.mp4 (WS.CARD_VIDEO): the two of them dancing in. VLEAD and VTEXT in the release are
+   read off it (when he first comes in, and when the room is empty again), so a new video needs new numbers. */
 (function(){
 'use strict';
 const WS=window.WS={};
@@ -31,9 +32,9 @@ const sound=WS.sound={
   tone(f,t0,dur,type,g0,dest){if(!soundOn())return;const c=this.ctx();if(!c)return;try{const t=c.currentTime+(t0||0);const o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=f;
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(g0||.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(dest||c.destination);o.start(t);o.stop(t+dur+.05);}catch(e){}},
   /* a music-box note: a bright strike that rings and fades */
-  box(f,t0,dur,g0){if(!soundOn())return;const c=this.ctx();if(!c)return;try{const t=c.currentTime+(t0||0),d=dur||1.2;
+  box(f,t0,dur,g0,dest){if(!soundOn())return;const c=this.ctx();if(!c)return;try{const t=c.currentTime+(t0||0),d=dur||1.2;
     for(const [m,gg,ty] of [[1,1,'sine'],[3,.18,'sine'],[5.4,.05,'triangle']]){const o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f*m;const peak=(g0||.16)*gg;
-      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.006);g.gain.exponentialRampToValueAtTime(peak*.4,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+d/(m>1?2:1));o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05);}}catch(e){}},
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.006);g.gain.exponentialRampToValueAtTime(peak*.4,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+d/(m>1?2:1));o.connect(g).connect(dest||c.destination);o.start(t);o.stop(t+d+.05);}}catch(e){}},
   chime(){this.tone(880,0,.5);this.tone(1320,.12,.6);},
   tick(i){this.box([523,587,659,698,784,880,988,1047][(i||0)%8],0,.5,.08);},
   snap(){this.tone(900,0,.08,'square',.05);},
@@ -66,7 +67,7 @@ function figLines(p){const J=figJoints(p),T=q=>toFrame(p,q);const L=[];
   L.push({pts:[T(J.hip),T(J.sh)],w:1.15});L.push({pts:[T(J.hip),T(J.knee[0]),T(J.foot[0])],w:1});L.push({pts:[T(J.sh),T(J.elbow[0]),T(J.hand[0])],w:1});
   return L;}
 function headOf(p){const J=figJoints(p);return {c:toFrame(p,J.head),r:LEN.head*p.s,a:J.headA,J};}
-/* ---- the dance: key poses for both, looping. John stands left facing right, Brandi right facing left, as in their card photo. ---- */
+/* ---- the dance: key poses for both, looping. John stands left facing right, Brandi right facing left. ---- */
 /* Each key: time in seconds and the two poses. Angles: ua/fa/th/sh = [front, back] from straight down, + toward facing. */
 const FLOOR_Y=0; /* the hip height is the reference; feet reach about 52 units below it */
 function J(o){return Object.assign(basePose(),{x:-30,y:0,s:1,flip:1,color:WS.INK},o);}
@@ -145,78 +146,81 @@ const Dancers=WS.Dancers={LOOP,KEYS,FRAME,LEN,poseAt,figJoints,figLines,headOf,d
   source(){return videoState==='ready'?video:null;}};
 /* ---------- the dancers, dressed for the card ---------- */
 /* The same two figures in three outfits: bare (the stick figures as the toys draw them), pajamas (white tees, red bottoms,
-   Santa hats) and dressed up in black, as in the card photo. A dressed figure is plain points in canvas px. Limb 0 is the
-   one on the partner's side. */
-const TEE='#fbfaf6',PJ='#c7233b',PJ2='#a51c31',BLONDE='#f0cf7a',BLK='#17171d',BLK2='#22222b',TIGHTS='#3b3b48',SHOE='#0b0b0f',HAIRJ='#5a4028';
-WS.PHOTO_SRC='media/card/formal.jpg';
-let card=null;
-WS.cardPhoto=function(){if(!card){const img=new Image();card={img,ok:false};img.onload=()=>{card.ok=img.naturalWidth>0;};img.src=WS.PHOTO_SRC;}return card;};
-/* where the photo sits in a W by H box: it covers the box, but never crops the band from the tops of their heads to their shoes */
-function photoRect(W,H,img){const pw=img.naturalWidth,ph=img.naturalHeight,K0=.25,K1=.96;let sc=Math.max(W/pw,H/ph);if(H/(ph*sc)<K1-K0)sc=H/((K1-K0)*ph);
-  const w=pw*sc,h=ph*sc,X0=.12,X1=.87; /* and, side to side, keeps the two of them and as much tree as fits */
-  const x=(X1-X0)*w<=W?clamp(clamp((W-w)/2,-X0*w,W-X1*w),Math.min(0,W-w),Math.max(0,W-w)):W/2-(X0+X1)/2*w;return {x,y:clamp(clamp((H-h)/2,-K0*h,H-K1*h),H-h,0),w,h};}
-const COUPLE=[.385,.5]; /* where the two of them stand in the photo (the middle of the pair, chest height), as fractions of its width and height */
+   Santa hats) and their party clothes as in the card video (his red Christmas suit, her teal onesie, the hats stay on).
+   A dressed figure is plain points in canvas px. Limb 0 is the one on the partner's side. */
+const TEE='#fbfaf6',PJ='#c7233b',PJ2='#a51c31',BLONDE='#f0cf7a',SHOE='#0b0b0f',SUIT='#dc2c4a',SUIT2='#b51e39',TEAL='#46cdb9',TEAL2='#2fae9c',PINK='#ff9cbc',LEAF='#3fae6a';
+/* the card video, made once. Phones play sound only from a touch, so the first touches on the page start and stop it once. */
+WS.CARD_VIDEO='media/card/card.mp4';
+let cardVid=null;
+WS.cardVideo=function(){if(cardVid)return cardVid;const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.loop=false;v.src=WS.CARD_VIDEO;
+  const cv=cardVid={v,live:false,primed:false,trying:false},evs=['pointerup','touchend','click','keydown'];
+  const prime=()=>{if(cv.primed||cv.trying||cv.live)return;cv.trying=true;v.muted=!soundOn();let p;try{p=v.play();}catch(e){cv.trying=false;return;}
+    const end=ok=>{cv.trying=false;if(ok){cv.primed=true;for(const e of evs)document.removeEventListener(e,prime,true);if(!cv.live){v.pause();try{v.currentTime=0;}catch(e){}}}};
+    if(p&&p.then)p.then(()=>end(true),()=>end(false));else end(true);};
+  for(const e of evs)document.addEventListener(e,prime,true);return cv;};
 function dressOf(p,who,X){const Jr=figJoints(p),C=q=>{const f=toFrame(p,q);return [X.ox+f[0]*X.sc,X.oy+f[1]*X.sc];};const u=X.sc*p.s,sq=p.spin?Math.cos(p.spin*2*PI):1,dx=2.5*u*p.flip*sq;
   const sh=C(Jr.sh),hip=C(Jr.hip),hr=LEN.head*u,she=who==='brandi';
   return {who,color:p.color,unit:u,head:C(Jr.head),headR:hr,neck:sh,sh:[[sh[0]+dx,sh[1]],[sh[0]-dx,sh[1]]],elbow:Jr.elbow.map(C),hand:Jr.hand.map(C),hip,hp:[[hip[0]+dx*.8,hip[1]],[hip[0]-dx*.8,hip[1]]],knee:Jr.knee.map(C),foot:Jr.foot.map(C),
     faceRot:Jr.headA*p.flip,faceSX:p.flip*(p.spin?Math.max(.2,Math.abs(sq)):1),hatA:-.3*p.flip,hatL:1.9*hr,toe:p.flip*sq,
-    pantW:8.5*u,shirtW:9*u,sleeveW:6.5*u,tee:she?.8:.97,legW:(she?4:6.6)*u,sleeveF:(she?4.2:5.2)*u,shirtF:(she?7:9)*u};}
-/* o.outfit: 'bare', 'pj' (the default) or 'formal'. o.t makes her dress glint. */
-function drawDressed(ctx,D,o){o=o||{};const fit=o.outfit||'pj',fm=fit==='formal',pj=fit==='pj',u=D.unit,lw=1.7*u,ink=D.color,hr=D.headR,she=D.who==='brandi';
+    pantW:8.5*u,shirtW:9*u,sleeveW:6.5*u,tee:she?.8:.97,legW:(she?6.8:7.4)*u,sleeveF:(she?5:5.6)*u,shirtF:(she?8.4:9.2)*u};}
+/* o.outfit: 'bare', 'pj' (the default) or 'party'. */
+function drawDressed(ctx,D,o){o=o||{};const fit=o.outfit||'pj',pt=fit==='party',pj=fit==='pj',u=D.unit,lw=1.7*u,ink=D.color,hr=D.headR,she=D.who==='brandi';
   const mid=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
   const line=(pts,w,col)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();};
   const dot=(c,r,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(c[0],c[1],r,0,7);ctx.fill();};
   const poly=(pts,w,col)=>{ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fill();ctx.stroke();};
+  /* the print down a leg: small marks, side to side */
+  const print=(i,cuff,w,cols,r)=>{let n=i;for(const [a,b] of [[D.hp[i],D.knee[i]],[D.knee[i],cuff]]){const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
+      for(const t of [.3,.62,.94]){const sd=(n%2?1:-1)*w*.22,q=mid(a,b,t);dot([q[0]+nx*sd,q[1]+ny*sd],w*r,cols[n%cols.length]);n++;}}};
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   const arm=i=>{line([D.sh[i],D.elbow[i],D.hand[i]],lw,ink);
-    if(fm)line([D.sh[i],D.elbow[i],mid(D.elbow[i],D.hand[i],.84)],D.sleeveF,BLK);else if(pj)line([D.sh[i],mid(D.sh[i],D.elbow[i],.55)],D.sleeveW,TEE);};
+    if(pt)line([D.sh[i],D.elbow[i],mid(D.elbow[i],D.hand[i],.84)],D.sleeveF,she?TEAL:SUIT);else if(pj)line([D.sh[i],mid(D.sh[i],D.elbow[i],.55)],D.sleeveW,TEE);};
   const leg=i=>{line([D.hp[i],D.knee[i],D.foot[i]],lw,ink);
-    if(fm){line([D.hp[i],D.knee[i],D.foot[i]],D.legW,she?TIGHTS:i?BLK2:BLK);const f=D.foot[i],sl=(she?.8:1.05)*D.legW;line([[f[0]-D.toe*sl*.25,f[1]],[f[0]+D.toe*sl,f[1]+(she?0:.12*D.legW)]],(she?1.05:.8)*D.legW,SHOE);return;}
-    if(!pj)return;const cuff=mid(D.knee[i],D.foot[i],.86);line([D.hp[i],D.knee[i],cuff],D.pantW,i?PJ2:PJ);
-    /* the print: small white marks down the leg */ctx.fillStyle='rgba(255,255,255,.8)';let n=i;for(const [a,b] of [[D.hp[i],D.knee[i]],[D.knee[i],cuff]]){const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
-      for(const t of [.3,.62,.94]){const sd=(n++%2?1:-1)*D.pantW*.22,q=mid(a,b,t);ctx.beginPath();ctx.arc(q[0]+nx*sd,q[1]+ny*sd,D.pantW*.075,0,7);ctx.fill();}}};
+    if(pt){const cuff=mid(D.knee[i],D.foot[i],.9);line([D.hp[i],D.knee[i],cuff],D.legW,she?(i?TEAL2:TEAL):(i?SUIT2:SUIT));print(i,cuff,D.legW,she?[PINK,'#fff']:['#fff',LEAF],.11);
+      if(!she){const f=D.foot[i],sl=.85*D.legW;line([[f[0]-D.toe*sl*.25,f[1]],[f[0]+D.toe*sl,f[1]+.1*D.legW]],.66*D.legW,SHOE);}return;}
+    if(!pj)return;const cuff=mid(D.knee[i],D.foot[i],.86);line([D.hp[i],D.knee[i],cuff],D.pantW,i?PJ2:PJ);print(i,cuff,D.pantW,['rgba(255,255,255,.8)'],.075);};
   arm(1);line([D.neck,D.hip],lw*1.15,ink);leg(1);leg(0);
   if(pj){line([D.hp[0],D.hp[1]],D.pantW,PJ);const w0=mid(D.sh[0],D.hp[0],D.tee),w1=mid(D.sh[1],D.hp[1],D.tee);poly([D.sh[0],D.sh[1],w1,w0],D.shirtW,TEE);}
-  else if(fm&&she){/* her dress: fitted to the waist, a short flared skirt */const c=mid(D.hp[0],D.hp[1],.5),wc=mid(mid(D.sh[0],D.hp[0],.66),mid(D.sh[1],D.hp[1],.66),.5),wa=i=>mid(mid(D.sh[i],D.hp[i],.66),wc,.14),
-      hm=i=>{const q=mid(D.hp[i],D.knee[i],.4);return [q[0]+(D.hp[i][0]-c[0])*.5,q[1]];};poly([D.sh[0],D.sh[1],wa(1),hm(1),hm(0),wa(0)],D.shirtF,BLK);
-    if(o.t!=null){ctx.fillStyle='#fff6d6';for(let i=0;i<7;i++){const a=(i*.37+.13)%1,b=(i*.61+.2)%1,p=mid(mid(D.sh[0],D.sh[1],a),mid(hm(0),hm(1),a),b),k=Math.max(0,Math.sin(o.t*3.1+i*2.3));ctx.globalAlpha=k*.9;ctx.beginPath();ctx.arc(p[0],p[1],.5*u+.5*u*k,0,7);ctx.fill();}ctx.globalAlpha=1;}}
-  else if(fm){/* his shirt and belt */line([D.hp[0],D.hp[1]],D.legW,BLK);poly([D.sh[0],D.sh[1],D.hp[1],D.hp[0]],D.shirtF,BLK);
-    const b0=mid(D.sh[0],D.hp[0],.93),b1=mid(D.sh[1],D.hp[1],.93);line([b0,b1],1.5*u,'#3d3d4a');dot(mid(b0,b1,.5),1.1*u,'#c9cbd8');
-    line([[D.neck[0]-2.6*u,D.neck[1]-1*u],[D.neck[0],D.neck[1]+3.4*u],[D.neck[0]+2.6*u,D.neck[1]-1*u]],1*u,'#4a4a58');}
+  else if(pt){/* his suit jacket, her onesie: the body, then the print, then (his) the jacket open on a white shirt */
+    const col=she?TEAL:SUIT,n=D.neck,dx=D.hip[0]-n[0],dy=D.hip[1]-n[1],L=Math.hypot(dx,dy)||1,ax=[dx/L,dy/L],pr=[-ax[1],ax[0]],sq=Math.abs(D.faceSX),P=(a,t)=>[n[0]+pr[0]*a*u*sq+ax[0]*t*L,n[1]+pr[1]*a*u*sq+ax[1]*t*L];
+    line([D.hp[0],D.hp[1]],D.legW,col);poly([D.sh[0],D.sh[1],D.hp[1],D.hp[0]],D.shirtF,col);
+    const cols=she?[PINK,'#fff','#ffe08a']:['#fff',LEAF,'#fff'];for(let i=0;i<8;i++)dot(P(((i*.53+.2)%1-.5)*7.6,.1+.86*((i*.37+.11)%1)),(i%3?.85:1.2)*u,cols[i%3]);
+    if(!she){poly([P(-2.3,-.04),P(2.3,-.04),P(0,.44)],.5*u,TEE);line([P(-2.7,-.06),P(0,.46),P(2.7,-.06)],1.1*u,SUIT2);}}
   const high=D.hand[0][1]<D.head[1]-hr*.5;if(!high)arm(0);
   /* head, hair, face */
   ctx.fillStyle=WS.NIGHT;ctx.beginPath();ctx.arc(D.head[0],D.head[1],hr,0,7);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=lw;ctx.stroke();
   ctx.save();ctx.translate(D.head[0],D.head[1]);ctx.rotate(D.faceRot);
-  if(she){/* her hair: the rig's side sweep; blonde and longer once she is dressed up */
-    ctx.save();ctx.scale(u*D.faceSX,u);ctx.strokeStyle=fm?BLONDE:ink;ctx.lineWidth=fm?3:2.2;ctx.beginPath();ctx.moveTo(-4,-12);ctx.quadraticCurveTo(-16,-10,-14,6);ctx.moveTo(2,-12);ctx.quadraticCurveTo(-12,-14,-20,0);ctx.moveTo(-11,-2);ctx.quadraticCurveTo(-22,8,-16,22);
-    if(fm){ctx.moveTo(-14,4);ctx.quadraticCurveTo(-25,18,-18,34);ctx.moveTo(-17,10);ctx.quadraticCurveTo(-27,26,-22,40);}ctx.stroke();ctx.restore();}
-  else if(fm){/* his hair, swept back */ctx.save();ctx.scale(D.faceSX<0?-1:1,1);ctx.fillStyle=HAIRJ;ctx.beginPath();ctx.arc(0,0,hr+.9*u,PI*1.02,PI*1.74);ctx.quadraticCurveTo(0,-hr*.62,Math.cos(PI*1.02)*(hr+.9*u),Math.sin(PI*1.02)*(hr+.9*u));ctx.fill();ctx.restore();}
+  if(she){/* her hair: the rig's side sweep; blonde and longer once she is in her party clothes */
+    ctx.save();ctx.scale(u*D.faceSX,u);ctx.strokeStyle=pt?BLONDE:ink;ctx.lineWidth=pt?3:2.2;ctx.beginPath();ctx.moveTo(-4,-12);ctx.quadraticCurveTo(-16,-10,-14,6);ctx.moveTo(2,-12);ctx.quadraticCurveTo(-12,-14,-20,0);ctx.moveTo(-11,-2);ctx.quadraticCurveTo(-22,8,-16,22);
+    if(pt){ctx.moveTo(-14,4);ctx.quadraticCurveTo(-25,18,-18,34);ctx.moveTo(-17,10);ctx.quadraticCurveTo(-27,26,-22,40);}ctx.stroke();ctx.restore();}
   ctx.scale(u*D.faceSX,u);ctx.lineWidth=2.2;ctx.strokeStyle=ink;ctx.fillStyle=ink;
   ctx.beginPath();ctx.arc(2,-3.5,1.7,0,7);ctx.arc(8,-3.5,1.7,0,7);ctx.fill();
   ctx.beginPath();ctx.arc(5,she?2.8:3.8,she?5:4,0,PI);ctx.stroke();ctx.restore();
-  /* the Santa hat goes with the pajamas */
-  if(pj){const up=[Math.sin(D.faceRot),-Math.cos(D.faceRot)],pr=[-up[1],up[0]],B=[D.head[0]+up[0]*hr*.8,D.head[1]+up[1]*hr*.8],ha=D.faceRot+D.hatA,tip=[B[0]+Math.sin(ha)*D.hatL,B[1]-Math.cos(ha)*D.hatL],e0=[B[0]-pr[0]*hr*1.02,B[1]-pr[1]*hr*1.02],e1=[B[0]+pr[0]*hr*1.02,B[1]+pr[1]*hr*1.02];
+  /* the Santa hat goes on with the pajamas and stays on */
+  if(pj||pt){const up=[Math.sin(D.faceRot),-Math.cos(D.faceRot)],pr=[-up[1],up[0]],B=[D.head[0]+up[0]*hr*.8,D.head[1]+up[1]*hr*.8],ha=D.faceRot+D.hatA,tip=[B[0]+Math.sin(ha)*D.hatL,B[1]-Math.cos(ha)*D.hatL],e0=[B[0]-pr[0]*hr*1.02,B[1]-pr[1]*hr*1.02],e1=[B[0]+pr[0]*hr*1.02,B[1]+pr[1]*hr*1.02];
     poly([e0,tip,e1],lw,PJ);line([e0,e1],hr*.5,'#fff');dot(tip,hr*.3,'#fff');}
   if(high)arm(0); /* an arm raised over the head goes in front of it */
   ctx.restore();}
-/* a tree behind the dancers, as in the photo; treeStar is the star on its top */
+/* a tree behind the dancers; treeStar is the star on its top */
 function treeStar(W,H){return [W*.8,H*.3];}
 function drawTree(ctx,t,W,H){const x=W*.8,b=H*.9,h=H*.6,w=W*.4;ctx.save();ctx.globalAlpha=.5;ctx.fillStyle='#5a3a1e';ctx.fillRect(x-w*.05,b-h*.1,w*.1,h*.1);
   ctx.fillStyle='#1f6a45';for(const [a,c,f] of [[0,.42,.5],[.2,.68,.76],[.42,.92,1]]){ctx.beginPath();ctx.moveTo(x,b-h+a*h);ctx.lineTo(x-w/2*f,b-h+c*h);ctx.lineTo(x+w/2*f,b-h+c*h);ctx.closePath();ctx.fill();}
   const cols=['#ffd93b','#ff4d5e','#4da3ff','#fff4cf','#ff9a3c'];for(let i=0;i<11;i++){const v=.22+.66*((i*.37)%1),hw=w/2*(.12+.8*v)*.8,px=x+hw*(((i*.61)%1)*2-1),py=b-h+v*h,k=.5+.5*Math.sin(t*2.1+i*1.7);ctx.globalAlpha=.35+.5*k;ctx.fillStyle=cols[i%5];ctx.beginPath();ctx.arc(px,py,2.4,0,7);ctx.fill();}
   ctx.globalAlpha=.8;ctx.fillStyle=WS.GOLD2;ctx.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,r=i%2?3:7;ctx.lineTo(x+Math.cos(a)*r,b-h+Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.restore();}
-WS.Dressed={photoRect,dressOf,drawDressed,drawTree,treeStar};
+WS.Dressed={dressOf,drawDressed,drawTree,treeStar};
 /* ---------- music box: Carol of the Bells (Leontovych, 1914; public domain), a few bars as a stand-in soundtrack ---------- */
 const NOTE=n=>440*Math.pow(2,(n-69)/12);
-const Music=WS.Music={timer:null,
-  play(){this.stop();if(!soundOn())return;const c=sound.ctx();if(!c)return;const beat=.4;const seq=[];
+const Music=WS.Music={timer:null,bus:null,
+  play(){this.stop();if(!soundOn())return;const c=sound.ctx();if(!c)return;const bus=this.bus=c.createGain();bus.connect(c.destination);const beat=.4;const seq=[];
     const ost=[[70,1],[69,.5],[70,.5],[67,1]]; /* Bb A Bb G */
     let tt=0;for(let bar=0;bar<18;bar++){let b=0;for(const [n,d] of ost){seq.push([n,tt+b*beat,.08]);b+=d;}
       if(bar>=2){const hi=bar<6?[[77,1],[76,.5],[77,.5],[74,1]]:[[79,1],[77,.5],[79,.5],[75,1]];let bb=0;for(const [n,d] of hi){seq.push([n,tt+bb*beat,.07]);bb+=d;}}
       if(bar>=6){seq.push([55,tt,.06]);seq.push([58,tt+1.5*beat,.05]);}
       tt+=3*beat;}
-    const t0=c.currentTime+.05;for(const [n,at,g] of seq)sound.box(NOTE(n),at+.05,1.4,g);this.endsAt=performance.now()+tt*1000+800;},
-  stop(){/* notes are scheduled once; nothing to cancel but the next loop */if(this.timer){clearTimeout(this.timer);this.timer=null;}}};
+    const t0=c.currentTime+.05;for(const [n,at,g] of seq)sound.box(NOTE(n),at+.05,1.4,g,bus);this.endsAt=performance.now()+tt*1000+800;},
+  /* the notes are scheduled once, into their own gain: fading or stopping turns that down */
+  fade(sec){const b=this.bus;if(b&&AC){try{b.gain.setTargetAtTime(.0001,AC.currentTime,(sec||1)/4);}catch(e){}}},
+  stop(){if(this.timer){clearTimeout(this.timer);this.timer=null;}const b=this.bus;if(b){this.bus=null;try{b.gain.setTargetAtTime(.0001,AC.currentTime,.03);}catch(e){}setTimeout(()=>{try{b.disconnect();}catch(e){}},500);}}};
 /* ---------- Stage ---------- */
 /* el: the stage box. The canvas fills it at a capped pixel ratio. Pointer events come through on(type, fn) with
    {x,y,id,type,dx,dy,speed} in CSS px of the canvas; pointers are captured so a drag that leaves the box still ends. */
@@ -254,21 +258,23 @@ WS.Ladder=function(stage,difficulty,h){const mult={gentle:.8,medium:1,coy:1.3}[d
    (seconds into the loop) so the first dance frame matches the pose it left; the dance runs with sound and ends in the
    card photo and Merry Christmas; then a quiet replay. Returns {stop()}. The caller's own loops should already be stopped. */
 /* spare canvases for the card ending, kept between plays so that a replay does not make new ones */
-const CARD={LY:{},SP:{},scratch:document.createElement('canvas'),pcv:null,GLY:null};
+const CARD={LY:{},SP:{},scratch:document.createElement('canvas'),GLY:null};
 WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=performance.now();const matchT=o.matchT||0;
   const vid=Dancers.hasVideo()?Dancers.video():null;let vidOk=false;
   const scratch=CARD.scratch;
   const FADE=1.4,DANCE=vid?Math.max(6,Math.min(16,vid.duration||10)):LOOP,WRITE=3.2;
-  /* ---- the card ending (when there is no video) ----
+  /* ---- the card ending (when there is no stand-in dance video) ----
      Bare stick figures dance. The star on the tree sends each of them a trail of sparkles and their pajamas bloom on them.
-     They dance; he gives her a twirl, a ribbon of sparkles winds down round them and the pajamas turn to black, dressed up;
-     the turn quickens, they lift, and they burst into a firework. A wave of light rolls out from the burst and leaves the
-     card photo behind it; glitter falls; Merry Christmas drops in. Nothing is cut out and nothing is wiped: every change
-     is a soft bloom. If the photo has not arrived in time, the old ending plays. */
-  const photo=vid?null:WS.cardPhoto();let photoGo=false,plainEnd=false,P0=null,B0=null,pcv=CARD.pcv,lastT=0,fdt=0,glitAcc=0,textKey='',ema=.016,q=1; /* q: fewer sparkles when frames come slowly */
-  const BARE=1.5,TRAIL=.8,BLOOM=1.7,FIN=7.4,PREP=.8,SPIN=2.6,TB=FIN+PREP+SPIN,LIGHT=1.9,TXT=2.3;
-  const GOLD='255,224,150',PALE='255,246,214',ICE='206,228,255',RED='255,96,110',GREEN='120,232,160';
-  const HALO={bare:[255,255,255,.28,9],pj:[255,255,255,.28,9],formal:[214,228,255,.7,11]};
+     They dance; he gives her a twirl, two ribbons of sparkles wind down round them and the pajamas turn to their party
+     clothes; the turn quickens, they lift, and they burst into a firework. A wave of light rolls out from the burst and
+     leaves the card video behind it, already playing: the empty room, then the two of them dancing in. Glitter falls.
+     When the room is empty again, Merry Christmas drops in. Nothing is cut out and nothing is wiped: every change is a
+     soft bloom. The video starts unseen VLEAD seconds before the burst, so its music comes in under the twirl (the music
+     box fades) and he walks in just as the light clears. If the video cannot play, the firework leaves the night sky. */
+  const cv=vid?null:WS.cardVideo(),V=cv&&cv.v;let tB=null,useVid=false,vStarted=false,vFail=false,needTap=false,tText=null,P0=null,B0=null,lastT=0,fdt=0,glitAcc=0,textKey='',ema=.016,q=1; /* q: fewer sparkles when frames come slowly */
+  const BARE=1.5,TRAIL=.8,BLOOM=1.7,FIN=7.4,PREP=.8,SPIN=2.6,TB=FIN+PREP+SPIN,LIGHT=1.9,TXT=2.3,VLEAD=4,VTEXT=18.9,WAIT=4;
+  const GOLD='255,224,150',PALE='255,246,214',MINT='176,240,216',RED='255,96,110',GREEN='120,232,160';
+  const HALO={bare:[255,255,255,.28,9],pj:[255,255,255,.28,9],party:[255,238,204,.5,10]};
   const done={};function once(k){if(done[k])return false;done[k]=1;return true;}
   const bump=x=>x<=0||x>=1?0:Math.sin(PI*x),rnd=i=>{const v=Math.sin(i*12.9898+4.137)*43758.5453;return v-Math.floor(v);};
   function chime(notes,gap,g){if(vid)return;notes.forEach((n,i)=>sound.box(NOTE(n),i*gap,.9,g||.045));}
@@ -344,23 +350,29 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
     if(gl&&gl.length){ctx.save();ctx.globalCompositeOperation='lighter';const s=spr('star',st.rgb);for(const [x,y,a,u] of gl){const g=(1.8+3*a)*u;ctx.globalAlpha=a;ctx.drawImage(s,x-g,y-g,2*g,2*g);}ctx.restore();}
     return gl;}
   /* ---- the stage ---- */
-  function photoCanvas(W,H,R){const cw=stage.canvas.width,ch=stage.canvas.height;if(pcv&&pcv.width===cw&&pcv.height===ch)return pcv;pcv=CARD.pcv=pcv||document.createElement('canvas');pcv.width=cw;pcv.height=ch;const c=pcv.getContext('2d'),img=photo.img;c.setTransform(stage.dpr,0,0,stage.dpr,0,0);
-    if(R.w<W-1){const sc=Math.max(W/img.naturalWidth,H/img.naturalHeight)*1.15,w=img.naturalWidth*sc,h=img.naturalHeight*sc;c.drawImage(img,(W-w)/2,(H-h)/2,w,h);c.fillStyle='rgba(14,17,48,.72)';c.fillRect(0,0,W,H);} /* a wide stage: the photo itself, dimmed, fills the sides */
-    c.drawImage(img,R.x,R.y,R.w,R.h);return pcv;}
+  /* the card itself: the video, covering the stage (on a wide stage most of its height, with the video itself, dimmed, at the
+     sides); the night sky if there is no video to show */
+  function drawCard(c,W,H,td){if(!(useVid&&V.readyState>=2&&V.videoWidth)){scene(c,matchT+td,W,H,td);return;}const vw=V.videoWidth,vh=V.videoHeight,K=.72;let sc=Math.max(W/vw,H/vh);
+    if(H/(vh*sc)<K){const s2=sc*1.08;c.drawImage(V,(W-vw*s2)/2,(H-vh*s2)*.42,vw*s2,vh*s2);c.fillStyle='rgba(14,17,48,.72)';c.fillRect(0,0,W,H);sc=H/(K*vh);}
+    const w=vw*sc,h=vh*sc;c.drawImage(V,(W-w)/2,(H-h)*.42,w,h);}
+  /* start the video, with its sound if the browser allows that here; if not, without, and a button offers the sound */
+  function startCard(){cv.live=true;const snd=soundOn();try{V.pause();V.currentTime=0;}catch(e){}V.muted=!snd;let p;try{p=V.play();}catch(e){vFail=true;return;}
+    const ok=()=>{if(!dead&&!V.muted)Music.fade(1.6);};
+    if(p&&p.then)p.then(ok,()=>{if(dead)return;V.muted=true;let p2;try{p2=V.play();}catch(e){vFail=true;return;}if(p2&&p2.then)p2.then(()=>{needTap=snd;},()=>{vFail=true;});});else ok();}
+  function showCardTap(){const b=document.createElement('button');b.className='tapsound on';b.type='button';b.textContent='tap for sound';b.onclick=()=>{V.muted=false;Music.fade(.5);b.remove();};stage.el.appendChild(b);stage.after(12000,()=>b.remove());}
   function scene(ctx,tt,W,H,td){ctx.fillStyle=WS.NIGHT;ctx.fillRect(0,0,W,H);Dancers.drawScene(ctx,tt,W,H);drawTree(ctx,tt,W,H);
     /* the star on the tree swells as it sends its sparkles */
-    const k=WS.reduced?0:Math.max(bump((td-BARE+.4)/.9),photoGo?bump((td-FIN+.3)/.9):0);if(k>0){const s=treeStar(W,H),g=9+30*k;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=k;ctx.drawImage(spr('star',PALE),s[0]-g,s[1]-g,2*g,2*g);ctx.restore();}}
+    const k=WS.reduced?0:Math.max(bump((td-BARE+.4)/.9),bump((td-FIN+.3)/.9));if(k>0){const s=treeStar(W,H),g=9+30*k;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=k;ctx.drawImage(spr('star',PALE),s[0]-g,s[1]-g,2*g,2*g);ctx.restore();}}
   /* ---- the twirl ---- */
   const LIFT={j:J({x:-24,lean:.16,head:-.1,ua:[2.51,-.5],fa:[2.51,-.9],th:[.1,-.15],sh:[.1,-.1]})},TURN={b:Bp({x:14,lean:0,head:0,ua:[2.9,-.55],fa:[3.2,-.85],th:[.2,-.2],sh:[0,0]})};
   const spinOf=s=>3*(.3*s+.7*s*s*s); /* three turns, quickening */
   /* from wherever the dance is, his arm goes up with her hand in it, and she turns under it */
-  function twirlPose(tf){if(!P0)P0=poseAt(matchT+FIN);const a=ease(clamp(tf/PREP,0,1)),s=clamp((tf-PREP)/SPIN,0,1),L=a<1?poseAt(matchT+FIN+tf):P0;
-    const j=mixPose(L.john,LIFT.j,a),b=mixPose(L.brandi,Object.assign({},TURN.b,{spin:Math.round(P0.brandi.spin||0)}),a);b.spin+=spinOf(s);j.lean+=.03*Math.sin(s*2*PI);return {john:j,brandi:b,a,s};}
+  function twirlPose(tf){if(!P0)P0=poseAt(matchT+FIN);const a=ease(clamp(tf/PREP,0,1)),sr=(tf-PREP)/SPIN,s=clamp(sr,0,1),L=a<1?poseAt(matchT+FIN+tf):P0;
+    const j=mixPose(L.john,LIFT.j,a),b=mixPose(L.brandi,Object.assign({},TURN.b,{spin:Math.round(P0.brandi.spin||0)}),a);b.spin+=spinOf(s)+(sr>1?7.2*(sr-1):0);j.lean+=.03*Math.sin(s*2*PI); /* past the end she keeps turning at the speed she reached, while the video is awaited */return {john:j,brandi:b,a,s};}
   /* her raised hand is in his: it stays put while she turns */
   function joinHands(F,a){const h=F.john.hand[0],b=F.brandi,q=[lerp(b.hand[0][0],h[0],a),lerp(b.hand[0][1],h[1],a)],m=[(b.sh[0][0]+q[0])/2,(b.sh[0][1]+q[1])/2];b.elbow[0]=[lerp(b.elbow[0][0],m[0],a),lerp(b.elbow[0][1],m[1],a)];b.hand[0]=q;return F;}
-  /* where the rig stands: in the middle; during the twirl it drifts to where the two of them stand in the photo, and lifts */
-  function rigX(W,H,tf){const f=frameToCanvas(W,H*.84,10),X={sc:f.sc,ox:f.ox,oy:H*.08+f.oy};if(tf>0&&photoGo){const R=photoRect(W,H,photo.img),e=ease(clamp(tf/(PREP+SPIN*.75),0,1)),e2=ease(clamp((tf-PREP-SPIN*.35)/(SPIN*.65),0,1));
-      X.ox+=e*clamp(R.x+COUPLE[0]*R.w-W/2,-W*.24,W*.24);X.oy+=e2*clamp(R.y+COUPLE[1]*R.h-(X.oy-21*f.sc),-H*.1,H*.1);}return X;}
+  /* where the rig stands: in the middle; as the turn quickens it lifts a little */
+  function rigX(W,H,tf){const f=frameToCanvas(W,H*.84,10),X={sc:f.sc,ox:f.ox,oy:H*.08+f.oy};if(tf>0)X.oy-=H*.035*ease(clamp((tf-PREP-SPIN*.35)/(SPIN*.65),0,1));return X;}
   /* where they are at the end of the twirl (used if the burst is reached without the twirl having been drawn) */
   function twirlEnd(W,H){const P=twirlPose(PREP+SPIN),X=rigX(W,H,PREP+SPIN),F=joinHands({john:dressOf(P.john,'john',X),brandi:dressOf(P.brandi,'brandi',X)},1);return {x:(F.john.hip[0]+F.brandi.hip[0])/2,y:(F.john.neck[1]+F.john.hip[1])/2,F,order:['brandi','john']};}
   /* how far to slide the rig so that a wide step (the dip) stays on the stage; it eases in, so nothing jumps */
@@ -368,16 +380,16 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
     const z=18,soft=o=>o<=0?0:o>=2*z?o-z:o*o/(4*z),R=soft(x1-(W-4-z)),L=soft((4+z)-x0);return R>0&&L>0?(L-R)/2:L-R;}
   const chest=D=>[(D.neck[0]+D.hip[0])/2,D.neck[1]*.65+D.hip[1]*.35];
   /* one frame of the rig: the scene, the dancers in whatever they are wearing just now, and the sparkles */
-  function rig(ctx,td,W,H){const tt=matchT+td,tf=td-FIN,fin=photoGo&&tf>=0,tw=fin&&!WS.reduced,fx=!WS.reduced;scene(ctx,tt,W,H,td);
+  function rig(ctx,td,W,H){const tt=matchT+td,tf=td-FIN,fin=tf>=0,tw=fin&&!WS.reduced,fx=!WS.reduced;scene(ctx,tt,W,H,td);
     const P=tw?twirlPose(tf):poseAt(tt),X=rigX(W,H,tw?tf:0);let F={john:dressOf(P.john,'john',X),brandi:dressOf(P.brandi,'brandi',X)};
     {const sh=keepIn(F,W);if(sh){X.ox+=sh;F={john:dressOf(P.john,'john',X),brandi:dressOf(P.brandi,'brandi',X)};}}if(tw)joinHands(F,P.a);
     const order=Math.cos((P.brandi.spin||0)*2*PI)<0?['john','brandi']:['brandi','john'],u=F.john.unit,sT=treeStar(W,H);let st,charge=0;
-    if(fin){/* pajamas to black: the bloom opens at their joined hands and runs down them */
-      const hands=F.john.hand[0],p=tw?clamp((tf-PREP-.2)/(SPIN*.58),0,1):clamp(tf/.9,0,1);st={from:'pj',to:'formal',p:{john:p,brandi:p},org:{john:hands,brandi:hands},dmax:140,rgb:ICE,key:'f'};
-      if(tw){comet(ctx,sT,hands,(tf-.05)/(PREP+.15),ICE,110);if(p>0&&once('f-hit')){puff(hands[0],hands[1],18,ICE,150);chime([82,86,89,94,98],.06);}
+    if(fin){/* pajamas to party clothes: the bloom opens at their joined hands and runs down them */
+      const hands=F.john.hand[0],p=tw?clamp((tf-PREP-.2)/(SPIN*.58),0,1):clamp(tf/.9,0,1);st={from:'pj',to:'party',p:{john:p,brandi:p},org:{john:hands,brandi:hands},dmax:140,rgb:MINT,key:'f'};
+      if(tw){comet(ctx,sT,hands,(tf-.05)/(PREP+.15),MINT,110);if(p>0&&once('f-hit')){puff(hands[0],hands[1],18,MINT,150);chime([82,86,89,94,98],.06);}
         const cx=(F.john.hip[0]+F.brandi.hip[0])/2,fy=Math.max(F.john.foot[0][1],F.john.foot[1][1]);
         if(p>0&&p<1)for(const k of [0,1]){const th=p*2*PI*2.6+k*PI,y=lerp(hands[1]-4*u,fy+2*u,p),x=cx+Math.cos(th)*40*u,n=Math.ceil(fdt*80*q);
-          for(let i=0;i<n;i++)emit({x:x+(Math.random()-.5)*8,y:y+(Math.random()-.5)*8,vx:-Math.sin(th)*24+(Math.random()-.5)*16,vy:8+Math.random()*22,g:20,drag:1.4,life:.55+Math.random()*.55,size:1.3+Math.random()*1.7,rgb:Math.random()<.55?ICE:PALE,back:Math.sin(th)<0});
+          for(let i=0;i<n;i++)emit({x:x+(Math.random()-.5)*8,y:y+(Math.random()-.5)*8,vx:-Math.sin(th)*24+(Math.random()-.5)*16,vy:8+Math.random()*22,g:20,drag:1.4,life:.55+Math.random()*.55,size:1.3+Math.random()*1.7,rgb:Math.random()<.6?(k?GREEN:RED):PALE,back:Math.sin(th)<0});
           emit({kind:'glow',x,y,life:.12,size:3.4,rgb:PALE,back:Math.sin(th)<0});}
         /* the turn quickens: sparkles are drawn in round them and they begin to glow */
         charge=clamp((P.s-.6)/.4,0,1);st.boost=charge;const c=[cx,(F.john.neck[1]+F.john.hip[1])/2];B0={x:c[0],y:c[1],F,order};
@@ -409,35 +421,39 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
     if(!all){letters(ctx,ta);return;}
     /* once it has settled, it is drawn once and kept */
     const key=stage.canvas.width+'x'+stage.canvas.height;if(textKey!==key){textKey=key;letters(layer('T',fullRect()),99);}ctx.drawImage(LY.T,0,0,W,H);showReplay();}
-  function burstFrame(ctx,td,tb,W,H){const tt=matchT+td,R=photoRect(W,H,photo.img),pc=photoCanvas(W,H,R),c=B0||(B0=twirlEnd(W,H)),u=c.F.john.unit,Rm=Math.hypot(Math.max(c.x,W-c.x),Math.max(c.y,H-c.y))+40;
+  /* when the words come: over the video, once the room is empty again (or the video has ended or stuck); else soon after the burst */
+  function textTime(td,tb){if(tText==null&&(useVid?(V.ended||V.currentTime>=VTEXT||tb>(V.duration||22)-VLEAD+4):tb>=TXT))tText=td;return tText==null?-1:td-tText;}
+  function burstFrame(ctx,td,tb,W,H){const tt=matchT+td,c=B0||(B0=twirlEnd(W,H)),u=c.F.john.unit,Rm=Math.hypot(Math.max(c.x,W-c.x),Math.max(c.y,H-c.y))+40;
     if(once('boom')){burst(c.x,c.y,170,Rm*1.9,2,[GOLD,GOLD,GOLD,PALE,PALE,RED,GREEN],2.1,2.3,.55);
-      for(const n of ['john','brandi'])for(const a of anchors(c.F[n])){const dx=a[0]-c.x,dy=a[1]-c.y,L=Math.hypot(dx,dy)||1,v=90+190*Math.random();emit({x:a[0],y:a[1],vx:dx/L*v+(Math.random()-.5)*60,vy:dy/L*v+(Math.random()-.5)*60,g:50,drag:2.3,life:.9+Math.random()*.8,size:1.6+Math.random()*2,rgb:Math.random()<.5?ICE:PALE});}
+      for(const n of ['john','brandi'])for(const a of anchors(c.F[n])){const dx=a[0]-c.x,dy=a[1]-c.y,L=Math.hypot(dx,dy)||1,v=90+190*Math.random();emit({x:a[0],y:a[1],vx:dx/L*v+(Math.random()-.5)*60,vy:dy/L*v+(Math.random()-.5)*60,g:50,drag:2.3,life:.9+Math.random()*.8,size:1.6+Math.random()*2,rgb:Math.random()<.5?MINT:PALE});}
       if(!vid){sound.tone(82,0,.7,'sine',.2);chime([70,74,77,82,86,89,94],.035,.06);}}
     if(tb>.36&&once('b1'))burst(W*.78,H*.2,64,300,2.4,[RED,RED,GOLD,PALE],1.4,1.9,.5);
     if(tb>.64&&once('b2'))burst(W*.2,H*.17,64,290,2.4,[GREEN,GREEN,PALE,GOLD],1.4,1.9,.5);
-    if(tb>.98&&once('b3'))burst(W*.52,H*.1,56,260,2.4,[GOLD,PALE,ICE],1.3,1.8,.5);
+    if(tb>.98&&once('b3'))burst(W*.52,H*.1,56,260,2.4,[GOLD,PALE,MINT],1.3,1.8,.5);
     /* glitter from above: thick at first, then a few flecks for as long as the card is up */
-    glitAcc+=fdt*q*(tb<.5?0:tb<3.8?74*(1-(tb-.5)/3.3*.86):5);while(glitAcc>=1){glitAcc--;const k=Math.random();glit(Math.random()*W,-8-Math.random()*30,k<.55?GOLD:k<.8?PALE:k<.9?RED:GREEN,1);}
+    const ta=textTime(td,tb);if(needTap&&tb>.9&&once('tap'))showCardTap();
+    glitAcc+=fdt*q*(tb<.5?0:tb<3.8?74*(1-(tb-.5)/3.3*.86):!useVid?5:ta<=0?0:ta<3?44*(1-ta/3*.9):4); /* over the video: a fall at the burst, and another with the words */while(glitAcc>=1){glitAcc--;const k=Math.random();glit(Math.random()*W,-8-Math.random()*30,k<.55?GOLD:k<.8?PALE:k<.9?RED:GREEN,1);}
     if(tb<LIGHT){const rw=Rm*1.6*(1-Math.exp(-2.3*tb))/(1-Math.exp(-2.3*LIGHT)),f=clamp(rw*.62,40,Rm*.5);let g;
-      if(rw-f>=Rm)ctx.drawImage(pc,0,0,W,H); /* the wave has passed the corners: the photo is all there */
+      if(rw-f>=Rm)drawCard(ctx,W,H,td); /* the wave has passed the corners: the card is all there */
       else{scene(ctx,tt,W,H,td);
-      if(tb<.2)figs(ctx,c.F,c.order,{from:'formal',to:'formal',p:{john:1,brandi:1},boost:1},tt,W,H,1-tb/.2,1+.3*tb/.2,c.x,c.y);
-      /* the photo, left behind by a wave of light that rolls out from the burst */
-      const px=layer('P',fullRect());px.drawImage(pc,0,0,W,H);px.globalCompositeOperation='destination-in';
+      if(tb<.2)figs(ctx,c.F,c.order,{from:'party',to:'party',p:{john:1,brandi:1},boost:1},tt,W,H,1-tb/.2,1+.3*tb/.2,c.x,c.y);
+      /* the card, left behind by a wave of light that rolls out from the burst */
+      const px=layer('P',fullRect());drawCard(px,W,H,td);px.globalCompositeOperation='destination-in';
       g=px.createRadialGradient(c.x,c.y,Math.max(0,rw-f),c.x,c.y,Math.max(1,rw));for(const [s,a] of [[0,1],[.25,.86],[.5,.5],[.75,.14],[1,0]])g.addColorStop(s,'rgba(0,0,0,'+a+')');px.fillStyle=g;px.fillRect(0,0,W,H);ctx.drawImage(LY.P,0,0,W,H);}
       ctx.save();ctx.globalCompositeOperation='lighter';
       const I=tb<.06?.5+.5*tb/.06:Math.exp(-(tb-.06)*2.7),rf=80*u+Rm*1.15*(1-Math.exp(-5.5*tb));g=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,rf);g.addColorStop(0,'rgba(255,251,238,'+I+')');g.addColorStop(.22,'rgba(255,238,190,'+(.74*I)+')');g.addColorStop(.5,'rgba(255,222,150,'+(.32*I)+')');g.addColorStop(.78,'rgba(255,206,120,'+(.08*I)+')');g.addColorStop(1,'rgba(255,196,90,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
       const I2=.42*Math.exp(-1.5*tb)*Math.min(1,tb*8);g=ctx.createRadialGradient(c.x,c.y,Math.max(0,rw-f*1.1),c.x,c.y,rw+12);g.addColorStop(0,'rgba(255,236,190,0)');g.addColorStop(.55,'rgba(255,236,190,'+I2+')');g.addColorStop(1,'rgba(255,236,190,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore();}
-    else ctx.drawImage(pc,0,0,W,H);
+    else drawCard(ctx,W,H,td);
     drawFx(ctx,true);drawFx(ctx,false);
-    cardText(ctx,W,H,tb-TXT,false);}
-  /* with reduced motion: no trails, twirl or firework; the clothes and the photo fade in */
-  function reducedEnd(ctx,td,W,H){const R=photoRect(W,H,photo.img),pc=photoCanvas(W,H,R),a=clamp((td-FIN-1.4)/1.2,0,1);if(a<1)rig(ctx,td,W,H);if(a>0){ctx.globalAlpha=a;ctx.drawImage(pc,0,0,W,H);ctx.globalAlpha=1;}cardText(ctx,W,H,td-FIN-2.8,true);}
+    cardText(ctx,W,H,ta,false);}
+  /* with reduced motion: no trails, twirl or firework; the clothes and the card fade in */
+  function reducedEnd(ctx,td,W,H){const tb=tB==null?-1:td-tB,a=clamp(tb/1.2,0,1);if(a<1)rig(ctx,td,W,H);if(a>0){ctx.globalAlpha=a;drawCard(ctx,W,H,td);ctx.globalAlpha=1;}
+    if(tb>=0){if(needTap&&tb>.9&&once('tap'))showCardTap();cardText(ctx,W,H,textTime(td,tb),true);}}
   function startVideo(){if(!vid)return;vid.loop=true;vid.muted=false;if(!o.keepPlaying)vid.currentTime=0; /* keepPlaying: the toy was already showing this playback; do not rewind */const p=vid.play();if(p&&p.then)p.then(()=>{vidOk=true;},()=>{vid.muted=true;vid.play().then(()=>{vidOk=true;showTap();}).catch(()=>{});});}
   function showTap(){const b=document.createElement('button');b.className='tapsound on';b.type='button';b.textContent='tap for sound';b.onclick=()=>{vid.muted=false;b.remove();};stage.el.appendChild(b);stage.after(12000,()=>b.remove());}
   let musicStarted=false;
   function dance(ctx,t,W,H){if(vid&&vidOk&&vid.readyState>=2){const vw=vid.videoWidth,vh=vid.videoHeight,s=Math.max(W/vw,H/vh),dw=vw*s,dh=vh*s;ctx.fillStyle=WS.NIGHT;ctx.fillRect(0,0,W,H);ctx.drawImage(vid,(W-dw)/2,(H-dh)/2,dw,dh);}else rig(ctx,t,W,H);}
-  /* the handwritten Merry Christmas, for the video and for when the photo has not arrived */
+  /* the handwritten Merry Christmas, for the stand-in dance video */
   function script(ctx,W,H,u,u2,yf){ctx.save();const {size,tw}=cardFont(ctx,W),y=H*(yf||.5),x0=W/2-tw/2;
     /* the thread writes left to right: reveal through a moving mask, a bright bead at the pen */
     ctx.save();ctx.beginPath();ctx.rect(0,y-size,x0+tw*u+size*.1,size*2);ctx.clip();ctx.shadowColor='rgba(255,207,92,.7)';ctx.shadowBlur=22;ctx.fillStyle=WS.GOLD;ctx.fillText(text,W/2,y);ctx.restore();
@@ -449,20 +465,23 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
   const loop=stage.loop(()=>{const t=(performance.now()-T0)/1000,W=stage.W,H=stage.H;ema=lerp(ema,clamp(t-lastT,.004,.2),.1);q=clamp(.024/ema,.35,1);fdt=clamp(t-lastT,0,.05);lastT=t;
     /* the clock of the dance: it starts from rest as the toy's picture fades, so the first frame matches the pose the toy left */
     const td=vid?Math.max(0,t-FADE):t<FADE?t*t/(2*FADE):t-FADE/2;
-    if(!vid){if(photo&&!photoGo&&!plainEnd&&td>=FIN){if(photo.ok)photoGo=true;else plainEnd=true;}stepFx(fdt,H);if(!musicStarted&&t>.3){musicStarted=true;Music.play();}}
+    if(!vid){stepFx(fdt,H);if(!musicStarted&&t>.3){musicStarted=true;Music.play();}
+      if(!vStarted&&td>=TB-VLEAD){vStarted=true;startCard();}
+      /* the burst waits (she keeps turning) until the video has a picture, but not for long */
+      if(tB==null&&td>=TB){const ready=!vFail&&!V.error&&V.readyState>=2&&!V.paused&&V.currentTime>0;if(ready||vFail||V.error||td>=TB+WAIT){tB=td;useVid=ready;}}}
     if(t<FADE){/* crossfade: the toy's picture under, the dance over */const u=ease(t/FADE);if(t<.02&&vid)startVideo();
       if(scratch.width!==stage.canvas.width||scratch.height!==stage.canvas.height){scratch.width=stage.canvas.width;scratch.height=stage.canvas.height;}const sx=scratch.getContext('2d');sx.setTransform(stage.dpr,0,0,stage.dpr,0,0);dance(sx,vid?t:td,W,H);
       ctx.fillStyle=WS.NIGHT;ctx.fillRect(0,0,W,H);if(o.finalFrame){ctx.globalAlpha=1-u;o.finalFrame(ctx,W,H,u);}ctx.globalAlpha=u;ctx.drawImage(scratch,0,0,W,H);ctx.globalAlpha=1;}
     else if(vid){dance(ctx,td,W,H);written(ctx,td,W,H);}
-    else if(photoGo&&WS.reduced)reducedEnd(ctx,td,W,H);
-    else if(photoGo&&td>=TB)burstFrame(ctx,td,td-TB,W,H);
-    else{rig(ctx,td,W,H);if(plainEnd)written(ctx,td,W,H);}
+    else if(WS.reduced)reducedEnd(ctx,td,W,H);
+    else if(tB!=null)burstFrame(ctx,td,td-tB,W,H);
+    else rig(ctx,td,W,H);
   });
   if(o.onSolved)o.onSolved();
-  return {stop(){if(dead)return;dead=true;loop.stop();if(vid){try{vid.pause();}catch(e){}}Music.stop();if(replayBtn)replayBtn.remove();for(const b of stage.el.querySelectorAll('.tapsound'))b.remove();}};}};
+  return {stop(){if(dead)return;dead=true;loop.stop();if(vid){try{vid.pause();}catch(e){}}if(cv){cv.live=false;try{V.pause();}catch(e){}}Music.stop();if(replayBtn)replayBtn.remove();for(const b of stage.el.querySelectorAll('.tapsound'))b.remove();}};}};
 /* ---------- registry ---------- */
 WS.toys=[];WS.byId={};
 WS.register=function(id,mod){mod.id=id;WS.byId[id]=mod;WS.toys.push(mod);};
 WS.toast=function(msg,ms){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(WS.toast.id);WS.toast.id=setTimeout(()=>t.classList.remove('on'),ms||2600);};
-Dancers.whenProbed(()=>{});
+Dancers.whenProbed(()=>{});WS.cardVideo();
 })();
