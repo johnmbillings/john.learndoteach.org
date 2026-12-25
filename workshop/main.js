@@ -63,7 +63,7 @@ function mount(){if(inst)unmount();solvedIn=null;$('#infoBtn').classList.remove(
   try{inst=mod.mount(stage,api)||{};}catch(e){console.error(e);stage.hint('it broke; restart');inst={};}
   clearInterval(timerId);timerId=setInterval(tickTimer,500);tickTimer();}
 function unmount(){if(release){release.stop();release=null;}if(inst&&inst.destroy)try{inst.destroy();}catch(e){console.error(e);}inst=null;if(stage){stage.destroy();stage=null;}clearInterval(timerId);timerId=null;stageEl.innerHTML='';}
-function closeToy(keepOpen){unmount();$('#notes').classList.remove('on');$('#infoBtn').classList.remove('glow');if(keepOpen)return;cur=-1;document.body.classList.remove('in-demo');demo.classList.remove('vis');setTimeout(()=>{if(cur<0){demo.classList.remove('on');demo.setAttribute('aria-hidden','true');}},300);try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}paintTiles();}
+function closeToy(keepOpen){unmount();$('#notes').classList.remove('on');$('#infoBtn').classList.remove('glow');if(keepOpen)return;cur=-1;touched=false;document.body.classList.remove('in-demo');demo.classList.remove('vis');setTimeout(()=>{if(cur<0){demo.classList.remove('on');demo.setAttribute('aria-hidden','true');}},300);try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}paintTiles();}
 $('#backBtn').addEventListener('click',()=>closeToy());
 $('#prevBtn').addEventListener('click',()=>openToy((cur+META.length-1)%META.length));
 $('#nextBtn').addEventListener('click',()=>openToy((cur+1)%META.length));
@@ -81,6 +81,11 @@ function route(){const id=location.hash.replace('#','');const i=META.findIndex(m
 addEventListener('hashchange',route);
 addEventListener('load',()=>{route();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cur>=0&&inst&&inst.pause)try{inst.pause();}catch(e){}});
-window.selfUpdateHold=()=>cur>=0;
+/* A reload for a newer version waits while a toy is in play, but only once the player has touched it: a toy opened from
+   a saved copy of the page is still swapped for the new one (the address brings the same toy back). And the check for
+   a newer version runs as the page opens, not seconds later, so nobody plays an old toy through to an old ending. */
+let touched=false;addEventListener('pointerdown',()=>{if(cur>=0)touched=true;},true);
+window.selfUpdateHold=()=>cur>=0&&touched;
+addEventListener('load',()=>{try{if(window.SelfUpdate)window.SelfUpdate.check();}catch(e){}});
 window.Workshop={open:openToy,close:closeToy,get stage(){return stage;},get inst(){return inst;},META};
 })();
