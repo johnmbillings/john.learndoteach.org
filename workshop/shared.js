@@ -151,7 +151,7 @@ const Dancers=WS.Dancers={LOOP,KEYS,FRAME,LEN,poseAt,figJoints,figLines,headOf,d
    Santa hats) and their party clothes as in the card video (his red Christmas suit, her teal onesie, the hats stay on).
    A dressed figure is plain points in canvas px. Limb 0 is the one on the partner's side. */
 const TEE='#fbfaf6',PJ='#c7233b',PJ2='#a51c31',BLONDE='#f0cf7a',SHOE='#0b0b0f',SUIT='#dc2c4a',SUIT2='#b51e39',TEAL='#46cdb9',TEAL2='#2fae9c',PINK='#ff9cbc',LEAF='#3fae6a';
-/* the card video, made once. Phones play sound only from a touch, so the first touches on the page start and stop it once. */
+/* the card video, made once. Phones play sound only from a touch, so the first touches on the page start and stop it once, muted: no sound comes from it until the release plays it. */
 WS.CARD_VIDEO='media/card/card.mp4';
 /* the card photo, loaded once; it covers the stage with FOCUS (the middle of their two faces, as fractions of the photo) kept near the middle */
 WS.CARD_PHOTO='media/card/us.jpg';const FOCUS=[.44,.36];
@@ -160,9 +160,11 @@ WS.cardPhoto=function(){if(!cardPic){const img=new Image();cardPic={img,ok:false
 let cardVid=null;
 WS.cardVideo=function(){if(cardVid)return cardVid;const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.loop=false;v.src=WS.CARD_VIDEO;
   const cv=cardVid={v,live:false,primed:false,trying:false},evs=['pointerup','touchend','click','keydown'];
-  const prime=()=>{if(cv.primed||cv.trying||cv.live)return;cv.trying=true;v.muted=!soundOn();let p;try{p=v.play();}catch(e){cv.trying=false;return;}
+  const prime=()=>{if(cv.primed||cv.trying||cv.live)return;cv.trying=true;v.muted=true;let p;try{p=v.play();}catch(e){cv.trying=false;return;}
     const end=ok=>{cv.trying=false;if(ok){cv.primed=true;for(const e of evs)document.removeEventListener(e,prime,true);if(!cv.live){v.pause();try{v.currentTime=0;}catch(e){}}}};
     if(p&&p.then)p.then(()=>end(true),()=>end(false));else end(true);};
+  /* until the release starts it, the video makes no sound and does not run: it is primed muted, and held if it ever runs on */
+  v.muted=true;v.addEventListener('timeupdate',()=>{if(!cv.live&&cv.primed&&!v.paused){v.muted=true;v.pause();}});
   for(const e of evs)document.addEventListener(e,prime,true);return cv;};
 function dressOf(p,who,X){const Jr=figJoints(p),C=q=>{const f=toFrame(p,q);return [X.ox+f[0]*X.sc,X.oy+f[1]*X.sc];};const u=X.sc*p.s,sq=p.spin?Math.cos(p.spin*2*PI):1,dx=2.5*u*p.flip*sq;
   const sh=C(Jr.sh),hip=C(Jr.hip),hr=LEN.head*u,she=who==='brandi';
@@ -490,7 +492,7 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
     else rig(ctx,td,W,H);
   });
   if(o.onSolved)o.onSolved();
-  return {stop(){if(dead)return;dead=true;loop.stop();if(vid){try{vid.pause();}catch(e){}}if(cv){cv.live=false;try{V.pause();}catch(e){}}Music.stop();if(replayBtn)replayBtn.remove();for(const b of stage.el.querySelectorAll('.tapsound'))b.remove();}};}};
+  return {stop(){if(dead)return;dead=true;loop.stop();if(vid){try{vid.pause();}catch(e){}}if(cv){cv.live=false;try{V.pause();V.muted=true;}catch(e){}}Music.stop();if(replayBtn)replayBtn.remove();for(const b of stage.el.querySelectorAll('.tapsound'))b.remove();}};}};
 /* ---------- registry ---------- */
 WS.toys=[];WS.byId={};
 WS.register=function(id,mod){mod.id=id;WS.byId[id]=mod;WS.toys.push(mod);};
