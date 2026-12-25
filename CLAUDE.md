@@ -56,6 +56,14 @@ under `playground-v1` and must never write the calendar's keys (`advent-2026` an
 the archived calendar owns them. The sealed plan (`#showlock`) stays in this page, because
 `brandi-show.html` reads it from here. The workshop stays unlinked: the B, or `#workshop`.
 
+## Christmas card
+
+`john_brandi_christmas_card_puzzle.html` is the Christmas card John and Brandi send out: the constellation
+toy from the workshop (`workshop/angle.js`, medium) on its own, with the shared ending in `workshop/shared.js`
+(the dance, the card video `media/card/card.mp4`, then the photo `media/card/us.jpg`). It has no link to the
+workshop or the Playground and must not gain one. It loads the same `workshop/shared.js?v=N` as `workshop.html`:
+bump both together. Check it with `node tools/workshop/card.mjs` (static server at the repo root on 8777).
+
 ## Archives
 
 `brandi-advent-2026.html` is the advent calendar and the Dec 22 trip to Santa Barbara as they
