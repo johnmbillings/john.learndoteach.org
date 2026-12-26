@@ -17,18 +17,24 @@
 <!-- The Christmas card: the constellation toy from the workshop (workshop/angle.js) on its own, with the shared ending
      (workshop/shared.js). Nothing here links to the workshop or to the Playground. -->
 <section class="demo on vis"><div class="stage" id="stage"></div></section>
-<script src="workshop/shared.js?v=9"></script>
+<script src="workshop/shared.js?v=10"></script>
 <script src="workshop/angle.js?v=1"></script>
 <script>
 (function(){
 'use strict';
-const el=document.getElementById('stage');let stage=null,inst=null,release=null,solved=false,touched=false;
+const el=document.getElementById('stage');let stage=null,inst=null,release=null,solved=false,touched=false,soundBtn=null;
 function mount(){el.innerHTML='';stage=WS.Stage(el);
   const api={difficulty:'medium',sound:WS.sound,hint:(t,ms)=>stage.hint(t,ms),
     /* solved: hand over to the shared ending */
-    solved(o){if(solved)return;solved=true;stage.solvedAt=performance.now();WS.sound.chime();
+    solved(o){if(solved)return;solved=true;if(soundBtn)soundBtn.remove();stage.solvedAt=performance.now();WS.sound.chime();
       const run=()=>{if(release)release.stop();release=WS.Release.play(stage,Object.assign({onReplay:run},o||{}));};run();}};
-  try{inst=WS.byId.angle.mount(stage,api)||{};}catch(e){console.error(e);inst={};}}
+  try{inst=WS.byId.angle.mount(stage,api)||{};}catch(e){console.error(e);inst={};}
+  /* sound on: a real tap, which is what a phone wants before it lets the card play its sound, and the player's say that
+     they want it (for this visit; nothing is saved). It answers with a chime and goes. */
+  const b=soundBtn=document.createElement('button');b.className='tapsound on';b.type='button';b.textContent='sound on';
+  for(const e of ['pointerdown','pointerup','touchstart','touchend'])b.addEventListener(e,ev=>ev.stopPropagation()); /* the sky does not turn under it */
+  b.addEventListener('click',()=>{WS.soundForce=true;WS.sound.unlock();try{WS.cardVideo().prime();}catch(e){}WS.sound.chime();b.remove();soundBtn=null;});
+  el.appendChild(b);}
 mount();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inst&&inst.pause)try{inst.pause();}catch(e){}});
 /* a newer version of the page is picked up as it opens, and never once the puzzle has been touched */
