@@ -72,6 +72,12 @@ through the page's own audio. If that cannot play either, a "tap for sound" butt
 "sound on" button is a real tap and turns sound on for the visit (`WS.soundForce`, in memory only).
 `node tools/workshop/card-sound.mjs` checks all of this under a simulated phone rule.
 
+The card as a video (for Instagram): `media/card/john_brandi_christmas_card.mp4`, 1080x1920, made by
+`node tools/workshop/video/make.mjs [video.mp4] [photo.jpg] [out.mp4]` (static server on 8777, ffmpeg). It plays
+the card page on a stepped clock with a scripted finger and saves every frame, records the page's sounds in a
+second, real-time run, and puts the video's own sound in where the page starts the video. Make it again and
+replace the file when the card changes; pass the original recording and photo if John supplies them.
+
 ## Archives
 
 `brandi-advent-2026.html` is the advent calendar and the Dec 22 trip to Santa Barbara as they
