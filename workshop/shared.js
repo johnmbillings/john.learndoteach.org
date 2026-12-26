@@ -24,7 +24,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,u)=>a+(b-a)*u,ease=u=>u
 WS.clamp=clamp;WS.lerp=lerp;WS.ease=ease;
 const PI=Math.PI;
 /* ---------- sound: the calendar's toggle, read from the same localStorage it saves to ---------- */
-function soundOn(){try{const s=JSON.parse(localStorage.getItem('advent-2026')||'null');if(s&&'sound' in s)return !!s.sound;}catch(e){}return true;}
+/* WS.soundForce (true or false) is a page's own choice for this visit; it is kept in memory and never saved over the calendar's */
+function soundOn(){if(WS.soundForce!=null)return !!WS.soundForce;try{const s=JSON.parse(localStorage.getItem('advent-2026')||'null');if(s&&'sound' in s)return !!s.sound;}catch(e){}return true;}
 let AC=null;
 const sound=WS.sound={
   on:soundOn,
@@ -151,21 +152,38 @@ const Dancers=WS.Dancers={LOOP,KEYS,FRAME,LEN,poseAt,figJoints,figLines,headOf,d
    Santa hats) and their party clothes as in the card video (his red Christmas suit, her teal onesie, the hats stay on).
    A dressed figure is plain points in canvas px. Limb 0 is the one on the partner's side. */
 const TEE='#fbfaf6',PJ='#c7233b',PJ2='#a51c31',BLONDE='#f0cf7a',SHOE='#0b0b0f',SUIT='#dc2c4a',SUIT2='#b51e39',TEAL='#46cdb9',TEAL2='#2fae9c',PINK='#ff9cbc',LEAF='#3fae6a';
-/* the card video, made once. Phones play sound only from a touch, so the first touches on the page start and stop it once, muted: no sound comes from it until the release plays it. */
+/* the card video, made once. Phones play sound only from a touch, so the touches on the page start and stop it, unheard, until the browser allows its sound: no sound comes from it until the release plays it. */
 WS.CARD_VIDEO='media/card/card.mp4';
 /* the card photo, loaded once; it covers the stage with FOCUS (the middle of their two faces, as fractions of the photo) kept near the middle */
 WS.CARD_PHOTO='media/card/us.jpg';const FOCUS=[.44,.36];
 let cardPic=null;
 WS.cardPhoto=function(){if(!cardPic){const img=new Image();cardPic={img,ok:false};img.onload=()=>{cardPic.ok=img.naturalWidth>0;};img.src=WS.CARD_PHOTO;}return cardPic;};
+/* The video's sound again, on its own (media/card/card.m4a, cut from the video): a phone can let the page's own sounds play
+   and still hold a video's sound back. If it does, the video plays muted and this plays beside it, in step with it. */
+WS.CARD_AUDIO='media/card/card.m4a';let cardAud=null;
+WS.cardAudio=function(){if(cardAud)return cardAud;const ca=cardAud={bytes:null,buf:null,busy:false,
+  decode(){const c=sound.ctx();if(!c||ca.buf||ca.busy||!ca.bytes)return;ca.busy=true;const no=()=>{ca.busy=false;ca.bytes=null;};
+    try{const p=c.decodeAudioData(ca.bytes,b=>{ca.buf=b;ca.busy=false;ca.bytes=null;},no);if(p&&p.catch)p.catch(()=>{});}catch(e){no();}}};
+  try{fetch(WS.CARD_AUDIO).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){ca.bytes=b;if(AC)ca.decode();}}).catch(()=>{});}catch(e){}return ca;};
 let cardVid=null;
 WS.cardVideo=function(){if(cardVid)return cardVid;const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';v.loop=false;v.src=WS.CARD_VIDEO;
-  const cv=cardVid={v,live:false,primed:false,trying:false},evs=['pointerup','touchend','click','keydown'];
-  const prime=()=>{if(cv.primed||cv.trying||cv.live)return;cv.trying=true;v.muted=true;let p;try{p=v.play();}catch(e){cv.trying=false;return;}
-    const end=ok=>{cv.trying=false;if(ok){cv.primed=true;for(const e of evs)document.removeEventListener(e,prime,true);if(!cv.live){v.pause();try{v.currentTime=0;}catch(e){}}}};
-    if(p&&p.then)p.then(()=>end(true),()=>end(false));else end(true);};
-  /* until the release starts it, the video makes no sound and does not run: it is primed muted, and held if it ever runs on */
-  v.muted=true;v.addEventListener('timeupdate',()=>{if(!cv.live&&cv.primed&&!v.paused){v.muted=true;v.pause();}});
-  for(const e of evs)document.addEventListener(e,prime,true);return cv;};
+  const cv=cardVid={v,live:false,primed:false,sure:false,deep:false,trying:false},evs=['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click','keydown'];
+  /* A phone lets a video play with its sound only once it has been started, with its sound on, from a real touch. A muted
+     start does not count (and is allowed at any time, so it proves nothing). So every touch asks for a start with the sound
+     on and stops it in the same breath, before anything can be heard, until the browser says yes. A moment later the same
+     is asked away from any touch: if that is refused, the next touch lets the video really begin (its first half second is
+     silent) and stops it at once. */
+  const ask=()=>{let p,ok=false;v.muted=false;try{p=v.play();ok=!v.paused;}catch(e){}try{v.pause();}catch(e){}v.muted=true;if(p&&p.catch)p.catch(()=>{});return ok;};
+  const done=()=>{cv.primed=cv.sure=true;for(const e of evs)document.removeEventListener(e,prime,true);};
+  const check=()=>{if(cv.live||cv.sure||!cv.primed)return;if(ask())done();else{cv.primed=false;cv.deep=true;}};
+  const prime=()=>{sound.unlock();WS.cardAudio().decode();if(cv.sure||cv.live||cv.trying||cv.primed)return;
+    if(!cv.deep){if(ask()){cv.primed=true;setTimeout(check,350);}return;}
+    cv.trying=true;v.muted=false;let p;try{p=v.play();}catch(e){}if(v.paused){cv.trying=false;v.muted=true;if(p&&p.catch)p.catch(()=>{});return;}
+    const stop=()=>{if(!cv.trying)return;cv.trying=false;if(!cv.live){try{v.pause();}catch(e){}v.muted=true;try{v.currentTime=0;}catch(e){}}done();};
+    v.addEventListener('playing',stop,{once:true});setTimeout(stop,250);if(p&&p.then)p.then(stop,()=>{cv.trying=false;if(!cv.live)v.muted=true;});};
+  /* until the release starts it, the video makes no sound and does not run on */
+  v.muted=true;v.addEventListener('timeupdate',()=>{if(!cv.live&&!cv.trying&&!v.paused){v.muted=true;v.pause();}});
+  for(const e of evs)document.addEventListener(e,prime,true);cv.prime=prime;return cv;};
 function dressOf(p,who,X){const Jr=figJoints(p),C=q=>{const f=toFrame(p,q);return [X.ox+f[0]*X.sc,X.oy+f[1]*X.sc];};const u=X.sc*p.s,sq=p.spin?Math.cos(p.spin*2*PI):1,dx=2.5*u*p.flip*sq;
   const sh=C(Jr.sh),hip=C(Jr.hip),hr=LEN.head*u,she=who==='brandi';
   return {who,color:p.color,unit:u,head:C(Jr.head),headR:hr,neck:sh,sh:[[sh[0]+dx,sh[1]],[sh[0]-dx,sh[1]]],elbow:Jr.elbow.map(C),hand:Jr.hand.map(C),hip,hp:[[hip[0]+dx*.8,hip[1]],[hip[0]-dx*.8,hip[1]]],knee:Jr.knee.map(C),foot:Jr.foot.map(C),
@@ -370,10 +388,17 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
     if(pa>0){const ga=c.globalAlpha;c.globalAlpha=ga*pa;drawPhoto(c,W,H);c.globalAlpha=ga;}
     canReplay=!photo.ok||(tPhoto!=null&&td-tPhoto>=PFADE); /* the replay button waits for the photo */}
   /* start the video, with its sound if the browser allows that here; if not, without, and a button offers the sound */
-  function startCard(){cv.live=true;const snd=soundOn();try{V.pause();V.currentTime=0;}catch(e){}V.muted=!snd;let p;try{p=V.play();}catch(e){vFail=true;return;}
+  /* the video's sound from the buffer, kept in step with the muted video */
+  let aSrc=null,aOn=false;
+  const aCut=()=>{if(aSrc){try{aSrc.stop();}catch(e){}aSrc=null;}};
+  const aSync=()=>{aCut();const c=sound.ctx(),b=WS.cardAudio().buf;if(dead||!aOn||!c||!b||V.paused||V.ended||!V.muted)return;try{aSrc=c.createBufferSource();aSrc.buffer=b;aSrc.connect(c.destination);aSrc.start(0,Math.min(V.currentTime,Math.max(0,b.duration-.02)));cv.bufAt=V.currentTime;}catch(e){aSrc=null;}};
+  const aEvs=[['playing',aSync],['seeked',aSync],['waiting',aCut],['pause',aCut],['ended',aCut]];
+  function aStart(){const c=sound.ctx();if(!c||c.state!=='running'||!WS.cardAudio().buf)return false;aOn=true;for(const [e,f] of aEvs)V.addEventListener(e,f);aSync();Music.fade(1.6);return true;}
+  function aStop(){aOn=false;aCut();if(V)for(const [e,f] of aEvs)V.removeEventListener(e,f);}
+  function startCard(){cv.live=true;cv.bufAt=null;const snd=soundOn();try{V.pause();V.currentTime=0;}catch(e){}V.muted=!snd;let p;try{p=V.play();}catch(e){vFail=true;return;}
     const ok=()=>{if(!dead&&!V.muted)Music.fade(1.6);};
-    if(p&&p.then)p.then(ok,()=>{if(dead)return;V.muted=true;let p2;try{p2=V.play();}catch(e){vFail=true;return;}if(p2&&p2.then)p2.then(()=>{needTap=snd;},()=>{vFail=true;});});else ok();}
-  function showCardTap(){const b=document.createElement('button');b.className='tapsound on';b.type='button';b.textContent='tap for sound';b.onclick=()=>{V.muted=false;Music.fade(.5);b.remove();};stage.el.appendChild(b);stage.after(12000,()=>b.remove());}
+    if(p&&p.then)p.then(ok,()=>{if(dead)return;V.muted=true;let p2;try{p2=V.play();}catch(e){vFail=true;return;}if(p2&&p2.then)p2.then(()=>{if(dead)return;needTap=snd&&!aStart();}, /* the button is for when neither way can make a sound */()=>{vFail=true;});});else ok();}
+  function showCardTap(){const b=document.createElement('button');b.className='tapsound on';b.type='button';b.textContent='tap for sound';b.onclick=()=>{aStop();V.muted=false;Music.fade(.5);b.remove();};stage.el.appendChild(b);stage.after(12000,()=>b.remove());}
   function scene(ctx,tt,W,H,td){ctx.fillStyle=WS.NIGHT;ctx.fillRect(0,0,W,H);Dancers.drawScene(ctx,tt,W,H);drawTree(ctx,tt,W,H);
     /* the star on the tree swells as it sends its sparkles */
     const k=WS.reduced?0:Math.max(bump((td-BARE+.4)/.9),bump((td-FIN+.3)/.9));if(k>0){const s=treeStar(W,H),g=9+30*k;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=k;ctx.drawImage(spr('star',PALE),s[0]-g,s[1]-g,2*g,2*g);ctx.restore();}}
@@ -494,11 +519,11 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
     else rig(ctx,td,W,H);
   });
   if(o.onSolved)o.onSolved();
-  return {stop(){if(dead)return;dead=true;loop.stop();if(vid){try{vid.pause();}catch(e){}}if(cv){cv.live=false;try{V.pause();V.muted=true;}catch(e){}}Music.stop();if(replayBtn)replayBtn.remove();for(const b of stage.el.querySelectorAll('.tapsound'))b.remove();}};}};
+  return {stop(){if(dead)return;dead=true;loop.stop();if(vid){try{vid.pause();}catch(e){}}if(cv){aStop();cv.live=false;try{V.pause();V.muted=true;}catch(e){}}Music.stop();if(replayBtn)replayBtn.remove();for(const b of stage.el.querySelectorAll('.tapsound'))b.remove();}};}};
 /* ---------- registry ---------- */
 WS.toys=[];WS.byId={};
 WS.register=function(id,mod){mod.id=id;WS.byId[id]=mod;WS.toys.push(mod);};
 WS.toast=function(msg,ms){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(WS.toast.id);WS.toast.id=setTimeout(()=>t.classList.remove('on'),ms||2600);};
-Dancers.whenProbed(()=>{});WS.cardVideo();WS.cardPhoto();
+Dancers.whenProbed(()=>{});WS.cardVideo();WS.cardPhoto();WS.cardAudio();
 try{if(document.fonts)document.fonts.load('700 40px Caveat');}catch(e){} /* the card's lettering is drawn on a canvas, which does not wait for a font */
 })();

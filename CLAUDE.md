@@ -64,6 +64,14 @@ toy from the workshop (`workshop/angle.js`, medium) on its own, with the shared 
 workshop or the Playground and must not gain one. It loads the same `workshop/shared.js?v=N` as `workshop.html`:
 bump both together. Check it with `node tools/workshop/card.mjs` (static server at the repo root on 8777).
 
+Sound on phones: a phone lets the video play with its sound only after a real tap. `WS.cardVideo()` in
+`shared.js` asks on every touch until the browser allows it, without the video being heard. If the video's
+sound is still refused at the ending, the video plays muted and `media/card/card.m4a` (the video's sound, cut
+from it with `ffmpeg -i card.mp4 -vn -c:a copy card.m4a`; cut it again if the video changes) plays beside it
+through the page's own audio. If that cannot play either, a "tap for sound" button shows. The card page's
+"sound on" button is a real tap and turns sound on for the visit (`WS.soundForce`, in memory only).
+`node tools/workshop/card-sound.mjs` checks all of this under a simulated phone rule.
+
 ## Archives
 
 `brandi-advent-2026.html` is the advent calendar and the Dec 22 trip to Santa Barbara as they
