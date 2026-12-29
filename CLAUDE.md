@@ -56,6 +56,11 @@ under `playground-v1` and must never write the calendar's keys (`advent-2026` an
 the archived calendar owns them. The sealed plan (`#showlock`) stays in this page, because
 `brandi-show.html` reads it from here. The workshop stays unlinked: the B, or `#workshop`.
 
+The one visible link, "The one thing to do today" (`#today`), opens the plan at its one next step: it unseals the plan as the
+star does and opens `brandi-show.html?embed#one`. `#one` lands on the "if you only do one thing" slide until that step is
+ticked or crossed off, then on the list, where the next step is marked. The slide is found by its controls (`#oneDone`,
+`#tasks`), not by number, so the sealed deck can be re-ordered.
+
 ## Christmas card
 
 `john_brandi_christmas_card_puzzle.html` is the Christmas card John and Brandi send out: the constellation

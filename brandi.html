@@ -37,6 +37,8 @@ header{text-align:center;padding-top:62px;position:relative}
 #swing .sw{transform-box:view-box;transform-origin:298px 120px;animation:swing 3.2s ease-in-out infinite alternate}@keyframes swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 @media (prefers-reduced-motion:reduce){#swing .sw{animation:none}}
 .invite{margin:0;text-align:center;color:var(--muted);font-size:15px;line-height:1.5}
+.today{align-self:center;display:inline-flex;align-items:center;gap:10px;color:var(--gold);text-decoration:none;font-weight:700;font-size:16px;padding:12px 20px;border:1px solid rgba(255,207,92,.55);border-radius:999px;background:rgba(255,207,92,.08);-webkit-tap-highlight-color:transparent}
+.today:active{background:rgba(255,207,92,.18)}.today i{font-style:normal}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
 .card h2{margin:0 0 4px;font-size:30px;color:var(--gold)}
 .card p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
@@ -151,6 +153,8 @@ html.show-open,html.show-open body{overflow:hidden}
 </section>
 
 <p class="invite">Draw on the sky. Each shape opens a different project.</p>
+
+<a class="today" id="today" href="brandi-show.html#one">The one thing to do today <i aria-hidden="true">&rarr;</i></a>
 
 <section class="card chapters">
   <h2 class="hand">Earlier chapters</h2>
@@ -340,7 +344,7 @@ $('#balX').addEventListener('click',hideBalloon);
 /* The presentation opens over this page in a frame and closes back to it. Links inside it that lead to this page close it instead.
    It takes a history entry, so the phone's back gesture closes it too rather than leaving the page. */
 window.openShowOverlay=function(src){const ov=$('#showOv');if(ov.classList.contains('on'))return;
-  const f=document.createElement('iframe');f.allow='web-share; clipboard-write; autoplay';f.src=src||'brandi-show.html?embed';f.title=src?'The workshop':'The plan';ov.appendChild(f);
+  const f=document.createElement('iframe');f.allow='web-share; clipboard-write; autoplay';f.src=src||'brandi-show.html?embed';f.title=src&&!/^brandi-show/.test(src)?'The workshop':'The plan';ov.appendChild(f);
   ov.classList.add('on');ov.setAttribute('aria-hidden','false');document.documentElement.classList.add('show-open');requestAnimationFrame(()=>ov.classList.add('vis'));
   try{history.pushState({show:1},'');}catch(_){}};
 function closeShow(fromHistory){const ov=$('#showOv');if(!ov.classList.contains('on'))return;
@@ -352,6 +356,8 @@ $('#showX').addEventListener('click',()=>closeShow());
 addEventListener('popstate',()=>closeShow(true));
 addEventListener('keydown',e=>{if(e.key==='Escape')closeShow();});
 addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.brandiShow==='close')closeShow();});
+/* The one thing to do today: the plan, opened at its one next step (brandi-show.html#one picks the slide). It unseals the plan as the star does. */
+$('#today').addEventListener('click',async e=>{e.preventDefault();try{await unsealShow();}catch(_){toast('The star flickered. Try once more.');return;}window.openShowOverlay('brandi-show.html?embed#one');});
 /* no preview parameter here: the enso is the only way in */
 /* The workshop (unlinked): a letter B on the sky, or #workshop, or #workshop/<toy>, opens workshop.html in the same frame as the plan. */
 window.openWorkshop=function(id){window.openShowOverlay('workshop.html?embed'+(id?'#'+id:''));};
