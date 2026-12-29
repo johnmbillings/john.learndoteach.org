@@ -839,7 +839,14 @@ on('#hire',b=>b.onclick=()=>{if(hire)return;hire={t:0,x:-99,rm:RM,gave:false,sha
 on('#bow',b=>b.onclick=()=>{party=true;confetti();R.hop=3;hearts(70,FH-150,8);played(b);});
 on('#again',b=>b.onclick=()=>go(0));
 on('#tally',t=>t.textContent='Toys played: 0 of '+TOYS+'. Twig is counting.');
-mark(0);requestAnimationFrame(frame);
+/* brandi-show.html#one opens at the one thing to do next: the "if you only do one thing" slide until its step is ticked or
+   crossed off, then the list, where the next step is marked. The Playground's link opens the plan this way. */
+let k0=0;
+if(location.hash==='#one'){const first=TASKS[0],el=(first&&!tstate[first.id]&&one)||tbox||one,sl=el&&el.closest('.slide'),k=sl?slides.indexOf(sl):-1;
+  if(k>0){k0=cur=lastS=k;const put=()=>{W=deck.clientWidth||1;deck.scrollLeft=cur*W;};put();
+    requestAnimationFrame(()=>{if(cur===k)put();const li=el===tbox&&tbox.querySelector('.next'),sc=sl.querySelector('.screen');
+      if(li&&sc){const a=li.getBoundingClientRect(),b=sc.getBoundingClientRect();if(a.bottom>b.bottom-8)sc.scrollTop+=a.bottom-b.bottom+24;}});}}
+mark(k0);requestAnimationFrame(frame);
 })();
 </script>
 </body>
