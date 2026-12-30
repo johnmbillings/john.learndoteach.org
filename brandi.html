@@ -231,15 +231,34 @@ requestAnimationFrame(drawSky);
 /* ---------- little things in the scene ---------- */
 $('#star').addEventListener('click',()=>{const s=$('#star');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');const r=s.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,30,[45,50,55]);snd.note(5);});
 $('#mistle').addEventListener('click',()=>{const m=$('#mistle');m.classList.remove('kissed');void m.offsetWidth;m.classList.add('kissed');const r=m.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,36,[340,350,0]);snd.note(3);toast('Consider yourself kissed.');});
-/* Molly and Twig, tug of war */
+/* Molly and Twig, tug of war. Now and then (a true story) Twig lets go, trots round behind Molly, climbs on, and she looks back
+   over her shoulder, steps out from under him, and they pick the rope back up. Every minute or so; brandi.html?twig makes it
+   every twelve seconds. Not under reduced motion. */
 function tugScene(root){const q=sel=>root.querySelector(sel);const M=q('#molly'),T=q('#twig'),toy=q('#toy'),mt=q('#mtail'),tt=q('#ttail'),mh=q('#mhead'),th=q('#thead');if(!M||!T)return;
-  function pose(t){const pull=Math.sin(t*2.3)*2.4+Math.sin(t*5.1)*0.6,cyc=t%5.2,j=cyc<0.5?Math.sin(cyc/0.5*Math.PI)*5:0;
-    const mx=184-pull,tx=230-pull;
-    M.setAttribute('transform','translate('+mx.toFixed(2)+' 212)');T.setAttribute('transform','translate('+tx.toFixed(2)+' '+(212-j).toFixed(2)+') scale(-1 1)');
-    mh.setAttribute('transform','translate(14 -21) rotate('+(pull*2.2).toFixed(1)+' -2 4)');th.setAttribute('transform','translate(9 -15) rotate('+(-pull*2.6).toFixed(1)+' -2 3)');
-    mt.setAttribute('transform','translate(-13 -15) rotate('+(Math.sin(t*13)*16).toFixed(1)+' 0 0)');tt.setAttribute('transform','rotate('+(Math.sin(t*15)*14).toFixed(1)+' -7.5 -10)');
-    const a=[mx+21,212-17],b=[tx-15,212-j-13],sag=3-Math.abs(pull)*0.5;const d='M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' Q'+((a[0]+b[0])/2).toFixed(1)+' '+((a[1]+b[1])/2+sag).toFixed(1)+' '+b[0].toFixed(1)+' '+b[1].toFixed(1);toy.querySelectorAll('.rp').forEach(p=>p.setAttribute('d',d));const k1=toy.querySelector('.k1'),k2=toy.querySelector('.k2');k1.setAttribute('cx',a[0].toFixed(1));k1.setAttribute('cy',a[1].toFixed(1));k2.setAttribute('cx',b[0].toFixed(1));k2.setAttribute('cy',b[1].toFixed(1));}
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){pose(0.7);return;}
+  const RMo=matchMedia('(prefers-reduced-motion: reduce)').matches,dev=new URLSearchParams(location.search).has('twig');
+  const EP=6.6;let epAt=dev?3:25+Math.random()*25,ep0=-1;
+  const sm=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x);},seg=(u,a,b)=>sm((u-a)/(b-a));
+  function pose(t){const pull=Math.sin(t*2.3)*2.4+Math.sin(t*5.1)*0.6,cyc=t%5.2;
+    let mx=184-pull,mhRot=pull*2.2,mtRot=Math.sin(t*13)*16,tx=230-pull,ty=212-(cyc<0.5?Math.sin(cyc/0.5*Math.PI)*5:0),tRot=0,face=-1,thRot=-pull*2.6,ttRot=Math.sin(t*15)*14,drop=0;
+    if(!RMo){if(ep0<0&&t>=epAt)ep0=t;
+      if(ep0>=0){const u=t-ep0;if(u>=EP){ep0=-1;epAt=t+(dev?12:50+Math.random()*40);}else{const M0=184,T0=230,B=M0-17;
+        drop=seg(u,0,.5)*(1-seg(u,5.7,6.5));                                   /* the rope falls, and is picked up at the end */
+        const k2=seg(u,.4,1.6),k6=seg(u,5.3,6.4);tx=u<5.3?T0+(B-T0)*k2:B+(T0-B)*k6; /* round behind her, and back */
+        const trot=(u>.4&&u<1.6)||(u>5.3&&u<6.4);const hop=trot?Math.abs(Math.sin(u*14))*4:0;
+        face=u<1.45?-1:u<1.75?-1+2*sm((u-1.45)/.3):u<5.3?1:u<5.6?1-2*sm((u-5.3)/.3):-1; /* turns to face her rear, and back again */
+        const up=seg(u,1.7,2.3)*(1-seg(u,4.4,5)),wig=u>2.3&&u<4.4?Math.sin((u-2.3)*38)*(1-seg(u,4.1,4.4)):0,off=seg(u,4.4,5);
+        tRot=-52*up+wig*4*up+Math.sin(off*Math.PI)*18;tx+=wig*1.4*up;ty=212-hop-up*3-Math.sin(off*Math.PI)*5;thRot=up*14;ttRot=up>.5?Math.sin(t*22)*24:ttRot;
+        mx=M0+24*seg(u,4.3,4.9)*(1-seg(u,5.6,6.4));                              /* she steps out from under him, then comes back */
+        mhRot=-30*seg(u,2.6,3.1)*(1-seg(u,4.3,4.7));mtRot=Math.sin(t*13)*16*(1-up)-10*up; /* looks back over her shoulder; tail down */
+      }}}
+    const j=212-ty;
+    M.setAttribute('transform','translate('+mx.toFixed(2)+' 212)');T.setAttribute('transform','translate('+tx.toFixed(2)+' '+ty.toFixed(2)+') scale('+face.toFixed(3)+' 1) rotate('+tRot.toFixed(1)+' -4 0)');
+    mh.setAttribute('transform','translate(14 -21) rotate('+mhRot.toFixed(1)+' -2 4)');th.setAttribute('transform','translate(9 -15) rotate('+thRot.toFixed(1)+' -2 3)');
+    mt.setAttribute('transform','translate(-13 -15) rotate('+mtRot.toFixed(1)+' 0 0)');tt.setAttribute('transform','rotate('+ttRot.toFixed(1)+' -7.5 -10)');
+    let a=[mx+21,212-17],b=[tx+15*face,212-j-13];if(drop){const ga=[mx+21,209],gb=[tx+2,210];a=[a[0]+(ga[0]-a[0])*drop,a[1]+(ga[1]-a[1])*drop];b=[b[0]+(gb[0]-b[0])*drop,b[1]+(gb[1]-b[1])*drop];}
+    const sag=3-Math.abs(pull)*0.5+drop*5;const d='M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' Q'+((a[0]+b[0])/2).toFixed(1)+' '+((a[1]+b[1])/2+sag).toFixed(1)+' '+b[0].toFixed(1)+' '+b[1].toFixed(1);toy.querySelectorAll('.rp').forEach(p=>p.setAttribute('d',d));const k1=toy.querySelector('.k1'),k2=toy.querySelector('.k2');k1.setAttribute('cx',a[0].toFixed(1));k1.setAttribute('cy',a[1].toFixed(1));k2.setAttribute('cx',b[0].toFixed(1));k2.setAttribute('cy',b[1].toFixed(1));}
+  window.Playground=Object.assign(window.Playground||{},{twig(){ep0=-1;epAt=-1;}});
+  if(RMo){pose(0.7);return;}
   let raf=0;(function step(ms){pose(ms/1000);raf=requestAnimationFrame(step);})(0);return ()=>cancelAnimationFrame(raf);}
 tugScene($('#pups').parentNode);
 /* ---------- the sky is for drawing: each shape opens a project ---------- */
@@ -263,7 +282,7 @@ tugScene($('#pups').parentNode);
     heart:{name:'hearts',open(){const c=mid();burst(c[0],c[1],70,[340,350,0,20]);hearts(c[0],c[1],40);snd.note(2);snd.note(4);}},
     circle:{name:'the balloon',open(){const c=mid();burst(c[0],c[1],90,[40,45,50,340]);snd.note(0);snd.note(4);snd.note(7);setTimeout(()=>showBalloon(),500);}}
   };
-  window.Playground={projects:PROJECTS};
+  window.Playground=Object.assign(window.Playground||{},{projects:PROJECTS});
   /* What was drawn. A letter B, in one stroke or as a stem and then its bowls within a moment, is checked first because a B drawn in one
      stroke can turn through as much as a star does; the B test is strict enough that a star never passes it. A shape with a straight
      stem up its left edge is a letter, however much it turns; it is never a star. */

@@ -70,6 +70,10 @@ clause, or a `short` field if the plan's task has one. `brandi.html?plane` flies
 empty. Check it with `node tools/playground/plane.mjs` (static server at the repo root on 8777; it also draws the star and ticks
 a task in the frame).
 
+Molly and Twig: `tugScene()` runs their tug of war, and about once a minute an episode (a true story): Twig lets go, trots round
+behind Molly, climbs on, she looks back and steps out from under him, and they pick the rope back up. `brandi.html?twig` runs it
+every twelve seconds; `window.Playground.twig()` starts one. `node tools/playground/twig.mjs` saves a frame sheet of it.
+
 ## Christmas card
 
 `john_brandi_christmas_card_puzzle.html` is the Christmas card John and Brandi send out: the constellation
