@@ -61,6 +61,15 @@ star does and opens `brandi-show.html?embed#one`. `#one` lands on the "if you on
 ticked or crossed off, then on the list, where the next step is marked. The slide is found by its controls (`#oneDone`,
 `#tasks`), not by number, so the sealed deck can be re-ordered.
 
+The airplane: every task ticked off in the plan goes on a list, `brandi-done-v1` in localStorage (id, text, when; newest first),
+kept by `brandi-show.html` (`recordDone()`), which mirrors the done tasks: un-ticking takes one off. The Playground only reads it.
+A plane (`#plane`, inside the scene) tows a banner of the three newest, right to left, soon after the page opens, then every minute
+or two, and about a second after a task is ticked in the plan's frame and the frame is closed (the frame's write fires a `storage`
+event); never while a project is open or the page is hidden, and not under reduced motion. The banner shows each task's first
+clause, or a `short` field if the plan's task has one. `brandi.html?plane` flies at once, with stand-in lines when the list is
+empty. Check it with `node tools/playground/plane.mjs` (static server at the repo root on 8777; it also draws the star and ticks
+a task in the frame).
+
 ## Christmas card
 
 `john_brandi_christmas_card_puzzle.html` is the Christmas card John and Brandi send out: the constellation

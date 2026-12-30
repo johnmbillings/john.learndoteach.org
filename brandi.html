@@ -36,6 +36,19 @@ header{text-align:center;padding-top:62px;position:relative}
 #pups{pointer-events:none}
 #swing .sw{transform-box:view-box;transform-origin:298px 120px;animation:swing 3.2s ease-in-out infinite alternate}@keyframes swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 @media (prefers-reduced-motion:reduce){#swing .sw{animation:none}}
+/* the airplane: now and then it tows a banner of what she has ticked off the list across the scene, right to left, so the banner reads as it comes in */
+.flight{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.plane{position:absolute;left:0;top:0;display:flex;align-items:center;visibility:hidden;will-change:transform;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.plane.fly{visibility:visible}
+.plane svg{width:52px;height:28px;flex:none;display:block;overflow:visible}
+.plane .prop{transform-origin:-19px 0;animation:prop .11s linear infinite alternate}
+@keyframes prop{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.plane .rope{width:14px;height:1.5px;background:rgba(233,236,255,.75);flex:none;margin-left:-3px}
+.plane .banner{flex:none;background:#fff4cf;color:#1a1e4d;font:600 12px/19px "Fredoka",sans-serif;letter-spacing:.02em;padding:0 13px 0 9px;white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 50%,100% 100%,0 100%);transform-origin:left center;animation:flutter 1.3s ease-in-out infinite alternate}
+.plane .banner b{font-weight:600}.plane .banner b+b{margin-left:16px}
+.plane .banner i{font-style:normal;color:var(--pine);margin-right:5px}
+@keyframes flutter{from{transform:skewY(-.45deg)}to{transform:skewY(.45deg) translateY(1.2px)}}
+@media (prefers-reduced-motion:reduce){.plane .banner,.plane .prop{animation:none}}
 .invite{margin:0;text-align:center;color:var(--muted);font-size:15px;line-height:1.5}
 .today{align-self:center;display:inline-flex;align-items:center;gap:10px;color:var(--gold);text-decoration:none;font-weight:700;font-size:16px;padding:12px 20px;border:1px solid rgba(255,207,92,.55);border-radius:999px;background:rgba(255,207,92,.08);-webkit-tap-highlight-color:transparent}
 .today:active{background:rgba(255,207,92,.18)}.today i{font-style:normal}
@@ -149,6 +162,7 @@ html.show-open,html.show-open body{overflow:hidden}
     </g>
   </g>
 </svg>
+<div class="flight" aria-hidden="true"><div class="plane" id="plane"><svg viewBox="-22 -15 46 25"><line class="prop" x1="-19" y1="-7" x2="-19" y2="7" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><path d="M12,-5 L16,-14 L21,-14 L19,-5 Z" fill="#ff6f91"/><path d="M-18,0 C-18,-5 -10,-6 2,-6 L12,-6 C16,-6 18,-4 18,-1 L18,1 C18,3 16,5 12,5 L2,5 C-10,5 -18,5 -18,0 Z" fill="#e9ecff"/><path d="M-4,1 L7,1 L10,8 L0,8 Z" fill="#b8bde8"/><path d="M11,-1 L19,-1 L21,-3 L13,-3 Z" fill="#b8bde8"/><circle cx="-9" cy="-1.5" r="1.6" fill="#1a1e4d"/><circle cx="-3" cy="-1.5" r="1.6" fill="#1a1e4d"/><circle cx="3" cy="-1.5" r="1.6" fill="#1a1e4d"/></svg><i class="rope"></i><span class="banner"></span></div></div>
 <canvas id="trail"></canvas>
 </section>
 
@@ -331,6 +345,34 @@ async function unsealShow(){const L=JSON.parse(document.getElementById('showlock
 document.addEventListener('DOMContentLoaded',async()=>{let had=false;try{had=!!localStorage.getItem(SHOW_KEY);}catch(_){}
   const back=q.has('reseal');if(back)history.replaceState(null,'',location.pathname);
   if(!had)return;try{await unsealShow();}catch(_){}if(back)location.replace('brandi-show.html');});
+/* ---------- the airplane: a banner of what she has ticked off the list, now and then ---------- */
+/* brandi-show.html keeps the list (brandi-done-v1: id, text and when, newest first) as tasks are ticked; this page only reads it.
+   The plane flies soon after the page opens if anything is on the list, then every minute or two, and again right after a task is
+   ticked in the plan's frame (the frame's write fires a storage event here) once the frame is closed. Never while the page is
+   hidden or a project is open. Dev: brandi.html?plane flies at once, with stand-in lines when the list is empty. */
+(function(){const DONE_KEY='brandi-done-v1',box=$('#plane'),ban=box.querySelector('.banner'),wing=box.querySelector('svg'),scene=$('#scene');
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,dev=q.has('plane');
+  const plan=()=>{try{return JSON.parse(localStorage.getItem(SHOW_KEY)||'null');}catch(_){return null;}};
+  /* The banner shows the task's first clause (its plan text, or a `short` the plan gives it), since a whole sentence is too long to tow. */
+  function label(e,P){const k=P&&Array.isArray(P.tasks)&&P.tasks.find(k=>k.id===e.id);let s=String((k&&(k.short||k.text))||e.text||'').trim();if(k&&k.short)return s;
+    const m=s.match(/^(.{18,}?)[.,:;](\s|$)/);if(m)s=m[1];if(s.length>64)s=s.slice(0,64).replace(/\s+\S*$/,'')+'\u2026';return s;}
+  function done(){let L=[];try{L=JSON.parse(localStorage.getItem(DONE_KEY))||[];}catch(_){}if(!Array.isArray(L))return [];const P=plan();return L.filter(e=>e&&e.id).map(e=>label(e,P)).filter(Boolean);}
+  let flying=false,timer=0,pending=false,seen=done().length;
+  const busy=()=>document.hidden||document.documentElement.classList.contains('show-open')||$('#balOv').classList.contains('on');
+  function fly(items){if(flying||!items.length)return;flying=true;ban.textContent='';items.slice(0,3).forEach(s=>{const b=document.createElement('b');b.innerHTML='<i>\u2713</i>';b.appendChild(document.createTextNode(s));ban.appendChild(b);});
+    box.classList.add('fly');const W=scene.clientWidth,H=scene.clientHeight,bw=box.offsetWidth,y=H*.11,travel=W+bw+28,dur=travel/Math.max(64,travel/18)*1000,t0=performance.now();
+    (function step(now){const u=Math.min(1,(now-t0)/dur),x=W+14-u*travel,bob=Math.sin(now/850)*2.4;box.style.transform='translate('+x.toFixed(1)+'px,'+(y+bob).toFixed(1)+'px)';wing.style.transform='rotate('+(Math.cos(now/850)*2.2).toFixed(2)+'deg)';
+      if(u<1)requestAnimationFrame(step);else{box.classList.remove('fly');flying=false;next();}})(t0);}
+  function next(ms){clearTimeout(timer);timer=setTimeout(tryFly,ms==null?70000+Math.random()*50000:ms);}
+  function tryFly(){if(RM&&!dev)return;if(busy()){pending=true;return;}pending=false;const items=done();if(items.length)fly(items);else if(dev)fly(['Nothing ticked off yet','This is where it would go']);}
+  /* a flight held back while a project was open, or the page hidden, goes once that ends */
+  const resume=()=>{if(pending&&!busy())next(1400);};
+  new MutationObserver(resume).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(resume).observe($('#balOv'),{attributes:true,attributeFilter:['class']});
+  document.addEventListener('visibilitychange',resume);
+  addEventListener('storage',e=>{if(e.key!==DONE_KEY)return;const n=done().length;if(n>seen){pending=true;resume();}seen=n;});
+  if(dev)next(600);else if(seen)next(6000+Math.random()*3000);
+  window.Playground=Object.assign(window.Playground||{},{fly:tryFly,done});})();
 /* Self-update lives in self-update.js; hold a reload while a project or the balloon is open. */
 window.selfUpdateHold=()=>document.documentElement.classList.contains('show-open')||$('#balOv').classList.contains('on');
 </script>
