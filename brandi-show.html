@@ -776,13 +776,20 @@ function flagged(){R.note=2.2;R.tilt=2;R.score=0;}
 const TASKS=P.tasks||[],TKEY='brandi-show-tasks-v1',tbox=$('#tasks'),one=$('#oneDone');let tstate={},tOpen=null;
 try{tstate=JSON.parse(localStorage.getItem(TKEY))||{};}catch(_){}
 const saveT=()=>{try{localStorage.setItem(TKEY,JSON.stringify(tstate));}catch(_){}};
+/* Every task ticked off goes on a list with the time, newest first, for the airplane banner on the Playground (brandi.html reads
+   it and never writes it). The list mirrors the done tasks: a task un-ticked leaves it, and a task found done with no time
+   recorded (ticked before the list existed) is kept as earlier, at 0. */
+const DKEY='brandi-done-v1';let dlist=[];try{dlist=JSON.parse(localStorage.getItem(DKEY))||[];if(!Array.isArray(dlist))dlist=[];}catch(_){}
+function recordDone(justId){const keep=dlist.filter(e=>e&&TASKS.some(k=>k.id===e.id)&&tstate[e.id]==='done');
+  TASKS.forEach(k=>{if(tstate[k.id]==='done'&&!keep.some(e=>e.id===k.id))keep.push({id:k.id,text:k.text,at:k.id===justId?Date.now():0});});
+  keep.sort((a,b)=>b.at-a.at);dlist=keep;try{localStorage.setItem(DKEY,JSON.stringify(dlist));}catch(_){}}
 function counts(){const d=TASKS.filter(k=>tstate[k.id]==='done').length,x=TASKS.filter(k=>tstate[k.id]==='x').length;return [d,x,TASKS.length-d-x];}
 function renderTasks(){const nx=TASKS.find(k=>!tstate[k.id]);setTimeout(()=>{if(tbox)moreCheck(tbox.closest('.screen'));},0);
   if(tbox)[...tbox.children].forEach((li,n)=>{const k=TASKS[n],st=tstate[k.id]||'';li.className='task'+(st==='done'?' done':st==='x'?' x':'')+(k===nx?' next':'')+((tOpen?tOpen===k.id:k===nx)?' show':'');
     li.querySelector('.tn').textContent=st==='done'?'\u2713':String(n+1);li.firstChild.setAttribute('aria-pressed',st==='done'?'true':'false');});
   const [d,x,o]=counts();on('#tprog',e=>e.textContent=o?d+' done, '+x+' crossed off, '+o+' to go.':d+' done, '+x+' crossed off. The whole list, handled.');
   if(one&&TASKS[0]){const c=tstate[TASKS[0].id]==='done';one.checked=c;one.parentElement.classList.toggle('on',c);}}
-function setTask(id,st,el){const was=tstate[id]||'';if(st)tstate[id]=st;else delete tstate[id];saveT();renderTasks();
+function setTask(id,st,el){const was=tstate[id]||'';if(st)tstate[id]=st;else delete tstate[id];saveT();recordDone(st==='done'&&was!=='done'?id:null);renderTasks();
   if(st==='done'&&was!=='done')celebrate();else if(st==='x'&&was!=='x')crossed();if(el)played(el);}
 if(tbox)TASKS.forEach((k,n)=>{const li=document.createElement('li');
   li.innerHTML='<button class="tk" type="button"><b class="tn"></b><span class="tt"><span class="tq"></span><small class="why"></small><small class="who"></small></span></button><button class="tx" type="button" aria-label="Doesn\u2019t fit me: cross it off">\u00d7</button>';
@@ -798,7 +805,7 @@ if(tbox)TASKS.forEach((k,n)=>{const li=document.createElement('li');
 /* the one next step: the same box as task 1 */
 if(one)one.onchange=()=>{const k=TASKS[0];if(!k)return;setTask(k.id,one.checked?'done':'',one);
   if(one.checked){confetti();R.say=3.4;sayText=one.dataset.say||'';R.flex=2.2;tunes(johnWX(),audW()[1]+GA-70,4);}};
-renderTasks();
+recordDone();renderTasks();
 on('#toOne',a=>a.onclick=e=>{e.preventDefault();const k=at('#oneDone');if(k>=0)go(k);});
 /* notes, and the "doesn't land" flag on every slide */
 const FKEY='brandi-show-feedback-v1',fb=$('#fb'),FBS=at('#fb');let fbk={text:'',flags:[]};

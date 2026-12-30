@@ -9,3 +9,6 @@ tools/midi/out/
 
 # Screenshots from tools/workshop/check.mjs
 tools/workshop/out/
+
+# Screenshots from tools/playground/plane.mjs
+tools/playground/out/
