@@ -36,6 +36,12 @@ header{text-align:center;padding-top:62px;position:relative}
 #pups{pointer-events:none}
 #swing .sw{transform-box:view-box;transform-origin:298px 120px;animation:swing 3.2s ease-in-out infinite alternate}@keyframes swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 @media (prefers-reduced-motion:reduce){#swing .sw{animation:none}}
+/* New Year's Eve: the sign under the clock counts down to midnight; the greeting fades in under the scene */
+#sign.off{display:none}
+#sign.soon #signBig{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.nye{margin:-4px 0 0;text-align:center;color:var(--gold);font-size:36px;line-height:1.1;text-shadow:0 0 18px rgba(255,207,92,.4);opacity:0;transition:opacity 2.4s}
+.nye.on{opacity:1}
 /* the airplane: now and then it tows a banner of what she has ticked off the list across the scene, right to left, so the banner reads as it comes in */
 .flight{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .plane{position:absolute;left:0;top:0;display:flex;align-items:center;visibility:hidden;will-change:transform;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
@@ -46,7 +52,7 @@ header{text-align:center;padding-top:62px;position:relative}
 .plane .rope{width:14px;height:1.5px;background:rgba(233,236,255,.75);flex:none;margin-left:-3px}
 .plane .banner{flex:none;background:#fff4cf;color:#1a1e4d;font:600 12px/19px "Fredoka",sans-serif;letter-spacing:.02em;padding:0 13px 0 9px;white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 50%,100% 100%,0 100%);transform-origin:left center;animation:flutter 1.3s ease-in-out infinite alternate}
 .plane .banner b{font-weight:600}.plane .banner b+b{margin-left:16px}
-.plane .banner i{font-style:normal;color:var(--pine);margin-right:5px}
+.plane .banner i{font-style:normal;color:var(--pine);margin-right:5px}.plane .banner i.y{color:var(--coral)}
 @keyframes flutter{from{transform:skewY(-.45deg)}to{transform:skewY(.45deg) translateY(1.2px)}}
 @media (prefers-reduced-motion:reduce){.plane .banner,.plane .prop{animation:none}}
 .invite{margin:0;text-align:center;color:var(--muted);font-size:15px;line-height:1.5}
@@ -119,6 +125,9 @@ html.show-open,html.show-open body{overflow:hidden}
     <g id="ticks" stroke="#1a1e4d" stroke-width="1.4" stroke-linecap="round"></g>
     <path id="hourHand" d="M110 99 V85" stroke="#1a1e4d" stroke-width="2.8" stroke-linecap="round"/><path id="minHand" d="M110 100 V80" stroke="#1a1e4d" stroke-width="2" stroke-linecap="round"/>
     <path id="secHand" d="M110 101 V79" stroke="#ff6f91" stroke-width=".9" stroke-linecap="round"/><circle cx="110" cy="96" r="1.7" fill="#ff6f91"/>
+    <g id="sign" class="off"><path d="M92 121 L92 128 M128 121 L128 128" stroke="#ffd56b" stroke-width="1"/><rect x="84" y="128" width="52" height="24" rx="5" fill="#ff6f91"/>
+      <text id="signBig" x="110" y="140" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="10" fill="#fff4cf">00:00:00</text>
+      <text id="signSmall" x="110" y="148.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="5.6" letter-spacing=".3" fill="#fff4cf">TO MIDNIGHT</text></g>
   </g>
   <!-- the playground: a swing, swinging on its own -->
   <g id="swing" aria-hidden="true">
@@ -164,6 +173,7 @@ html.show-open,html.show-open body{overflow:hidden}
 <canvas id="trail"></canvas>
 </section>
 
+<p class="hand nye" id="nyeNote" hidden>Happy New Year, Brandi.</p>
 <p class="invite">Draw on the sky. Each shape opens a different project.</p>
 
 <a class="today" id="today" href="brandi-show.html#one">The one thing to do today <i aria-hidden="true">&rarr;</i></a>
@@ -202,7 +212,9 @@ try{const s=JSON.parse(localStorage.getItem(PK)||'null');if(s&&typeof s==='objec
 function save(){try{localStorage.setItem(PK,JSON.stringify(S));}catch(e){}}
 /* ---------- sound ---------- */
 let AC=null;function tone(f,t0,dur,type,g0){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+t0;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(g0||.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.05);}catch(e){}}
-const snd={chime(){if(!S.sound)return;tone(880,0,.5);tone(1320,.12,.6);},fanfare(){if(!S.sound)return;[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.5,'triangle',.1));tone(1319,.5,.9,'triangle',.08);},note(i){if(!S.sound)return;tone([523,587,659,698,784,880][i],0,.35,'triangle');},thud(){if(!S.sound)return;tone(140,0,.25,'sine',.2);},snap(){if(!S.sound)return;tone(900,0,.08,'square',.05);},clink(){if(!S.sound)return;tone(2093,0,.9,'sine',.07);tone(2637,.02,.7,'sine',.04);tone(4186,.01,.3,'sine',.02);}};
+const snd={chime(){if(!S.sound)return;tone(880,0,.5);tone(1320,.12,.6);},fanfare(){if(!S.sound)return;[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.5,'triangle',.1));tone(1319,.5,.9,'triangle',.08);},note(i){if(!S.sound)return;tone([523,587,659,698,784,880][i],0,.35,'triangle');},thud(){if(!S.sound)return;tone(140,0,.25,'sine',.2);},snap(){if(!S.sound)return;tone(900,0,.08,'square',.05);},midnight(){if(!S.sound)return;for(let i=0;i<12;i++){tone(1047,i*.48,1.1,'sine',.05);tone(523,i*.48,.7,'triangle',.03);}
+    const F=[262,349,349,349,440,392,349,392,440,349,349,440,523,587],D=[1,1.5,.5,1,1,1.5,.5,1,1,1.5,.5,1,1,2.5];let t0=6.4;F.forEach((f,i)=>{tone(f,t0,D[i]*.46+.25,'triangle',.07);t0+=D[i]*.46;});},
+  clink(){if(!S.sound)return;tone(2093,0,.9,'sine',.07);tone(2637,.02,.7,'sine',.04);tone(4186,.01,.3,'sine',.02);}};
 $('#mute').textContent=S.sound?'\u{1F514}':'\u{1F515}';
 $('#mute').addEventListener('click',()=>{S.sound=S.sound?0:1;save();$('#mute').textContent=S.sound?'\u{1F514}':'\u{1F515}';if(S.sound)snd.note(4);});
 /* ---------- toast ---------- */
@@ -213,6 +225,14 @@ function sizeSky(){SW=sky.width=innerWidth;SH=sky.height=innerHeight;if(!stars.l
 sizeSky();addEventListener('resize',sizeSky);
 function hearts(x,y,n){for(let i=0;i<(n||60);i++){const a=-Math.PI/2+(Math.random()-.5)*1.6,sp=Math.random()*6+3;confetti.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,life:1.2+Math.random()*.6,h:[340,350,0,330,10][i%5],s:Math.random()*9+7,heart:1,rot:Math.random()*6,vr:(Math.random()-.5)*.2});}}
 function drawHeart(x,y,s,rot){sc.save();sc.translate(x,y);sc.rotate(rot);sc.scale(s/16,s/16);sc.beginPath();sc.moveTo(0,5);sc.bezierCurveTo(0,2,-8,-4,-8,-9);sc.bezierCurveTo(-8,-13,-5,-15,-2,-15);sc.bezierCurveTo(0,-15,0,-13,0,-12);sc.bezierCurveTo(0,-13,0,-15,2,-15);sc.bezierCurveTo(5,-15,8,-13,8,-9);sc.bezierCurveTo(8,-4,0,2,0,5);sc.closePath();sc.fill();sc.restore();}
+/* Fireworks on the whole sky: a rocket climbs from the foot of the page with a sparkle trail and bursts into a shell of glowing
+   embers that drift down and twinkle out. firework(x,y) in viewport coordinates, y where it bursts. */
+const rockets=[],FW=[[45,50,55],[340,350,0],[200,210,220],[140,150,160],[45,340,200],[0,0,0]];
+function firework(x,y){rockets.push({x,y:SH+12,ty:Math.max(40,y),vy:-(SH-Math.max(40,y))/52-3,hues:FW[Math.floor(Math.random()*FW.length)],t:0});}
+function shell(x,y,hues){const n=70+Math.random()*50|0,base=Math.random()*5+4;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=base*(.55+Math.random()*.5)*(Math.random()<.15?.45:1);
+  confetti.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1.1+Math.random()*.5,h:hues[i%hues.length],s:Math.random()*2+1.4,fw:1,tw:Math.random()*7,sat:hues[0]===0&&hues[1]===0?0:90});}
+  confetti.push({x,y,vx:0,vy:0,life:.35,h:50,s:0,fw:2});}
+window.Playground=Object.assign(window.Playground||{},{firework,rockets,confetti});
 function burst(x,y,n,hues){for(let i=0;i<(n||40);i++){const a=Math.random()*Math.PI*2,sp=Math.random()*5+2;confetti.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3,life:1,h:hues?hues[i%hues.length]:Math.random()*360,s:Math.random()*4+2});}}
 function drawSky(ts){const t=ts/1000;sc.clearRect(0,0,SW,SH);
   for(const s of stars){const a=.35+.45*Math.sin(t*1.3+s.p);sc.globalAlpha=a;sc.fillStyle='#fff';sc.beginPath();sc.arc(s.x*SW,s.y*SH,s.r,0,7);sc.fill();}
@@ -222,7 +242,14 @@ function drawSky(ts){const t=ts/1000;sc.clearRect(0,0,SW,SH);
     sc.globalAlpha=a;sc.beginPath();sc.arc(x,y,s.r*.55,0,7);sc.fill();
     if(k>.05){const L=s.r*(1.4+3.4*k);sc.strokeStyle='rgb('+s.c+')';sc.lineWidth=.9;sc.beginPath();sc.moveTo(x-L,y);sc.lineTo(x+L,y);sc.moveTo(x,y-L);sc.lineTo(x,y+L);sc.stroke();
       sc.globalAlpha=a*.5;sc.lineWidth=.6;const D=L*.45;sc.beginPath();sc.moveTo(x-D,y-D);sc.lineTo(x+D,y+D);sc.moveTo(x-D,y+D);sc.lineTo(x+D,y-D);sc.stroke();}}
-  for(let i=confetti.length-1;i>=0;i--){const c=confetti[i];c.x+=c.vx;c.y+=c.vy;c.vy+=c.heart?.07:.12;c.vx*=c.heart?.985:.99;c.life-=c.heart?.008:.014;if(c.life<=0){confetti.splice(i,1);continue;}sc.globalAlpha=Math.min(1,Math.max(0,c.life));sc.fillStyle='hsl('+c.h+' 90% '+(c.heart?68:65)+'%)';if(c.heart){c.rot+=c.vr;c.x+=Math.sin(c.life*9)*.4;drawHeart(c.x,c.y,c.s,c.rot);}else sc.fillRect(c.x,c.y,c.s,c.s);}
+  for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.y+=r.vy;r.vy+=.07;r.t++;r.x+=Math.sin(r.t/6)*.25;
+    for(let k=0;k<2;k++)confetti.push({x:r.x+(Math.random()-.5)*2,y:r.y+Math.random()*4,vx:(Math.random()-.5)*.6,vy:Math.random()*.8+.4,life:.35+Math.random()*.25,h:45,s:1.2,fw:1,tw:0,sat:90});
+    sc.globalAlpha=.9;sc.fillStyle='#fff4cf';sc.beginPath();sc.arc(r.x,r.y,1.6,0,7);sc.fill();if(r.y<=r.ty||r.vy>=0){shell(r.x,r.y,r.hues);rockets.splice(i,1);}}
+  for(let i=confetti.length-1;i>=0;i--){const c=confetti[i];
+    if(c.fw===2){c.life-=.03;if(c.life<=0){confetti.splice(i,1);continue;}sc.globalAlpha=c.life*1.6;sc.fillStyle='#fff';sc.beginPath();sc.arc(c.x,c.y,(.35-c.life)*120+6,0,7);sc.fill();continue;} /* the flash */
+    if(c.fw){c.x+=c.vx;c.y+=c.vy;c.vy+=.035;c.vx*=.975;c.vy*=.975;c.life-=.011;if(c.life<=0){confetti.splice(i,1);continue;}const tw=c.life<.5?.5+.5*Math.sin(t*22+c.tw):1;sc.globalAlpha=Math.min(1,c.life)*tw;
+      const col='hsl('+c.h+' '+c.sat+'% '+(c.life>1?92:72)+'%)';sc.fillStyle=col;sc.globalAlpha*=.22;sc.beginPath();sc.arc(c.x,c.y,c.s*2.6,0,7);sc.fill();sc.globalAlpha=Math.min(1,c.life)*tw;sc.beginPath();sc.arc(c.x,c.y,c.s,0,7);sc.fill();continue;}
+    c.x+=c.vx;c.y+=c.vy;c.vy+=c.heart?.07:.12;c.vx*=c.heart?.985:.99;c.life-=c.heart?.008:.014;if(c.life<=0){confetti.splice(i,1);continue;}sc.globalAlpha=Math.min(1,Math.max(0,c.life));sc.fillStyle='hsl('+c.h+' 90% '+(c.heart?68:65)+'%)';if(c.heart){c.rot+=c.vr;c.x+=Math.sin(c.life*9)*.4;drawHeart(c.x,c.y,c.s,c.rot);}else sc.fillRect(c.x,c.y,c.s,c.s);}
   sc.globalAlpha=1;requestAnimationFrame(drawSky);}
 requestAnimationFrame(drawSky);
 /* ---------- string lights ---------- */
@@ -233,8 +260,28 @@ requestAnimationFrame(drawSky);
   function set(){const d=new Date(),sec=d.getSeconds()+(RMc?0:d.getMilliseconds()/1000),min=d.getMinutes()+sec/60,hr=(d.getHours()%12)+min/60;
     H.setAttribute('transform','rotate('+(hr*30).toFixed(2)+' 110 96)');M.setAttribute('transform','rotate('+(min*6).toFixed(2)+' 110 96)');S.setAttribute('transform','rotate('+(sec*6).toFixed(2)+' 110 96)');}
   set();if(RMc)setInterval(set,1000);else(function tick(){set();requestAnimationFrame(tick);})();})();
+/* ---------- New Year's Eve, on Central time (she is in Minnesota) ----------
+   On Dec 31 the sign under the clock counts down to midnight. At midnight, with the page open: twelve strikes, fireworks across
+   the whole sky for half a minute, the greeting under the scene, and a phrase of Auld Lang Syne. Opened on Jan 1: the greeting,
+   a few fireworks, and the sign reads 2027; the plane's banner leads with Happy 2027 that day. Other days: nothing.
+   Dev: ?nye=eve (midnight in 20 s; &in=N for N seconds), ?nye=now (midnight at once), ?nye=day (Jan 1). */
+const NYE=(function(){const eve=Date.parse('2026-12-31T06:00:00Z'),mid=Date.parse('2027-01-01T06:00:00Z'),end=Date.parse('2027-01-02T06:00:00Z');
+  const d=q.get('nye'),now=Date.now();let m=mid;if(d==='eve')m=now+1000*(+q.get('in')||20);else if(d==='now')m=now-1;else if(d==='day')m=now-3600000;
+  const sign=$('#sign'),big=$('#signBig'),small=$('#signSmall'),note=$('#nyeNote');let struck=false,timer=0;const N={day:false};
+  const pad=n=>String(n).padStart(2,'0');
+  function strike(){if(struck)return;struck=true;N.day=true;sign.classList.remove('off');sign.classList.remove('soon');big.textContent='2027';small.textContent='HAPPY NEW YEAR';note.hidden=false;requestAnimationFrame(()=>note.classList.add('on'));
+    snd.midnight();let k=0;const salvo=()=>{if(k++>=14||document.hidden)return;firework(SW*(.1+Math.random()*.8),SH*(.12+Math.random()*.35));if(k%3===0)firework(SW*(.1+Math.random()*.8),SH*(.1+Math.random()*.3));setTimeout(salvo,900+Math.random()*1300);};setTimeout(salvo,700);
+    const c=$('#scene').getBoundingClientRect();hearts(c.left+c.width*.58,c.top+c.height*.85,24);toast('Happy New Year, Brandi.',4000);}
+  function tick(){const now=Date.now(),left=m-now;
+    if(left<=0){if(now<m+86400000){if(!struck&&d!=='now'&&now>m+60000){struck=true;N.day=true;sign.classList.remove('off');big.textContent='2027';small.textContent='HAPPY NEW YEAR';note.hidden=false;requestAnimationFrame(()=>note.classList.add('on'));
+          setTimeout(()=>{for(let i=0;i<3;i++)setTimeout(()=>firework(SW*(.15+Math.random()*.7),SH*(.12+Math.random()*.3)),i*800);},1500);} /* opened on the day itself */
+        else strike();}return;}
+    if(now<m-86400000){timer=setTimeout(tick,60000);return;} /* not the eve yet */
+    sign.classList.remove('off');const s=Math.ceil(left/1000);big.textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);sign.classList.toggle('soon',s<=60);
+    timer=setTimeout(tick,left%1000||1000);}
+  tick();document.addEventListener('visibilitychange',()=>{if(!document.hidden){clearTimeout(timer);tick();}});return N;})();
 /* ---------- little things in the scene ---------- */
-$('#star').addEventListener('click',()=>{const s=$('#star');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');const r=s.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,30,[45,50,55]);snd.note(5);});
+$('#star').addEventListener('click',()=>{const s=$('#star');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');const r=s.getBoundingClientRect();firework(r.left+r.width/2,r.top+r.height/2);snd.note(5);});
 $('#cheers').addEventListener('click',()=>{const m=$('#cheers');m.classList.remove('clink');void m.offsetWidth;m.classList.add('clink');const r=m.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,36,[45,50,55,40]);snd.clink();toast('Cheers to 2027.');});
 /* Molly and Twig, tug of war. Now and then (a true story) Twig lets go, trots round behind Molly, climbs on, and she looks back
    over her shoulder, steps out from under him, and they pick the rope back up. Every minute or so; brandi.html?twig makes it
@@ -285,7 +332,8 @@ tugScene($('#pups').parentNode);
       snd.note(3);snd.note(5);setTimeout(()=>window.openWorkshop&&window.openWorkshop(),500);return true;}},
     star:{name:'the plan',open(){const c=mid();burst(c[0],c[1],90,[45,50,55]);snd.note(2);snd.note(4);snd.note(5);openShow();}},
     heart:{name:'hearts',open(){const c=mid();burst(c[0],c[1],70,[340,350,0,20]);hearts(c[0],c[1],40);snd.note(2);snd.note(4);}},
-    circle:{name:'the balloon',open(){const c=mid();burst(c[0],c[1],90,[40,45,50,340]);snd.note(0);snd.note(4);snd.note(7);setTimeout(()=>showBalloon(),500);}}
+    circle:{name:'the balloon',open(){const c=mid();burst(c[0],c[1],90,[40,45,50,340]);snd.note(0);snd.note(4);snd.note(7);setTimeout(()=>showBalloon(),500);}},
+    flick:{name:'a firework',open(){const r=scene.getBoundingClientRect(),a=pts[0],z=pts[pts.length-1];firework(r.left+z[0],r.top+z[1]);snd.note(1);}}
   };
   window.Playground=Object.assign(window.Playground||{},{projects:PROJECTS});
   /* What was drawn. A letter B, in one stroke or as a stem and then its bowls within a moment, is checked first because a B drawn in one
@@ -298,11 +346,15 @@ tugScene($('#pups').parentNode);
     if(pts.length>18&&!stemmed&&isStar(pts))return {shape:'star',strokes:[pts],log:'star: the plan'};
     if(pts.length>25&&isHeart(pts))return {shape:'heart',strokes:[pts],log:'heart'};
     if(pts.length>25){const e=isEnso(pts);if(e==='cw')return {shape:'circle',strokes:[pts],log:'circle cw'};if(e==='ccw')return {shape:'ccw',strokes:[pts],log:'circle ccw'};}
+    if(pts.length>3&&isFlick(pts))return {shape:'flick',strokes:[pts],log:'flick: a firework'};
     return null;}
+  /* A flick: one short straight stroke upward, a quick throw at the sky. Kept a moment as a stem too, in case a B's bowls follow it. */
+  function isFlick(p){const a=p[0],z=p[p.length-1],dy=a[1]-z[1],dx=Math.abs(z[0]-a[0]),dist=Math.hypot(dx,dy);if(dy<55||dx>.38*dy)return false;
+    let len=0;for(let i=1;i<p.length;i++)len+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return len<1.25*dist;}
   function end(){if(!drawing)return;drawing=false;window.__lastPts=pts.slice();const rec=window.__strokeRec;const got=shapeOf();
     if(got){if(rec)rec(got.log,got.strokes);
       if(got.shape==='ccw')toast('A circle. Try it the way the clock goes.');
-      else{if(got.shape==='B')lastStroke=null;if(PROJECTS[got.shape].open(got.strokes))return;}}
+      else{if(got.shape==='B')lastStroke=null;if(got.shape==='flick')lastStroke={pts:pts.slice(),t:performance.now()};if(PROJECTS[got.shape].open(got.strokes))return;}}
     else{lastStroke={pts:pts.slice(),t:performance.now()};if(rec)rec('nothing',[pts]);} /* kept a moment, in case the bowls of a B follow this stem */
     /* the fade stops as soon as a new stroke begins, so a second stroke drawn right after the first is not wiped out from under it */
     const mine=pts;fade=0;const fadeOut=()=>{if(pts!==mine)return;fade+=.06;render(1-fade);if(fade<1)requestAnimationFrame(fadeOut);else{pts=[];fade=0;tx.clearRect(0,0,tc.width,tc.height);}};fadeOut();}
@@ -342,7 +394,7 @@ tugScene($('#pups').parentNode);
     const cx=xs.reduce((a,b)=>a+b)/p.length,cy=ys.reduce((a,b)=>a+b)/p.length;const d=p.map(q=>Math.hypot(q[0]-cx,q[1]-cy));const m=d.reduce((a,b)=>a+b)/d.length;const sd=Math.sqrt(d.reduce((a,b)=>a+(b-m)*(b-m),0)/d.length);if(sd/m>.22||Math.min(...d)/m<.5)return false;
     let turn=0;for(let i=2;i<p.length;i++){const a1=Math.atan2(p[i-1][1]-p[i-2][1],p[i-1][0]-p[i-2][0]),a2=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0]);let dd=a2-a1;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;turn+=dd;}
     if(Math.abs(turn)<4.6||Math.abs(turn)>8.2)return false;return turn>0?'cw':'ccw';}
-  window.__isHeart=isHeart;window.__isEnso=isEnso;window.__isStar=isStar;
+  window.__isHeart=isHeart;window.__isEnso=isEnso;window.__isStar=isStar;window.__isFlick=isFlick;
   /* Dev only, brandi.html?strokes: a strip at the foot of the page says what the page made of each stroke, with the B test's
      reason when it was not a B, and shares the strokes as JSON so a stroke drawn on someone else's phone can be replayed here
      (paste into tools/gestures/recorded.json). Off without the parameter: nothing is recorded. */
@@ -383,19 +435,19 @@ document.addEventListener('DOMContentLoaded',async()=>{let had=false;try{had=!!l
   function done(){let L=[];try{L=JSON.parse(localStorage.getItem(DONE_KEY))||[];}catch(_){}if(!Array.isArray(L))return [];const P=plan();return L.filter(e=>e&&e.id).map(e=>label(e,P)).filter(Boolean);}
   let flying=false,timer=0,pending=false,seen=done().length;
   const busy=()=>document.hidden||document.documentElement.classList.contains('show-open')||$('#balOv').classList.contains('on');
-  function fly(items){if(flying||!items.length)return;flying=true;ban.textContent='';items.slice(0,3).forEach(s=>{const b=document.createElement('b');b.innerHTML='<i>\u2713</i>';b.appendChild(document.createTextNode(s));ban.appendChild(b);});
+  function fly(items){if(flying||!items.length)return;flying=true;ban.textContent='';items.slice(0,3).forEach(s=>{const b=document.createElement('b');b.innerHTML=/^Happy /.test(s)?'<i class="y">\u2605</i>':'<i>\u2713</i>';b.appendChild(document.createTextNode(s));ban.appendChild(b);});
     box.classList.add('fly');const W=scene.clientWidth,H=scene.clientHeight,bw=box.offsetWidth,y=H*.11,travel=W+bw+28,dur=travel/Math.max(64,travel/18)*1000,t0=performance.now();
     (function step(now){const u=Math.min(1,(now-t0)/dur),x=W+14-u*travel,bob=Math.sin(now/850)*2.4;box.style.transform='translate('+x.toFixed(1)+'px,'+(y+bob).toFixed(1)+'px)';wing.style.transform='rotate('+(Math.cos(now/850)*2.2).toFixed(2)+'deg)';
       if(u<1)requestAnimationFrame(step);else{box.classList.remove('fly');flying=false;next();}})(t0);}
   function next(ms){clearTimeout(timer);timer=setTimeout(tryFly,ms==null?70000+Math.random()*50000:ms);}
-  function tryFly(){if(RM&&!dev)return;if(busy()){pending=true;return;}pending=false;const items=done();if(items.length)fly(items);else if(dev)fly(['Nothing ticked off yet','This is where it would go']);}
+  function tryFly(){if(RM&&!dev)return;if(busy()){pending=true;return;}pending=false;let items=done();if(NYE.day)items=['Happy 2027'].concat(items);if(items.length)fly(items);else if(dev)fly(['Nothing ticked off yet','This is where it would go']);}
   /* a flight held back while a project was open, or the page hidden, goes once that ends */
   const resume=()=>{if(pending&&!busy())next(1400);};
   new MutationObserver(resume).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   new MutationObserver(resume).observe($('#balOv'),{attributes:true,attributeFilter:['class']});
   document.addEventListener('visibilitychange',resume);
   addEventListener('storage',e=>{if(e.key!==DONE_KEY)return;const n=done().length;if(n>seen){pending=true;resume();}seen=n;});
-  if(dev)next(600);else if(seen)next(6000+Math.random()*3000);
+  if(dev)next(600);else if(seen||NYE.day)next(6000+Math.random()*3000);
   window.Playground=Object.assign(window.Playground||{},{fly:tryFly,done});})();
 /* Self-update lives in self-update.js; hold a reload while a project or the balloon is open. */
 window.selfUpdateHold=()=>document.documentElement.classList.contains('show-open')||$('#balOv').classList.contains('on');

@@ -47,8 +47,8 @@ include the script; the stamp is added at deploy, not in the source. A page can 
 
 `brandi.html` is Brandi's Playground ("where work becomes play"): a sky to draw on, where each
 shape opens a project. The shapes and what they open are the `PROJECTS` table in the page's
-script (B: the workshop, star: the plan, heart: hearts, circle: the balloon); `shapeOf()` reads
-the stroke. To add a project, teach `shapeOf()` the new shape if it is new and add a line to
+script (B: the workshop, star: the plan, heart: hearts, circle: the balloon, a flick straight up: a
+firework); `shapeOf()` reads the stroke. To add a project, teach `shapeOf()` the new shape if it is new and add a line to
 `PROJECTS`; add samples to `tools/gestures/samples.mjs` and run `node tools/gestures/run.mjs`
 and `node tools/gestures/browser-check.mjs` (static server at the repo root on 8777). Projects
 open over the page in a frame (`openShowOverlay(src)`). The page keeps one setting of its own
@@ -69,6 +69,18 @@ event); never while a project is open or the page is hidden, and not under reduc
 clause, or a `short` field if the plan's task has one. `brandi.html?plane` flies at once, with stand-in lines when the list is
 empty. Check it with `node tools/playground/plane.mjs` (static server at the repo root on 8777; it also draws the star and ticks
 a task in the frame).
+
+The scene since Dec 30, 2026 (Christmas over): a post clock where the tree stood, keeping the phone's time with a sweeping
+second hand, the star up in the sky (a tap launches a firework), gold and silver lights, two champagne flutes in the footer
+(`#cheers`, a clink and "Cheers to 2027."), and party hats on the dogs. Fireworks (`firework(x,y)`, viewport coordinates) are
+drawn on the full-page sky canvas with the confetti.
+
+New Year's Eve runs on Central time, hard-coded (`NYE`, midnight = 2027-01-01T06:00Z; she is in Minnesota). On Dec 31 a sign
+under the clock (`#sign`) counts down; at midnight with the page open it strikes: twelve chimes and a phrase of Auld Lang Syne
+on the tone synth, fireworks across the sky for half a minute, the greeting under the scene (`#nyeNote`), the sign reads 2027.
+Opened on Jan 1: the greeting, three fireworks, and the plane's banner leads with "Happy 2027" (it flies that day even with an
+empty list). Jan 2 on: nothing. Dev: `?nye=eve` (midnight in 20 s; `&in=N` seconds), `?nye=now`, `?nye=day`. Check it with
+`node tools/playground/nye.mjs`; the gesture samples include upward flicks (`up #N`, want `flick`), and downward ones stay nothing.
 
 Molly and Twig: `tugScene()` runs their tug of war, and about once a minute an episode (a true story): Twig lets go, trots round
 behind Molly, climbs on, she looks back and steps out from under him, and they pick the rope back up. `brandi.html?twig` runs it

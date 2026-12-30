@@ -1,5 +1,5 @@
 // Synthetic gesture samples for the B recognizer and the calendar's star, heart and enso.
-// Each sample: {name, want: 'B'|'star'|'heart'|'enso'|'none', strokes:[[[x,y],...],...]}.
+// Each sample: {name, want: 'B'|'star'|'heart'|'enso'|'flick'|'none', strokes:[[[x,y],...],...]}. A flick is one short straight stroke upward (a firework); the same stroke downward is nothing.
 // Shapes are drawn parametrically with jitter, tilt, scale and uneven proportions so the tests
 // cover sloppy handwriting, not one ideal glyph. Deterministic: same seed, same samples.
 let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
@@ -24,6 +24,7 @@ function letterP(o){const {h=140}=o;const q=h/4;return [finish([...line([0,h/2],
 function letterR(o){const {h=140}=o;const q=h/4;return [finish([...line([0,h/2],[0,-h/2],30),...arc(0,-q,h*.45,q,-Math.PI/2,Math.PI/2,24),...line([0,0],[h*.5,h/2],20)],o)];}
 function scribble(o){const pts=[];let x=0,y=0;for(let i=0;i<80;i++){x+=R(-30,30);y+=R(-30,30);x=Math.max(-80,Math.min(80,x));y=Math.max(-80,Math.min(80,y));pts.push([x,y]);}return [finish(pts,o)];}
 function flick(o){return [finish(line([R(-20,20),-120],[R(-20,20),120],25),o)];}
+function flickUp(o){const x=R(-20,20);return [finish(line([x,120],[x+R(-25,25),-120],R(4,25)|0),o)];}
 function star(o){const {r=70}=o;const pts=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+i*4*Math.PI/5;pts.push([Math.cos(a)*r,Math.sin(a)*r]);}const o2=[];for(let i=1;i<pts.length;i++)o2.push(...line(pts[i-1],pts[i],12));return [finish(o2,o)];}
 function heart(o){const {r=42}=o;const pts=[];for(let i=0;i<=20;i++){const a=-Math.PI*i/20;pts.push([-r+r*Math.cos(a),r*Math.sin(a)]);}pts.push(...line([-2*r,0],[0,2.4*r],18).slice(1),...line([0,2.4*r],[2*r,0],18).slice(1));for(let i=1;i<=20;i++){const a=-Math.PI*i/20;pts.push([r+r*Math.cos(a),r*Math.sin(a)]);}return [finish(pts,o)];}
 function enso(o){const {r=75,cw=true}=o;return [finish(arc(0,0,r,r*R(.85,1.1),-Math.PI/2,-Math.PI/2+(cw?1:-1)*Math.PI*1.9,60),o)];}
@@ -43,3 +44,4 @@ for(let i=0;i<10;i++)add(`B sloppy #${i}`,'B',letterB({h:R(80,160),rt:R(.3,.45),
 for(let i=0;i<4;i++){const o={tilt:R(-.1,.1),jit:2};add(`3 #${i}`,'none',digit3(o));add(`8 #${i}`,'none',digit8(o));add(`D #${i}`,'none',letterD(o));add(`P #${i}`,'none',letterP(o));add(`R #${i}`,'none',letterR(o));add(`scribble #${i}`,'none',scribble(o));add(`flick #${i}`,'none',flick({tilt:R(-.2,.2),jit:1}));}
 for(let i=0;i<3;i++){const o={tilt:R(-.12,.12),jit:2};add(`E #${i}`,'none',letterE(o));add(`rect #${i}`,'none',rect(o));add(`b #${i}`,'none',lowerB(o));add(`zigzag #${i}`,'none',zigzag(o));add(`diag #${i}`,'none',diag(o));add(`6 #${i}`,'none',digit6(o));}
 for(let i=0;i<3;i++){add(`star #${i}`,'star',star({r:R(55,90),tilt:R(-.2,.2),jit:.6}));add(`heart #${i}`,'heart',heart({r:R(36,52),tilt:R(-.08,.08),jit:.4}));add(`enso #${i}`,'enso',enso({r:R(60,90),jit:.5}));}
+for(let i=0;i<4;i++)add(`up #${i}`,'flick',flickUp({tilt:R(-.12,.12),jit:2}));
