@@ -524,6 +524,6 @@ WS.Release={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=pe
 WS.toys=[];WS.byId={};
 WS.register=function(id,mod){mod.id=id;WS.byId[id]=mod;WS.toys.push(mod);};
 WS.toast=function(msg,ms){const t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(WS.toast.id);WS.toast.id=setTimeout(()=>t.classList.remove('on'),ms||2600);};
-Dancers.whenProbed(()=>{});WS.cardVideo();WS.cardPhoto();WS.cardAudio();
+Dancers.whenProbed(()=>{});if(!window.WS_NO_CARD){WS.cardVideo();WS.cardPhoto();WS.cardAudio();} /* a page that sets WS_NO_CARD before this script (the New Year's card) does not load the Christmas card's media */
 try{if(document.fonts)document.fonts.load('700 40px Caveat');}catch(e){} /* the card's lettering is drawn on a canvas, which does not wait for a font */
 })();

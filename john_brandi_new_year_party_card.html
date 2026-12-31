@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e1130">
+<title>John &amp; Brandi's New Year's party card</title>
+<meta property="og:title" content="John &amp; Brandi's New Year's party card">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="workshop/workshop.css?v=1">
+<script src="self-update.js" defer></script>
+</head>
+<body class="in-demo">
+<!-- The New Year's party card: the constellation toy from the workshop (workshop/angle.js) on its own, with the New Year's
+     ending (workshop/nye.js). It is the Christmas card (john_brandi_christmas_card_puzzle.html) made over for the New Year,
+     for other people; nothing here links to the Christmas card, the workshop or the Playground, and it loads none of the
+     Christmas card's media. -->
+<section class="demo on vis"><div class="stage" id="stage"></div></section>
+<script>window.WS_NO_CARD=true;</script>
+<script src="workshop/shared.js?v=11"></script>
+<script src="workshop/angle.js?v=1"></script>
+<script src="workshop/nye.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+/* A New Year's photo for the end of the card: its path, and where their faces are, as fractions of its width and height.
+   None yet: the card ends on the fireworks and the words. */
+const PHOTO=null,FOCUS=[.5,.4];
+const el=document.getElementById('stage');let stage=null,inst=null,release=null,solved=false,touched=false,soundBtn=null;
+function mount(){el.innerHTML='';stage=WS.Stage(el);
+  const api={difficulty:'medium',sound:WS.sound,hint:(t,ms)=>stage.hint(t,ms),
+    /* solved: hand over to the New Year's ending */
+    solved(o){if(solved)return;solved=true;if(soundBtn)soundBtn.remove();stage.solvedAt=performance.now();WS.sound.chime();
+      const run=()=>{if(release)release.stop();release=WS.NYE.play(stage,Object.assign({onReplay:run,photo:PHOTO,focus:FOCUS},o||{}));};run();}};
+  try{inst=WS.byId.angle.mount(stage,api)||{};}catch(e){console.error(e);inst={};}
+  /* sound on: a real tap, which is what a phone wants before it lets the page make a sound, and the player's say that
+     they want it (for this visit; nothing is saved). It answers with a chime and goes. */
+  const b=soundBtn=document.createElement('button');b.className='tapsound on';b.type='button';b.textContent='sound on';
+  for(const e of ['pointerdown','pointerup','touchstart','touchend'])b.addEventListener(e,ev=>ev.stopPropagation()); /* the sky does not turn under it */
+  b.addEventListener('click',()=>{WS.soundForce=true;WS.sound.unlock();WS.sound.chime();b.remove();soundBtn=null;});
+  el.appendChild(b);}
+mount();
+/* a phone lets the page make a sound only after a real touch: every touch asks, until the browser says yes */
+for(const e of ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup','click','keydown'])document.addEventListener(e,()=>WS.sound.unlock(),true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&inst&&inst.pause)try{inst.pause();}catch(e){}});
+/* a newer version of the page is picked up as it opens, and never once the puzzle has been touched */
+addEventListener('pointerdown',()=>{touched=true;},true);
+window.selfUpdateHold=()=>touched;
+addEventListener('load',()=>{try{if(window.SelfUpdate)window.SelfUpdate.check();}catch(e){}});
+window.CardPuzzle={get stage(){return stage;},get inst(){return inst;},get solved(){return solved;},get release(){return release;}};
+})();
+</script>
+</body>
+</html>
