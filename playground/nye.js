@@ -329,6 +329,8 @@ function startBanter(){if(banterOn)return;banterOn=true;nextBanter();}function s
    ===================================================================================================================== */
 let mode='off',shown=false,fired=new Set(),struckHere=false,showT=[],fwT=0,balT=0,bannerT=0,lastMid=P.nye.mid;
 const BANNERS=['Goodbye 2026','Hello 2027','Happy New Year, Brandi','Twig says hi','Molly says woof','Cheers to 2027','Midnight in {left}','Draw a star','Same couch, same dogs'];
+/* the year in review, towed three at a time in order */
+const REVIEW=['Dec 11: Minnesota to you','Dec 14: the trip home','Dec 15 to 22: eight doors','Dec 22: wheels down, 11:12','Dec 25: the card','Dec 30: Twig meets Molly','Dec 31: this'];let reviewAt=0;
 const busy=()=>document.hidden||document.documentElement.classList.contains('show-open')||(($('#balOv')||{}).classList||{contains(){return false;}}).contains('on');
 function setBooth(on){if(on===shown)return;shown=on;booth.hidden=!on;if(on){rebuildTicker();bClock.textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}}
 setInterval(()=>{if(shown)bClock.textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});},5000);
@@ -342,10 +344,10 @@ function setMode(m){if(m===mode)return;const prev=mode;mode=m;
   if(m==='after'){bTitle.textContent='Happy New Year, Brandi';tickBank=TICKER_AFTER;rebuildTicker();stopBanter();}
   if(m==='morning'){bTitle.textContent='The morning after';tickBank=TICKER_AFTER;rebuildTicker();replayBtn.hidden=false;clearQueue();bank=shuffle(MORNING.slice(1));enqueue(MORNING[0]);startBanter();}}
 /* the build-up: fireworks that come more often as midnight nears; balloons; the plane's banners */
-function scheduleFirework(){clearTimeout(fwT);if(mode!=='eve'&&mode!=='final')return;const left=P.nye.mid-Date.now();const gap=left>3*HOUR?rnd(150,240):left>HOUR?rnd(70,120):left>30*MIN?rnd(40,70):left>10*MIN?rnd(22,38):left>2*MIN?rnd(11,18):rnd(5,8);
+function scheduleFirework(){clearTimeout(fwT);if(mode!=='eve'&&mode!=='final')return;const left=P.nye.mid-Date.now();const gap=left>3*HOUR?rnd(80,140):left>HOUR?rnd(50,90):left>30*MIN?rnd(40,70):left>10*MIN?rnd(22,38):left>2*MIN?rnd(11,18):rnd(5,8);
   fwT=setTimeout(()=>{if((mode==='eve'||mode==='final')&&!busy()&&!RM){const [SW,SH]=P.size();P.firework(SW*rnd(.12,.88),SH*rnd(.1,.4));}scheduleFirework();},gap*1000);}
 function scheduleBalloons(){clearTimeout(balT);if(mode!=='eve')return;const left=P.nye.mid-Date.now();balT=setTimeout(()=>{if(mode==='eve'&&!busy()&&!RM){letGo();if(Math.random()<.3)enqueue(pick(REACT.balloons));}scheduleBalloons();},(left>HOUR?rnd(60,110):rnd(30,55))*1000);}
-function scheduleBanner(){clearTimeout(bannerT);if(mode!=='eve')return;bannerT=setTimeout(()=>{if(mode==='eve'&&P.flyWith&&!busy()){const n=P.nye.mid-Date.now()<30*MIN?2:1;P.flyWith(shuffle(BANNERS).slice(0,n+1).map(fill));}scheduleBanner();},rnd(150,260)*1000);}
+function scheduleBanner(){clearTimeout(bannerT);if(mode!=='eve')return;bannerT=setTimeout(()=>{if(mode==='eve'&&P.flyWith&&!busy()){const n=P.nye.mid-Date.now()<30*MIN?2:1;if(Math.random()<.5){P.flyWith(REVIEW.slice(reviewAt,reviewAt+3));reviewAt=(reviewAt+3)%REVIEW.length;}else P.flyWith(shuffle(BANNERS).slice(0,n+1).map(fill));}scheduleBanner();},rnd(120,200)*1000);}
 /* the ball: a pole grows above the clock and a mirror ball comes down it through the last minute, sparkling onto the sky */
 const drop=$('#drop'),ball=$('#ball'),sceneSvg=$('#scene svg'),countEl=$('#count');let lastCount=-1,sparkT=0;
 function sceneToView(x,y){try{const pt=sceneSvg.createSVGPoint();pt.x=x;pt.y=y;const m=sceneSvg.getScreenCTM();const q=pt.matrixTransform(m);return [q.x,q.y];}catch(e){return null;}}
