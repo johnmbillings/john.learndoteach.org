@@ -1,0 +1,47 @@
+/* New Year's Eve on Brandi's Playground: the booth under the scene, the ball on the clock, the ten count. See playground/nye.js. */
+.booth{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 12px 8px;position:relative;overflow:hidden}
+.booth[hidden]{display:none}
+.booth .bh{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted);min-height:20px}
+.booth .live{color:#fff;background:#c8323f;border-radius:6px;padding:3px 7px 3px 6px;display:inline-flex;align-items:center;gap:5px;letter-spacing:.1em;flex:none}
+.booth .live i{width:6px;height:6px;border-radius:50%;background:#fff;display:inline-block;animation:livedot 1.2s ease-in-out infinite}
+.booth .live.replay{background:#3a3f86}.booth .live.off{background:#444866;color:#cfd0ff}.booth .live.off i{display:none}
+@keyframes livedot{50%{opacity:.25}}
+.booth .bt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-size:10.5px;letter-spacing:.08em}
+.booth .bclock{flex:none;font-variant-numeric:tabular-nums;color:var(--gold);letter-spacing:.04em}
+.booth .desk{display:flex;align-items:flex-end;gap:8px;margin-top:10px;min-height:118px}
+.booth .host{flex:none;width:64px;text-align:center;font-size:10px;color:var(--muted);line-height:1.2}
+.booth .host b{display:block;font-weight:700;margin-top:2px;white-space:nowrap}
+.booth .host svg{width:64px;height:64px;display:block;margin:0 auto;overflow:visible;transition:transform .2s}
+.booth .host.talk svg{animation:bob .32s ease-in-out infinite alternate}
+.booth .host.talk .mouth{animation:mouth .21s ease-in-out infinite alternate;transform-origin:40px 51px;transform-box:view-box}
+.booth .host.k .glass{animation:swirl 4s ease-in-out infinite;transform-origin:68px 70px;transform-box:view-box}
+@keyframes bob{from{transform:rotate(-2deg) translateY(0)}to{transform:rotate(2deg) translateY(-1.5px)}}
+@keyframes mouth{from{transform:scaleY(.35)}to{transform:scaleY(1.15)}}
+@keyframes swirl{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+.booth .bubbles{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:118px}
+.booth .bub{margin:0;position:relative;font-size:13.5px;line-height:1.35;padding:7px 11px;border-radius:14px;background:rgba(255,255,255,.1);color:var(--ink);max-width:95%;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.booth .bub.on{opacity:1;transform:none}
+.booth .bub:first-child:not(:last-child){opacity:.55}
+.booth .bub.d{align-self:flex-start;border-bottom-left-radius:4px}
+.booth .bub.k{align-self:flex-end;border-bottom-right-radius:4px;background:rgba(255,207,92,.14)}
+.booth .bub.d::after,.booth .bub.k::after{content:"";position:absolute;bottom:0;width:0;height:0;border:6px solid transparent}
+.booth .bub.d::after{left:-7px;border-right-color:rgba(255,255,255,.1);border-bottom-color:rgba(255,255,255,.1);border-left:0}
+.booth .bub.k::after{right:-7px;border-left-color:rgba(255,207,92,.14);border-bottom-color:rgba(255,207,92,.14);border-right:0}
+.booth .ticker{margin:10px -12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(14,17,48,.5);overflow:hidden;white-space:nowrap;font:600 11.5px/26px "Fredoka",sans-serif;letter-spacing:.03em;color:#fff4cf}
+.booth .tk{display:inline-block;animation:tickmove 40s linear infinite;will-change:transform;padding-left:0}
+.booth .tk span{display:inline-block;padding-right:0}
+@keyframes tickmove{to{transform:translateX(-50%)}}
+.booth .bfoot{margin:6px 0 0;text-align:center;color:var(--muted);font-size:11px;opacity:.8}
+.booth .replay[hidden]{display:none}
+.booth .replay{margin:10px auto 4px;display:flex;font-size:15px;padding:10px 18px;cursor:pointer;font-family:inherit}
+@media (prefers-reduced-motion:reduce){.booth .tk,.booth .live i,.booth .host.talk svg,.booth .host.talk .mouth,.booth .host.k .glass{animation:none}}
+/* the ball on the clock, the last minute */
+#drop{opacity:0;transition:opacity 1.2s}#drop.on{opacity:1}
+#ball circle:first-child{filter:drop-shadow(0 0 3px #ffe9a8)}
+#ball .gl{animation:glint .5s ease-in-out infinite alternate}@keyframes glint{from{opacity:.3}to{opacity:1}}
+/* the ten count over the scene */
+.count{position:absolute;left:0;right:0;top:36%;text-align:center;pointer-events:none;font:700 min(92px,24vw)/1 "Fredoka",sans-serif;color:#fff4cf;text-shadow:0 0 24px rgba(255,207,92,.6),0 2px 0 rgba(0,0,0,.35);opacity:0}
+.count.pop{animation:cpop 1s ease-out forwards}
+.count.gold{color:var(--gold)}
+@keyframes cpop{0%{opacity:0;transform:scale(1.7)}18%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){.count.pop{animation:none;opacity:1}}
