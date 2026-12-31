@@ -92,7 +92,9 @@ html.show-open,html.show-open body{overflow:hidden}
 #balOv.away .bal-cap{opacity:0;transition:opacity 4s 6s}
 #balOv .bal-x{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px Nunito,sans-serif}
 </style>
+<link rel="stylesheet" href="playground/nye.css?v=1">
 <script src="self-update.js" defer></script>
+<script src="playground/nye.js?v=1" defer></script>
 </head>
 <body>
 <canvas id="sky"></canvas>
@@ -110,6 +112,7 @@ html.show-open,html.show-open body{overflow:hidden}
     <linearGradient id="gTree" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#2ea36b"/><stop offset="1" stop-color="#145a37"/></linearGradient>
     <radialGradient id="gSnow" cx=".5" cy=".4"><stop offset="0" stop-color="#e9ecff"/><stop offset="1" stop-color="#b8bde8"/></radialGradient>
     <filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+    <radialGradient id="gBall" cx=".35" cy=".3"><stop offset="0" stop-color="#fff8dc"/><stop offset=".5" stop-color="#ffd56b"/><stop offset="1" stop-color="#b8781a"/></radialGradient>
   </defs>
   <ellipse cx="180" cy="214" rx="200" ry="22" fill="url(#gSnow)"/>
   <!-- the moon -->
@@ -125,6 +128,9 @@ html.show-open,html.show-open body{overflow:hidden}
     <g id="ticks" stroke="#1a1e4d" stroke-width="1.4" stroke-linecap="round"></g>
     <path id="hourHand" d="M110 99 V85" stroke="#1a1e4d" stroke-width="2.8" stroke-linecap="round"/><path id="minHand" d="M110 100 V80" stroke="#1a1e4d" stroke-width="2" stroke-linecap="round"/>
     <path id="secHand" d="M110 101 V79" stroke="#ff6f91" stroke-width=".9" stroke-linecap="round"/><circle cx="110" cy="96" r="1.7" fill="#ff6f91"/>
+    <!-- New Year's Eve, the last minute: a pole above the clock and a mirror ball down it (playground/nye.js) -->
+    <g id="drop" aria-hidden="true"><path d="M110 70 V20" stroke="#4a50a3" stroke-width="1.6" stroke-linecap="round"/><circle cx="110" cy="20" r="1.6" fill="#ffd56b"/>
+      <g id="ball" transform="translate(110 24)"><circle r="7.5" fill="url(#gBall)"/><g stroke="rgba(255,255,255,.55)" stroke-width=".5" fill="none"><ellipse rx="7.5" ry="2.6"/><ellipse rx="7.5" ry="5.3"/><ellipse rx="2.6" ry="7.5"/><ellipse rx="5.3" ry="7.5"/><path d="M-7.5 0 H7.5 M0 -7.5 V7.5"/></g><circle r="7.5" fill="none" stroke="#fff4cf" stroke-width=".8"/><circle class="gl" cx="-2.6" cy="-2.8" r="1.1" fill="#fff"/></g></g>
     <g id="sign" class="off"><path d="M92 121 L92 128 M128 121 L128 128" stroke="#ffd56b" stroke-width="1"/><rect x="84" y="128" width="52" height="24" rx="5" fill="#ff6f91"/>
       <text id="signBig" x="110" y="140" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="10" fill="#fff4cf">00:00:00</text>
       <text id="signSmall" x="110" y="148.5" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="5.6" letter-spacing=".3" fill="#fff4cf">TO MIDNIGHT</text></g>
@@ -171,7 +177,11 @@ html.show-open,html.show-open body{overflow:hidden}
 </svg>
 <div class="flight" aria-hidden="true"><div class="plane" id="plane"><svg viewBox="-22 -15 46 25"><line class="prop" x1="-19" y1="-7" x2="-19" y2="7" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><path d="M12,-5 L16,-14 L21,-14 L19,-5 Z" fill="#ff6f91"/><path d="M-18,0 C-18,-5 -10,-6 2,-6 L12,-6 C16,-6 18,-4 18,-1 L18,1 C18,3 16,5 12,5 L2,5 C-10,5 -18,5 -18,0 Z" fill="#e9ecff"/><path d="M-4,1 L7,1 L10,8 L0,8 Z" fill="#b8bde8"/><path d="M11,-1 L19,-1 L21,-3 L13,-3 Z" fill="#b8bde8"/><circle cx="-9" cy="-1.5" r="1.6" fill="#1a1e4d"/><circle cx="-3" cy="-1.5" r="1.6" fill="#1a1e4d"/><circle cx="3" cy="-1.5" r="1.6" fill="#1a1e4d"/></svg><i class="rope"></i><span class="banner"></span></div></div>
 <canvas id="trail"></canvas>
+<div class="count" id="count" aria-hidden="true"></div>
 </section>
+
+<!-- New Year's Eve: the broadcast booth, filled and run by playground/nye.js; hidden on other days -->
+<section class="booth" id="booth" aria-label="The booth" hidden></section>
 
 <p class="hand nye" id="nyeNote" hidden>Happy New Year, Brandi.</p>
 <p class="invite">Draw on the sky. Each shape opens a different project.</p>
@@ -216,7 +226,7 @@ const snd={chime(){if(!S.sound)return;tone(880,0,.5);tone(1320,.12,.6);},fanfare
     const F=[262,349,349,349,440,392,349,392,440,349,349,440,523,587],D=[1,1.5,.5,1,1,1.5,.5,1,1,1.5,.5,1,1,2.5];let t0=6.4;F.forEach((f,i)=>{tone(f,t0,D[i]*.46+.25,'triangle',.07);t0+=D[i]*.46;});},
   clink(){if(!S.sound)return;tone(2093,0,.9,'sine',.07);tone(2637,.02,.7,'sine',.04);tone(4186,.01,.3,'sine',.02);}};
 $('#mute').textContent=S.sound?'\u{1F514}':'\u{1F515}';
-$('#mute').addEventListener('click',()=>{S.sound=S.sound?0:1;save();$('#mute').textContent=S.sound?'\u{1F514}':'\u{1F515}';if(S.sound)snd.note(4);});
+$('#mute').addEventListener('click',()=>{S.sound=S.sound?0:1;save();$('#mute').textContent=S.sound?'\u{1F514}':'\u{1F515}';if(S.sound)snd.note(4);window.Playground.emit('mute',S.sound);});
 /* ---------- toast ---------- */
 let toastT=null;function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||2600);}
 /* ---------- sky: stars, twinkling stars, confetti ---------- */
@@ -228,12 +238,13 @@ function drawHeart(x,y,s,rot){sc.save();sc.translate(x,y);sc.rotate(rot);sc.scal
 /* Fireworks on the whole sky: a rocket climbs from the foot of the page with a sparkle trail and bursts into a shell of glowing
    embers that drift down and twinkle out. firework(x,y) in viewport coordinates, y where it bursts. */
 const rockets=[],FW=[[45,50,55],[340,350,0],[200,210,220],[140,150,160],[45,340,200],[0,0,0]];
-function firework(x,y){rockets.push({x,y:SH+12,ty:Math.max(40,y),vy:-(SH-Math.max(40,y))/52-3,hues:FW[Math.floor(Math.random()*FW.length)],t:0});}
+function firework(x,y,o){rockets.push({x,y:SH+12,ty:Math.max(40,y),vy:-(SH-Math.max(40,y))/52-3,hues:(o&&o.hues)||FW[Math.floor(Math.random()*FW.length)],t:0,morph:o&&o.morph});}
 function shell(x,y,hues){const n=70+Math.random()*50|0,base=Math.random()*5+4;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=base*(.55+Math.random()*.5)*(Math.random()<.15?.45:1);
   confetti.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1.1+Math.random()*.5,h:hues[i%hues.length],s:Math.random()*2+1.4,fw:1,tw:Math.random()*7,sat:hues[0]===0&&hues[1]===0?0:90});}
   confetti.push({x,y,vx:0,vy:0,life:.35,h:50,s:0,fw:2});}
-window.Playground=Object.assign(window.Playground||{},{firework,rockets,confetti});
-function burst(x,y,n,hues){for(let i=0;i<(n||40);i++){const a=Math.random()*Math.PI*2,sp=Math.random()*5+2;confetti.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3,life:1,h:hues?hues[i%hues.length]:Math.random()*360,s:Math.random()*4+2});}}
+/* Playground: what the page shares with its own scripts (playground/nye.js). layers are drawn on the sky after the confetti; emit() tells them what happened. */
+window.Playground=Object.assign(window.Playground||{},{firework,rockets,confetti,hearts,layers:[],size:()=>[SW,SH],snd,tone,toast,sound:()=>S.sound,emit(n,d){try{if(window.Playground.onEvent)window.Playground.onEvent(n,d);}catch(e){}}});
+window.Playground.burst=burst;function burst(x,y,n,hues){for(let i=0;i<(n||40);i++){const a=Math.random()*Math.PI*2,sp=Math.random()*5+2;confetti.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3,life:1,h:hues?hues[i%hues.length]:Math.random()*360,s:Math.random()*4+2});}}
 function drawSky(ts){const t=ts/1000;sc.clearRect(0,0,SW,SH);
   for(const s of stars){const a=.35+.45*Math.sin(t*1.3+s.p);sc.globalAlpha=a;sc.fillStyle='#fff';sc.beginPath();sc.arc(s.x*SW,s.y*SH,s.r,0,7);sc.fill();}
   /* twinkling stars: each rests dim and now and then flares, with four thin rays that grow at the peak */
@@ -244,12 +255,13 @@ function drawSky(ts){const t=ts/1000;sc.clearRect(0,0,SW,SH);
       sc.globalAlpha=a*.5;sc.lineWidth=.6;const D=L*.45;sc.beginPath();sc.moveTo(x-D,y-D);sc.lineTo(x+D,y+D);sc.moveTo(x-D,y+D);sc.lineTo(x+D,y-D);sc.stroke();}}
   for(let i=rockets.length-1;i>=0;i--){const r=rockets[i];r.y+=r.vy;r.vy+=.07;r.t++;r.x+=Math.sin(r.t/6)*.25;
     for(let k=0;k<2;k++)confetti.push({x:r.x+(Math.random()-.5)*2,y:r.y+Math.random()*4,vx:(Math.random()-.5)*.6,vy:Math.random()*.8+.4,life:.35+Math.random()*.25,h:45,s:1.2,fw:1,tw:0,sat:90});
-    sc.globalAlpha=.9;sc.fillStyle='#fff4cf';sc.beginPath();sc.arc(r.x,r.y,1.6,0,7);sc.fill();if(r.y<=r.ty||r.vy>=0){shell(r.x,r.y,r.hues);rockets.splice(i,1);}}
+    sc.globalAlpha=.9;sc.fillStyle='#fff4cf';sc.beginPath();sc.arc(r.x,r.y,1.6,0,7);sc.fill();if(r.y<=r.ty||r.vy>=0){if(r.morph&&window.Playground.morphBurst)window.Playground.morphBurst(r.x,r.y,r.morph,r.hues);else shell(r.x,r.y,r.hues);rockets.splice(i,1);}}
   for(let i=confetti.length-1;i>=0;i--){const c=confetti[i];
     if(c.fw===2){c.life-=.03;if(c.life<=0){confetti.splice(i,1);continue;}sc.globalAlpha=c.life*1.6;sc.fillStyle='#fff';sc.beginPath();sc.arc(c.x,c.y,(.35-c.life)*120+6,0,7);sc.fill();continue;} /* the flash */
     if(c.fw){c.x+=c.vx;c.y+=c.vy;c.vy+=.035;c.vx*=.975;c.vy*=.975;c.life-=.011;if(c.life<=0){confetti.splice(i,1);continue;}const tw=c.life<.5?.5+.5*Math.sin(t*22+c.tw):1;sc.globalAlpha=Math.min(1,c.life)*tw;
       const col='hsl('+c.h+' '+c.sat+'% '+(c.life>1?92:72)+'%)';sc.fillStyle=col;sc.globalAlpha*=.22;sc.beginPath();sc.arc(c.x,c.y,c.s*2.6,0,7);sc.fill();sc.globalAlpha=Math.min(1,c.life)*tw;sc.beginPath();sc.arc(c.x,c.y,c.s,0,7);sc.fill();continue;}
     c.x+=c.vx;c.y+=c.vy;c.vy+=c.heart?.07:.12;c.vx*=c.heart?.985:.99;c.life-=c.heart?.008:.014;if(c.life<=0){confetti.splice(i,1);continue;}sc.globalAlpha=Math.min(1,Math.max(0,c.life));sc.fillStyle='hsl('+c.h+' 90% '+(c.heart?68:65)+'%)';if(c.heart){c.rot+=c.vr;c.x+=Math.sin(c.life*9)*.4;drawHeart(c.x,c.y,c.s,c.rot);}else sc.fillRect(c.x,c.y,c.s,c.s);}
+  for(const L of window.Playground.layers){try{L(sc,t);}catch(e){}}
   sc.globalAlpha=1;requestAnimationFrame(drawSky);}
 requestAnimationFrame(drawSky);
 /* ---------- string lights ---------- */
@@ -266,11 +278,12 @@ requestAnimationFrame(drawSky);
    a few fireworks, and the sign reads 2027; the plane's banner leads with Happy 2027 that day. Other days: nothing.
    Dev: ?nye=eve (midnight in 20 s; &in=N for N seconds), ?nye=now (midnight at once), ?nye=day (Jan 1). */
 const NYE=(function(){const eve=Date.parse('2026-12-31T06:00:00Z'),mid=Date.parse('2027-01-01T06:00:00Z'),end=Date.parse('2027-01-02T06:00:00Z');
-  const d=q.get('nye'),now=Date.now();let m=mid;if(d==='eve')m=now+1000*(+q.get('in')||20);else if(d==='now')m=now-1;else if(d==='day')m=now-3600000;
-  const sign=$('#sign'),big=$('#signBig'),small=$('#signSmall'),note=$('#nyeNote');let struck=false,timer=0;const N={day:false};
+  const d=q.get('nye'),now=Date.now();let m=mid;if(d==='eve'||d==='replay')m=now+1000*(+q.get('in')||(d==='replay'?80:20));else if(d==='now')m=now-1;else if(d==='day')m=now-3600000;
+  const sign=$('#sign'),big=$('#signBig'),small=$('#signSmall'),note=$('#nyeNote');let struck=false,timer=0;const N={day:false,struck:false,replay:d==='replay'};
   const pad=n=>String(n).padStart(2,'0');
-  function strike(){if(struck)return;struck=true;N.day=true;sign.classList.remove('off');sign.classList.remove('soon');big.textContent='2027';small.textContent='HAPPY NEW YEAR';note.hidden=false;requestAnimationFrame(()=>note.classList.add('on'));
-    snd.midnight();let k=0;const salvo=()=>{if(k++>=14||document.hidden)return;firework(SW*(.1+Math.random()*.8),SH*(.12+Math.random()*.35));if(k%3===0)firework(SW*(.1+Math.random()*.8),SH*(.1+Math.random()*.3));setTimeout(salvo,900+Math.random()*1300);};setTimeout(salvo,700);
+  function strike(){if(struck)return;struck=true;N.day=true;N.struck=true;sign.classList.remove('off');sign.classList.remove('soon');big.textContent='2027';small.textContent='HAPPY NEW YEAR';note.hidden=false;requestAnimationFrame(()=>note.classList.add('on'));
+    snd.midnight();window.Playground.emit('midnight');if(window.Playground.morphBurst)return; /* the booth runs the show (playground/nye.js); without it, a plain salvo */
+    let k=0;const salvo=()=>{if(k++>=14||document.hidden)return;firework(SW*(.1+Math.random()*.8),SH*(.12+Math.random()*.35));if(k%3===0)firework(SW*(.1+Math.random()*.8),SH*(.1+Math.random()*.3));setTimeout(salvo,900+Math.random()*1300);};setTimeout(salvo,700);
     const c=$('#scene').getBoundingClientRect();hearts(c.left+c.width*.58,c.top+c.height*.85,24);toast('Happy New Year, Brandi.',4000);}
   function tick(){const now=Date.now(),left=m-now;
     if(left<=0){if(now<m+86400000){if(!struck&&d!=='now'&&now>m+60000){struck=true;N.day=true;sign.classList.remove('off');big.textContent='2027';small.textContent='HAPPY NEW YEAR';note.hidden=false;requestAnimationFrame(()=>note.classList.add('on'));
@@ -279,10 +292,13 @@ const NYE=(function(){const eve=Date.parse('2026-12-31T06:00:00Z'),mid=Date.pars
     if(now<m-86400000){timer=setTimeout(tick,60000);return;} /* not the eve yet */
     sign.classList.remove('off');const s=Math.ceil(left/1000);big.textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60);sign.classList.toggle('soon',s<=60);
     timer=setTimeout(tick,left%1000||1000);}
+  /* a replay (the button under the booth, Jan 1 on): midnight again in `sec` seconds, the sign counting down to it */
+  N.restart=function(sec){m=Date.now()+sec*1000;struck=false;N.day=false;N.struck=false;N.replay=true;sign.classList.remove('soon');note.classList.remove('on');note.hidden=true;clearTimeout(timer);window.Playground.nye.mid=m;tick();};
+  window.Playground.nye={mid:m,dev:d,state:N,restart:N.restart};
   tick();document.addEventListener('visibilitychange',()=>{if(!document.hidden){clearTimeout(timer);tick();}});return N;})();
 /* ---------- little things in the scene ---------- */
-$('#star').addEventListener('click',()=>{const s=$('#star');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');const r=s.getBoundingClientRect();firework(r.left+r.width/2,r.top+r.height/2);snd.note(5);});
-$('#cheers').addEventListener('click',()=>{const m=$('#cheers');m.classList.remove('clink');void m.offsetWidth;m.classList.add('clink');const r=m.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,36,[45,50,55,40]);snd.clink();toast('Cheers to 2027.');});
+$('#star').addEventListener('click',()=>{const s=$('#star');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop');const r=s.getBoundingClientRect();firework(r.left+r.width/2,r.top+r.height/2);snd.note(5);window.Playground.emit('star');});
+$('#cheers').addEventListener('click',()=>{const m=$('#cheers');m.classList.remove('clink');void m.offsetWidth;m.classList.add('clink');const r=m.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/3,36,[45,50,55,40]);snd.clink();toast('Cheers to 2027.');window.Playground.emit('cheers');});
 /* Molly and Twig, tug of war. Now and then (a true story) Twig lets go, trots round behind Molly, climbs on, and she looks back
    over her shoulder, steps out from under him, and they pick the rope back up. Every minute or so; brandi.html?twig makes it
    every twelve seconds. Not under reduced motion. */
@@ -292,7 +308,7 @@ function tugScene(root){const q=sel=>root.querySelector(sel);const M=q('#molly')
   const sm=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x);},seg=(u,a,b)=>sm((u-a)/(b-a));
   function pose(t){const pull=Math.sin(t*2.3)*2.4+Math.sin(t*5.1)*0.6,cyc=t%5.2;
     let mx=184-pull,mhRot=pull*2.2,mtRot=Math.sin(t*13)*16,tx=230-pull,ty=212-(cyc<0.5?Math.sin(cyc/0.5*Math.PI)*5:0),tRot=0,face=-1,thRot=-pull*2.6,ttRot=Math.sin(t*15)*14,drop=0;
-    if(!RMo){if(ep0<0&&t>=epAt)ep0=t;
+    if(!RMo){if(ep0<0&&t>=epAt){ep0=t;window.Playground.emit('twig');}
       if(ep0>=0){const u=t-ep0;if(u>=EP){ep0=-1;epAt=t+(dev?12:50+Math.random()*40);}else{const M0=184,T0=230,B=M0-17;
         drop=seg(u,0,.5)*(1-seg(u,5.7,6.5));                                   /* the rope falls, and is picked up at the end */
         const k2=seg(u,.4,1.6),k6=seg(u,5.3,6.4);tx=u<5.3?T0+(B-T0)*k2:B+(T0-B)*k6; /* round behind her, and back */
@@ -353,9 +369,9 @@ tugScene($('#pups').parentNode);
     let len=0;for(let i=1;i<p.length;i++)len+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return len<1.25*dist;}
   function end(){if(!drawing)return;drawing=false;window.__lastPts=pts.slice();const rec=window.__strokeRec;const got=shapeOf();
     if(got){if(rec)rec(got.log,got.strokes);
-      if(got.shape==='ccw')toast('A circle. Try it the way the clock goes.');
-      else{if(got.shape==='B')lastStroke=null;if(got.shape==='flick')lastStroke={pts:pts.slice(),t:performance.now()};if(PROJECTS[got.shape].open(got.strokes))return;}}
-    else{lastStroke={pts:pts.slice(),t:performance.now()};if(rec)rec('nothing',[pts]);} /* kept a moment, in case the bowls of a B follow this stem */
+      if(got.shape==='ccw'){toast('A circle. Try it the way the clock goes.');window.Playground.emit('ccw');}
+      else{if(got.shape==='B')lastStroke=null;if(got.shape==='flick')lastStroke={pts:pts.slice(),t:performance.now()};window.Playground.emit('shape',got.shape);if(PROJECTS[got.shape].open(got.strokes))return;}}
+    else{lastStroke={pts:pts.slice(),t:performance.now()};if(rec)rec('nothing',[pts]);if(pts.length>12)window.Playground.emit('nothing');} /* kept a moment, in case the bowls of a B follow this stem */
     /* the fade stops as soon as a new stroke begins, so a second stroke drawn right after the first is not wiped out from under it */
     const mine=pts;fade=0;const fadeOut=()=>{if(pts!==mine)return;fade+=.06;render(1-fade);if(fade<1)requestAnimationFrame(fadeOut);else{pts=[];fade=0;tx.clearRect(0,0,tc.width,tc.height);}};fadeOut();}
   scene.addEventListener('pointerup',end);scene.addEventListener('pointercancel',end);scene.addEventListener('pointerleave',end);
@@ -436,7 +452,7 @@ document.addEventListener('DOMContentLoaded',async()=>{let had=false;try{had=!!l
   let flying=false,timer=0,pending=false,seen=done().length;
   const busy=()=>document.hidden||document.documentElement.classList.contains('show-open')||$('#balOv').classList.contains('on');
   function fly(items){if(flying||!items.length)return;flying=true;ban.textContent='';items.slice(0,3).forEach(s=>{const b=document.createElement('b');b.innerHTML=/^Happy /.test(s)?'<i class="y">\u2605</i>':'<i>\u2713</i>';b.appendChild(document.createTextNode(s));ban.appendChild(b);});
-    box.classList.add('fly');const W=scene.clientWidth,H=scene.clientHeight,bw=box.offsetWidth,y=H*.11,travel=W+bw+28,dur=travel/Math.max(64,travel/18)*1000,t0=performance.now();
+    box.classList.add('fly');window.Playground.emit('plane',items);const W=scene.clientWidth,H=scene.clientHeight,bw=box.offsetWidth,y=H*.11,travel=W+bw+28,dur=travel/Math.max(64,travel/18)*1000,t0=performance.now();
     (function step(now){const u=Math.min(1,(now-t0)/dur),x=W+14-u*travel,bob=Math.sin(now/850)*2.4;box.style.transform='translate('+x.toFixed(1)+'px,'+(y+bob).toFixed(1)+'px)';wing.style.transform='rotate('+(Math.cos(now/850)*2.2).toFixed(2)+'deg)';
       if(u<1)requestAnimationFrame(step);else{box.classList.remove('fly');flying=false;next();}})(t0);}
   function next(ms){clearTimeout(timer);timer=setTimeout(tryFly,ms==null?70000+Math.random()*50000:ms);}
@@ -448,9 +464,10 @@ document.addEventListener('DOMContentLoaded',async()=>{let had=false;try{had=!!l
   document.addEventListener('visibilitychange',resume);
   addEventListener('storage',e=>{if(e.key!==DONE_KEY)return;const n=done().length;if(n>seen){pending=true;resume();}seen=n;});
   if(dev)next(600);else if(seen||NYE.day)next(6000+Math.random()*3000);
-  window.Playground=Object.assign(window.Playground||{},{fly:tryFly,done});})();
+  /* flyWith(items): a banner of the page's own choosing (New Year's Eve), when the plane is free */
+  window.Playground=Object.assign(window.Playground||{},{fly:tryFly,done,flyWith(items){if(flying||busy()||RM)return false;fly(items.slice(0,3));return true;}});})();
 /* Self-update lives in self-update.js; hold a reload while a project or the balloon is open. */
-window.selfUpdateHold=()=>document.documentElement.classList.contains('show-open')||$('#balOv').classList.contains('on');
+window.selfUpdateHold=()=>document.documentElement.classList.contains('show-open')||$('#balOv').classList.contains('on')||!!(window.Playground.nye&&window.Playground.nye.hold&&window.Playground.nye.hold());
 </script>
 <script>
 /* Balloon overlay. A clockwise enso on the scene calls showBalloon(). */

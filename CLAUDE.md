@@ -82,6 +82,20 @@ Opened on Jan 1: the greeting, three fireworks, and the plane's banner leads wit
 empty list). Jan 2 on: nothing. Dev: `?nye=eve` (midnight in 20 s; `&in=N` seconds), `?nye=now`, `?nye=day`. Check it with
 `node tools/playground/nye.mjs`; the gesture samples include upward flicks (`up #N`, want `flick`), and downward ones stay nothing.
 
+The broadcast (`playground/nye.js`, `playground/nye.css`): on Dec 31 a booth under the scene (`#booth`, filled by the script) has
+Dick Van Dyke and Kathie Lee, as themselves more or less, calling the evening: banter from a bank of exchanges, milestones as
+midnight nears, reactions to what the page does (Twig's episode, a firework, the glasses, a shape drawn, the mute button), a news
+ticker. The page tells it what happens through `Playground.emit(name, detail)`; it draws on the sky through `Playground.layers`.
+The build-up: fireworks more often as midnight nears, balloons up the sky, the plane towing New Year banners (`Playground.flyWith`),
+a mirror ball down a pole above the clock (`#drop`, `#ball`) through the last minute, a ten count over the scene (`#count`). At
+midnight the page strikes (chimes, Auld Lang Syne) and the script runs the show: each firework carries a drawing
+(`firework(x, y, {morph})`) and its embers flow into a line drawing of the year's work, seventeen in a row (2027, a heart, the star,
+Twig in his eight threads, Molly, the plane, the balloon, the glasses, the swing, a B, a snowflake, the clock, the eight doors, the
+cube, the dancers, her name, I love you), each called by the booth. Jan 1: the booth is the morning after, with a button that
+replays the last 80 seconds and the show (`Playground.nye.restart(seconds)`); `brandi.html?nye=replay` does the same any day, and
+after the real midnight the chapters list gets a link to it. Check it with `node tools/playground/booth.mjs` (contact sheet of the
+drawings and frame strips of the morphs in `tools/playground/out`).
+
 Molly and Twig: `tugScene()` runs their tug of war, and about once a minute an episode (a true story): Twig lets go, trots round
 behind Molly, climbs on, she looks back and steps out from under him, and they pick the rope back up. `brandi.html?twig` runs it
 every twelve seconds; `window.Playground.twig()` starts one. `node tools/playground/twig.mjs` saves a frame sheet of it.
