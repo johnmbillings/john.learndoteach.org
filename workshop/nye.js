@@ -1,12 +1,15 @@
 /* The New Year's card ending, for john_brandi_new_year_party_card.html.
-     WS.NYE.play(stage, {finalFrame(ctx,W,H), matchT, photo, focus, onReplay})  returns {stop()}
+     WS.NYE.play(stage, {finalFrame(ctx,W,H), matchT, photos, onReplay})  returns {stop()}
+     WS.NYE.preload(photos)  starts the photos loading, for a page to call when it opens
    The toy's last picture crossfades into the dance and Auld Lang Syne plays on the music box. The disco ball sends each of
    them a trail of sparkles and their party clothes bloom on them (his white dinner jacket, her gold dress). They dance; he
    gives her a twirl, two ribbons of sparkles wind down round them and the party hats and the glitter come; the count from
    ten runs over the turn, which quickens; at midnight they burst into a firework. A wave of light rolls out from the burst
    and leaves the midnight sky behind it, fireworks all over it and confetti coming down. Happy New Year drops in, a letter
-   at a time, then their names, and a photo, if the page gives one (o.photo, with o.focus where their faces are, as fractions
-   of it), fades in behind the words. Nothing is cut out and nothing is wiped: every change is a soft bloom. Then a quiet replay.
+   at a time, then their names, and the photos, if the page gives any (o.photos: [{src, focus}], focus being where their
+   faces are, as fractions of the photo), come behind the words as a slideshow: the first fades in over the sky, each next one
+   blooms over the one before, every one drifting a little, and the last one stays. Nothing is cut out and nothing is wiped:
+   every change is a soft bloom. Then a quiet replay.
    This is the Christmas ending (WS.Release in shared.js) made over for the New Year. It keeps its own copy of that ending's
    sparkle, bloom and lettering machinery, so that the Christmas card, already sent, is not touched by anything done here;
    the toy, the dancers and the sound come from the shared pieces (WS.Stage, WS.Dancers, WS.Dressed.dressOf, WS.sound). */
@@ -105,11 +108,12 @@ function drawLights(ctx,t,W,H){ctx.save();ctx.strokeStyle='rgba(60,66,140,.9)';c
 const FAR=(()=>{let s=77;const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};const a=[];for(let i=0;i<90;i++)a.push({u:r(),v:r(),r:r()*1.1+.3,p:r()*6});return a;})();
 /* a photo, loaded once per path */
 const PICS={};function pic(src){let p=PICS[src];if(!p){const img=new Image();p=PICS[src]={img,ok:false};img.onload=()=>{p.ok=img.naturalWidth>0;};img.src=src;}return p;}
+const slides=o=>(o.photos||(o.photo?[{src:o.photo,focus:o.focus}]:[])).map(p=>({pic:pic(p.src),focus:p.focus||[.5,.4]}));
 /* spare canvases, kept between plays so that a replay does not make new ones */
 const CARD={LY:{},scratch:document.createElement('canvas'),GLY:null,NUM:{key:'',L:{}}};
-WS.NYE={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=performance.now();const matchT=o.matchT||0,photo=o.photo?pic(o.photo):null,FOCUS=o.focus||[.5,.4];
+WS.NYE={preload(list){slides({photos:list});},play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=performance.now();const matchT=o.matchT||0,photos=slides(o),starts=[]; /* starts[k]: when photo k began to come */
   const scratch=CARD.scratch;
-  const FADE=1.4,BARE=1.5,TRAIL=.8,BLOOM=1.7,FIN=7.4,PREP=.8,SPIN=5.2,STEP=SPIN/10,TB=FIN+PREP+SPIN,LIGHT=1.9,TXT=2.6,PWAIT=6,PFADE=1.8;
+  const FADE=1.4,BARE=1.5,TRAIL=.8,BLOOM=1.7,FIN=7.4,PREP=.8,SPIN=5.2,STEP=SPIN/10,TB=FIN+PREP+SPIN,LIGHT=1.9,TXT=2.6,PWAIT=6,PFADE=1.8,HOLD=3.2,DRIFT=.06;
   let tPhoto=null,canReplay=true,tB=null,tText=null,P0=null,B0=null,lastT=0,fdt=0,glitAcc=0,textKey='',ema=.016,q=1,fwi=0,nextFw=9.5; /* q: fewer sparkles when frames come slowly */
   const done={};function once(k){if(done[k])return false;done[k]=1;return true;}
   /* ---- sparkles, confetti, fireworks ---- */
@@ -191,10 +195,13 @@ WS.NYE={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=perfor
   function drawSky(c,W,H,td){c.fillStyle=WS.NIGHT;c.fillRect(0,0,W,H);let g=c.createRadialGradient(W/2,H*.15,20,W/2,H*.15,H);g.addColorStop(0,'rgba(26,30,77,.9)');g.addColorStop(1,'rgba(14,17,48,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
     c.fillStyle='#fff';for(const s of FAR){c.globalAlpha=.3+.4*Math.sin(td*s.p*.4+s.p);c.beginPath();c.arc(s.u*W,s.v*H*.8,s.r,0,7);c.fill();}c.globalAlpha=1;
     g=c.createLinearGradient(0,H*.78,0,H);g.addColorStop(0,'rgba(255,207,92,0)');g.addColorStop(1,'rgba(255,207,92,.16)');c.fillStyle=g;c.fillRect(0,H*.78,W,H*.22);} /* a glow low down, as of a town below */
-  function drawPhoto(c,W,H){const im=photo.img,pw=im.naturalWidth,ph=im.naturalHeight,sc=Math.max(W/pw,H/ph),w=pw*sc,h=ph*sc;c.drawImage(im,clamp(W/2-FOCUS[0]*w,W-w,0),clamp(H*.4-FOCUS[1]*h,H-h,0),w,h);}
-  /* the card itself: the sky, and when the words have settled the photo, if there is one, fades in over it */
-  function drawCard(c,W,H,td){const has=!!(photo&&photo.ok),pa=!has||tPhoto==null?0:ease(clamp((td-tPhoto)/PFADE,0,1));if(pa<1)drawSky(c,W,H,td);if(pa>0){const ga=c.globalAlpha;c.globalAlpha=ga*pa;drawPhoto(c,W,H);c.globalAlpha=ga;}
-    canReplay=!has||pa>=1; /* the replay button waits for the photo */}
+  /* a photo, covering the card with their faces kept in view, drifting in a little (z: 0 at first, 1 at rest) */
+  function drawPhoto(c,W,H,p,z){const im=p.pic.img,pw=im.naturalWidth,ph=im.naturalHeight,sc=Math.max(W/pw,H/ph)*(1+DRIFT*(WS.reduced?1:z)),w=pw*sc,h=ph*sc,F=p.focus;c.drawImage(im,clamp(W/2-F[0]*w,W-w,0),clamp(H*.4-F[1]*h,H-h,0),w,h);}
+  /* the card itself: the sky, and when the words have settled the photos, if there are any, one blooming over the last */
+  function drawCard(c,W,H,td){const ga=c.globalAlpha;let first=-1;const A=starts.map((s,k)=>{const a=ease(clamp((td-s)/PFADE,0,1));if(a>=1)first=k;return a;});
+    if(first<0)drawSky(c,W,H,td); /* until one photo is all there, the sky shows through */
+    for(let k=Math.max(0,first);k<starts.length;k++){if(A[k]<=0)continue;c.globalAlpha=ga*A[k];drawPhoto(c,W,H,photos[k],clamp((td-starts[k])/(HOLD+PFADE*2),0,1));}c.globalAlpha=ga;
+    canReplay=!photos.length||first>=0; /* the replay button waits for the first photo */}
   /* ---- the twirl ---- */
   const LIFT={j:J({x:-24,lean:.16,head:-.1,ua:[2.51,-.5],fa:[2.51,-.9],th:[.1,-.15],sh:[.1,-.1]})},TURN={b:Bp({x:14,lean:0,head:0,ua:[2.9,-.55],fa:[3.2,-.85],th:[.2,-.2],sh:[0,0]})};
   const spinOf=s=>5*(.3*s+.7*s*s*s); /* five turns, quickening, over the count */
@@ -263,8 +270,11 @@ WS.NYE={play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=perfor
     const key=stage.canvas.width+'x'+stage.canvas.height+(fontIn()?'':'~');if(textKey!==key){textKey=key;letters(layer('T',fullRect()),99);}ctx.drawImage(LY.T,0,0,W,H);if(canReplay)showReplay();}
   /* when the words come: a few seconds after midnight, once the first fireworks have faded */
   function textTime(td,tb){if(tText==null&&tb>=TXT)tText=td;return tText==null?-1:td-tText;}
-  /* the photo, if there is one, comes once the words have been read; the chorus plays quietly under them once the bells are done */
-  function later(td,ta){if(tPhoto==null&&photo&&photo.ok&&tText!=null&&td-tText>PWAIT)tPhoto=td;if(ta>4&&once('chorus'))Music.play([CHORUS],.045);}
+  /* the photos come once the words have been read, the first after a pause and each next one a few seconds after the last,
+     each as soon as it has loaded; the chorus plays quietly under them once the bells are done */
+  function later(td,ta){const k=starts.length;
+    if(k<photos.length&&photos[k].pic.ok&&(k?td-starts[k-1]>=HOLD:tText!=null&&td-tText>PWAIT)){starts.push(td);if(k===0)tPhoto=td;}
+    if(ta>4&&once('chorus'))Music.play([CHORUS],.045);}
   /* ---- midnight: the firework, the sky, the fireworks, the confetti ---- */
   function burstFrame(ctx,td,tb,W,H){const tt=matchT+td,c=B0||(B0=twirlEnd(W,H)),u=c.F.john.unit,Rm=Math.hypot(Math.max(c.x,W-c.x),Math.max(c.y,H-c.y))+40;
     if(once('boom')){burst(c.x,c.y,170,Rm*1.9,2,[GOLD,GOLD,GOLD,PALE,PALE,SILV,PINK],2.1,2.3,.55);

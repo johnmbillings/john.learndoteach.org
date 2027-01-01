@@ -22,19 +22,37 @@
 <script>window.WS_NO_CARD=true;</script>
 <script src="workshop/shared.js?v=11"></script>
 <script src="workshop/angle.js?v=1"></script>
-<script src="workshop/nye.js?v=1"></script>
+<script src="workshop/nye.js?v=2"></script>
 <script>
 (function(){
 'use strict';
-/* The New Year's photo for the end of the card (the two of them at the theatre): its path, and the middle of their two
-   faces, as fractions of its width and height. */
-const PHOTO='media/nye/us.jpg',FOCUS=[.53,.49];
+/* The photos for the end of the card, the New Year's Eve photo shoot by the tree, shown in this order, the last one
+   staying: each its path and the middle of their two faces, as fractions of its width and height. To add a photo, put it in
+   media/nye (1080 on the short side is plenty) and add a line before the last. They start loading as the page opens. */
+const PHOTOS=[
+  {src:'media/nye/img_2973.jpg',focus:[.6,.25]},
+  {src:'media/nye/img_2977.jpg',focus:[.5,.27]},
+  {src:'media/nye/img_2978.jpg',focus:[.5,.32]},
+  {src:'media/nye/img_2983.jpg',focus:[.5,.22]},
+  {src:'media/nye/img_2989.jpg',focus:[.5,.25]},
+  {src:'media/nye/img_2990.jpg',focus:[.5,.26]},
+  {src:'media/nye/img_2991.jpg',focus:[.48,.25]},
+  {src:'media/nye/img_2992.jpg',focus:[.55,.25]},
+  {src:'media/nye/img_2993.jpg',focus:[.52,.25]},
+  {src:'media/nye/img_2994.jpg',focus:[.53,.28]},
+  {src:'media/nye/img_2995.jpg',focus:[.56,.26]},
+  {src:'media/nye/img_2996.jpg',focus:[.58,.42]},
+  {src:'media/nye/img_2997.jpg',focus:[.5,.26]},
+  {src:'media/nye/img_2998.jpg',focus:[.48,.26]},
+  {src:'media/nye/img_2999.jpg',focus:[.5,.26]},
+  {src:'media/nye/img_3001.jpg',focus:[.43,.23]}];
+WS.NYE.preload(PHOTOS);
 const el=document.getElementById('stage');let stage=null,inst=null,release=null,solved=false,touched=false,soundBtn=null;
 function mount(){el.innerHTML='';stage=WS.Stage(el);
   const api={difficulty:'medium',sound:WS.sound,hint:(t,ms)=>stage.hint(t,ms),
     /* solved: hand over to the New Year's ending */
     solved(o){if(solved)return;solved=true;if(soundBtn)soundBtn.remove();stage.solvedAt=performance.now();WS.sound.chime();
-      const run=()=>{if(release)release.stop();release=WS.NYE.play(stage,Object.assign({onReplay:run,photo:PHOTO,focus:FOCUS},o||{}));};run();}};
+      const run=()=>{if(release)release.stop();release=WS.NYE.play(stage,Object.assign({onReplay:run,photos:PHOTOS},o||{}));};run();}};
   try{inst=WS.byId.angle.mount(stage,api)||{};}catch(e){console.error(e);inst={};}
   /* sound on: a real tap, which is what a phone wants before it lets the page make a sound, and the player's say that
      they want it (for this visit; nothing is saved). It answers with a chime and goes. */
