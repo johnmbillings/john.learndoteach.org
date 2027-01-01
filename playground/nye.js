@@ -147,7 +147,8 @@ const OPENERS=[
   [[D,'{greet}, and welcome to the Playground. I\u2019m Dick Van Dyke.'],[K,'And I\u2019m Kathie Lee, and I have been told there is champagne in the footer.'],[D,'There is. Two glasses. Tap them and they clink.'],[K,'Dick, I have been tapping them for an hour.']],
   [[D,'Live from a sky you can draw on, it\u2019s the New Year\u2019s Eve Special.'],[K,'Our co-hosts tonight: a clock on a post, a swing, and two dogs sharing one rope.'],[D,'And one star. Don\u2019t touch the star, Kathie Lee.'],[K,'Why not?'],[D,'It\u2019s a firework. Everything here is a firework if you push it.']],
   [[K,'Dick, where are we, exactly?'],[D,'Brandi\u2019s Playground. Where work becomes play.'],[K,'Is that a Mary Poppins thing?'],[D,'In every job that must be done, Kathie Lee, there is an element of fun.'],[K,'I knew it.']]];
-const BANTER=[
+/* Heard all day on Dec 31, 2026, and retired (OPENERS above too): the eve now runs on TONIGHT, below. Kept for the record. */
+const BANTER_2026=[
   [[D,'For those just joining us: John is in Minnesota, Brandi is in Santa Barbara, and they have been taking turns on Delta.'],[K,'Minneapolis to Salt Lake to Santa Barbara. The long way round.'],[D,'There is no short way round, Kathie Lee. I\u2019ve checked.']],
   [[K,'Right now, for the record, they are in the same room.'],[D,'Same room. Same couch. Same dogs.'],[K,'First New Year\u2019s together. No countdown page needed.'],[D,'And yet here we are.'],[K,'And yet here we are.']],
   [[D,'He works between cases. Three monitors. Reads brains for a living.'],[K,'And builds all this between brains?'],[D,'Between brains.'],[K,'I can\u2019t get my son Cody to text me back.']],
@@ -218,6 +219,104 @@ const BANTER=[
   [[K,'11:11 on the countdown and the page said \u201cmake a wish.\u201d'],[D,'What did she wish for?'],[K,'Dick. He landed. Work it out.']],
   [[D,'The plane on the trip page did a loop-the-loop if you tapped it.'],[K,'\u201cThe FAA has been notified.\u201d'],[D,'Nobody notified the FAA.'],[K,'The FAA has enough going on.']],
   [[K,'There was a Konami code on the old page. Disco mode. Twelve seconds.'],[D,'Twelve seconds of disco is the correct amount of disco.'],[K,'Says you.'],[D,'Says a man who has done the other amounts.']]];
+/* Tonight's bank, written fresh on the evening of Dec 31 for the last hours to midnight. Paced to last until midnight exactly. */
+const TONIGHT=[
+  [[D,'It\u2019s {time}, Kathie Lee. {left} to midnight.'],[K,'You say that like it\u2019s news.'],[D,'It\u2019s the only news I have that nobody has heard.']],
+  [[K,'Dick, what are the dogs doing right now?'],[D,'Molly is on the spot. Twig is on Molly.'],[K,'Already?'],[D,'It\u2019s New Year\u2019s Eve. He\u2019s celebrating early.']],
+  [[D,'Let\u2019s talk about the couch.'],[K,'We\u2019ve talked about the couch.'],[D,'Not the middle cushion.'],[K,'What about it?'],[D,'Nobody sits on it. They\u2019re both on one end.']],
+  [[K,'A question from the audience.'],[D,'There is no audience.'],[K,'Brandi is the audience.'],[D,'Then it\u2019s a good question.']],
+  [[D,'What I like about a sweeping second hand.'],[K,'Here we go.'],[D,'It doesn\u2019t tick. It just goes. Like a good year.'],[K,'That was almost nice.'],[D,'Almost is my range.']],
+  [[K,'I did Times Square in the rain once.'],[D,'Here it\u2019s snowing, and we\u2019re inside, and we\u2019re a drawing.'],[K,'Best weather I\u2019ve ever worked.']],
+  [[D,'Brandi, if you look at the clock on the post, both hands will meet at the top.'],[K,'Eventually.'],[D,'Eventually is the whole point of a clock.']],
+  [[K,'What\u2019s Twig\u2019s plan for midnight?'],[D,'Same as every minute. Molly.'],[K,'And Molly\u2019s?'],[D,'To step out from under it with dignity.']],
+  [[D,'Did you know the snowflake toy folds with your finger?'],[K,'I made six. They all looked like doilies.'],[D,'Six doilies. That\u2019s a tablecloth.']],
+  [[K,'The Christmas card went to the family. Who\u2019s getting the New Year\u2019s card?'],[D,'Everyone else.'],[K,'That\u2019s a lot of people.'],[D,'That\u2019s why it has fireworks.']],
+  [[D,'In the New Year\u2019s card they count down from ten while she twirls.'],[K,'Who counts?'],[D,'The sky counts.'],[K,'The sky can\u2019t count.'],[D,'It can tonight.']],
+  [[K,'The photo at the end of the new card. A theatre, a full house behind them.'],[D,'And the two of them turned round, grinning.'],[K,'Nobody else turned round.'],[D,'Nobody else had a reason.']],
+  [[D,'Minnesota in December. Why would anyone fly into it?'],[K,'You know why.'],[D,'I know why. I want you to say it.'],[K,'For the dogs.'],[D,'For the dogs.']],
+  [[K,'Regis would have made a bet on which dog moves first at midnight.'],[D,'Twig.'],[K,'Obviously Twig.'],[D,'Then it\u2019s not a bet.']],
+  [[D,'The string lights. Gold and silver now. Christmas is over.'],[K,'One bulb is still out.'],[D,'Set decoration.'],[K,'It\u2019s been out for weeks.'],[D,'Very committed set decoration.']],
+  [[K,'You\u2019ve been a hundred and one for eighteen days.'],[D,'Nineteen at midnight.'],[K,'That\u2019s not how it works.'],[D,'It is in the booth.']],
+  [[D,'Three monitors, Kathie Lee. He reads brains on three monitors.'],[K,'And builds a playground on a fourth?'],[D,'On his phone. Between brains.'],[K,'I can\u2019t find my glasses between anything.']],
+  [[K,'I want to talk about the mad lib.'],[D,'Door eight.'],[K,'She gave him eight words blind, and he read them back in gold.'],[D,'What did she give him?'],[K,'Her business, Dick. Literally. Her words.']],
+  [[D,'The Tower of Hanoi nearly made the calendar.'],[K,'What is that?'],[D,'Discs on pegs. You move them one at a time.'],[K,'Sounds like my luggage.'],[D,'It\u2019s exactly your luggage.']],
+  [[K,'Tonight\u2019s sponsor.'],[D,'There is no sponsor.'],[K,'Tonight\u2019s sponsor is the fridge, at two in the morning.'],[D,'Craft services.'],[K,'Craft services!']],
+  [[D,'The plane will tow the year in review later. Three things at a time.'],[K,'Which three?'],[D,'Whichever three come next. It\u2019s a review, not a ranking.']],
+  [[K,'Dec 11, Minnesota to Santa Barbara. Dec 14, the curb. Dec 22, wheels down.'],[D,'Dec 25, the card. Dec 30, Twig meets Molly.'],[K,'Dec 31?'],[D,'This. You\u2019re looking at it.']],
+  [[D,'The credits said continuity was nobody.'],[K,'And tonight?'],[D,'Tonight continuity is me, and I\u2019m a hundred and one.'],[K,'So, nobody.'],[D,'So, nobody.']],
+  [[K,'The swing is still going.'],[D,'It was going when we got here.'],[K,'It\u2019ll be going when we leave.'],[D,'We\u2019re not leaving, Kathie Lee. We\u2019re a booth.']],
+  [[D,'Did you try the thaumatrope?'],[K,'The Wonder-Turner. I spun it until the two pictures were one.'],[D,'What were they?'],[K,'Them. Obviously them.'],[D,'Obviously.']],
+  [[K,'A star, top left. A moon, just a dot.'],[D,'Minimal sky.'],[K,'Everything else is her job.'],[D,'She draws the rest.']],
+  [[D,'The plan behind the star. Has she opened it tonight?'],[K,'It\u2019s New Year\u2019s Eve, Dick.'],[D,'One thing to do today.'],[K,'Today the one thing is the couch.']],
+  [[K,'Hoda would be crying already.'],[D,'Hoda cries at a good sandwich.'],[K,'It was a very good sandwich.']],
+  [[D,'Ninety minutes out, Times Square starts the famous people.'],[K,'We are the famous people.'],[D,'We\u2019re drawings of the famous people.'],[K,'Close enough for Minnesota.']],
+  [[K,'Cody texted.'],[D,'He did?'],[K,'No. But I like to say it near midnight. It helps.']],
+  [[D,'Molly, watching the snow. Her whole Christmas.'],[K,'Twig, listening for a car. His whole Christmas.'],[D,'And then the car came.'],[K,'And then the car came.']],
+  [[K,'Brandi solved a two-by-two cube for door seven.'],[D,'With patience.'],[K,'I solved one once. I peeled the stickers.'],[D,'That is not solving.'],[K,'It is where I\u2019m from.']],
+  [[D,'The sudoku. Two of them. One easy, one hard.'],[K,'Which one took longer?'],[D,'The easy one. She was being careful.'],[K,'That\u2019s her, isn\u2019t it.'],[D,'That\u2019s her.']],
+  [[K,'The nonogram was a heart.'],[D,'Everything was a heart, sooner or later.'],[K,'The crossword?'],[D,'The crossword was about them. So, a heart with clues.']],
+  [[D,'John\u2019s dad made wooden puzzles for John\u2019s mom. I keep coming back to it.'],[K,'Because it\u2019s the whole thing.'],[D,'Because it\u2019s the whole thing.']],
+  [[K,'What happens at midnight, exactly?'],[D,'Twelve strikes. Fireworks. And then the fireworks turn into things.'],[K,'What things?'],[D,'The year, Kathie Lee. The year turns into things.']],
+  [[D,'Seventeen drawings. I counted.'],[K,'Which is your favourite?'],[D,'The last one.'],[K,'What is it?'],[D,'Wait for it.']],
+  [[K,'I\u2019m told the ball comes down the pole in the last minute.'],[D,'Above the clock. Sparkling.'],[K,'Who polishes it?'],[D,'Nobody. Very reliable.']],
+  [[D,'Chim chim cher-ee.'],[K,'Not yet.'],[D,'I\u2019m pacing myself.'],[K,'That was pacing?'],[D,'That was a warm-up.']],
+  [[K,'You know what they\u2019re doing right now? Nothing.'],[D,'Same couch. Same dogs.'],[K,'Best nothing there is.']],
+  [[D,'The champagne in the footer has been full since four.'],[K,'It\u2019s animated.'],[D,'It\u2019s aspirational.'],[K,'It\u2019s animated, Dick.']],
+  [[K,'Santa Barbara is two hours behind.'],[D,'So in Santa Barbara it\u2019s still cocktail hour.'],[K,'It\u2019s always cocktail hour in Santa Barbara.'],[D,'That\u2019s why nobody\u2019s there tonight.']],
+  [[D,'Tonight\u2019s weather: Minnesota, at no charge.'],[K,'With a wind chill.'],[D,'The wind chill is the charge.']],
+  [[K,'The Hold Still toy. The stars run from your finger.'],[D,'Until you stop trying.'],[K,'That\u2019s a New Year\u2019s resolution, right there.'],[D,'Stop trying?'],[K,'Stop chasing.'],[D,'Better.']],
+  [[D,'The Weave. You slide a grid and a picture comes through.'],[K,'What was the picture?'],[D,'Them, Kathie Lee. It\u2019s always them.'],[K,'I should have guessed.']],
+  [[K,'Dick, sing something.'],[D,'Not yet.'],[K,'You\u2019ve been saying not yet since Truman.'],[D,'Truman never asked.']],
+  [[D,'A trilogy. Countdown to Brandi. Missing Brandi. Countdown to Brandi.'],[K,'And now?'],[D,'Now there\u2019s no countdown. Just a clock.'],[K,'That\u2019s the happy ending.'],[D,'That\u2019s the happy ending.']],
+  [[K,'Eleven-eleven came and went on the trip page. Make a wish.'],[D,'Tonight there\u2019s a twelve-twelve.'],[K,'That\u2019s not a thing.'],[D,'It is in the booth.']],
+  [[D,'The mistletoe was at the bottom of the old page.'],[K,'A terrible influence.'],[D,'Where is it now?'],[K,'Gone. Christmas is over.'],[D,'They don\u2019t need it.']],
+  [[K,'Let\u2019s check in with the rope.'],[D,'Rope, day nine. Molly by weight. Twig by enthusiasm.'],[K,'Any change?'],[D,'None expected before 2028.']],
+  [[D,'When the calendar ended it said I love you, every day.'],[K,'The only ending worth repeating.'],[D,'And we don\u2019t repeat anything else tonight.'],[K,'Not one thing.'],[D,'Not one.']],
+  [[K,'I want to thank the star.'],[D,'For what?'],[K,'It\u2019s a firework AND a door to the plan. That\u2019s range.'],[D,'It\u2019s a good star.']],
+  [[D,'Did she see the Christmas card on Instagram?'],[K,'Everyone saw it on Instagram.'],[D,'The one you don\u2019t have to solve.'],[K,'I solved it anyway.'],[D,'You can\u2019t solve a video.'],[K,'I did.']],
+  [[K,'Bert would have loved this page.'],[D,'Bert would have drawn on the sky with chalk.'],[K,'Would it open anything?'],[D,'For Bert? Everything opens for Bert.']],
+  [[D,'I played a doctor for eight years.'],[K,'Diagnosis Murder.'],[D,'Never once read a scan. I pointed at them.'],[K,'John reads them.'],[D,'John reads them. I pointed.']],
+  [[K,'A penguin would improve this booth.'],[D,'Everything is improved by a penguin.'],[K,'Brandi, draw a penguin.'],[D,'It won\u2019t open anything.'],[K,'It\u2019ll open my heart.']],
+  [[D,'The ottoman. I tripped over it every week for five years.'],[K,'Is there an ottoman here?'],[D,'The rope, Kathie Lee. The rope is the ottoman.']],
+  [[K,'The credits listed Twig as difficulty consultant.'],[D,'He wanted it harder.'],[K,'And tonight?'],[D,'Tonight he wants it Molly.']],
+  [[D,'Twenty twenty-six. Two trips in December.'],[K,'Three with the one home.'],[D,'Nobody counts the one home.'],[K,'She counts it. She drove it.'],[D,'Fair.']],
+  [[K,'A curb in Santa Barbara, seventeen days ago.'],[D,'And now a couch in Minnesota.'],[K,'That\u2019s the whole movie.'],[D,'It\u2019s a short movie.'],[K,'The best ones are.']],
+  [[D,'Brandi, the glasses in the footer clink if you tap them.'],[K,'She knows.'],[D,'Tap them at midnight.'],[K,'She knows, Dick.']],
+  [[K,'One thing I learned in Times Square.'],[D,'Go on.'],[K,'Nobody remembers the countdown. They remember who they were standing next to.'],[D,'That\u2019s good.'],[K,'It\u2019s mine. I\u2019m keeping it.']],
+  [[D,'Sky Club. Time for a cookie.'],[K,'The cookie is load-bearing.'],[D,'Tonight the cookie is champagne.'],[K,'The champagne is load-bearing.']],
+  [[K,'Speed strolling to F13.'],[D,'MSP\u2019s own sport.'],[K,'Tonight the gate is the couch.'],[D,'No strolling required.']],
+  [[D,'The playlist. Songs added while taxiing.'],[K,'Titles withheld.'],[D,'Why?'],[K,'Because some things are theirs, Dick.'],[D,'Fair enough.']],
+  [[K,'Dan\u2019s Jeep. 494 all the way.'],[D,'A quiet hero.'],[K,'Where is Dan tonight?'],[D,'Wherever quiet heroes go on New Year\u2019s Eve. Bed, probably.']],
+  [[D,'Seat 1C.'],[K,'Front row.'],[D,'For the couch, they\u2019re both in 1C.'],[K,'There\u2019s only one 1C.'],[D,'That\u2019s the trick.']],
+  [[K,'Forty songs was the wait on the trip page.'],[D,'Tonight the wait is {left}.'],[K,'How many songs is that?'],[D,'Enough. Don\u2019t skip the intro.']],
+  [[D,'The sleeping John scene. Hearts out of his chest.'],[K,'He\u2019s really been missing her.'],[D,'Not tonight.'],[K,'Not tonight.']],
+  [[K,'Props department: one beanie, white star.'],[D,'Is she wearing it?'],[K,'Indoors? It\u2019s Minnesota. Probably.']],
+  [[D,'The hot-air balloon. Draw a circle and it lifts off.'],[K,'Where does it go?'],[D,'Up, up and away.'],[K,'That\u2019s not a place.'],[D,'It is on this page.']],
+  [[K,'Dick, what\u2019s the first thing you\u2019ll do in 2027?'],[D,'Sing.'],[K,'I was afraid of that.']],
+  [[D,'Kathie Lee, what\u2019s the first thing you\u2019ll do in 2027?'],[K,'Draw a square.'],[D,'It won\u2019t open anything.'],[K,'Then I\u2019ll draw a bigger square.']],
+  [[K,'Brandi, what\u2019s the first thing you\u2019ll do?'],[D,'She doesn\u2019t have to answer.'],[K,'She\u2019s on the couch. She\u2019s already doing it.']],
+  [[D,'Tonight the fireworks get more frequent as we go.'],[K,'Who decided that?'],[D,'Physics.'],[K,'That\u2019s not physics.'],[D,'Booth physics.']],
+  [[K,'Balloons keep going up the sky.'],[D,'Somebody keeps letting go.'],[K,'Of what?'],[D,'Of 2026, Kathie Lee. A bunch at a time.']],
+  [[D,'The workshop had five toys. They picked the constellation.'],[K,'For the card.'],[D,'Turn the sky until the stars are them.'],[K,'That\u2019s every night, isn\u2019t it.'],[D,'That\u2019s the card.']],
+  [[K,'What did the other four toys do?'],[D,'They\u2019re still in the workshop. Draw a B.'],[K,'I thought nobody was supposed to know.'],[D,'Brandi is allowed to know. It\u2019s hers.']],
+  [[D,'Auld Lang Syne, at midnight, on a tone synth.'],[K,'Reviews will be mixed.'],[D,'I\u2019ll like it.'],[K,'You like everything.'],[D,'It\u2019s my one trick.']],
+  [[K,'I miss Regis.'],[D,'I know.'],[K,'He\u2019d have drawn a star and opened the balloon.'],[D,'And blamed the page.'],[K,'And blamed me.'],[D,'And blamed you.']],
+  [[D,'Molly has a pink party hat.'],[K,'Twig, gold.'],[D,'He asked with his eyes.'],[K,'He asks for everything with his eyes.'],[D,'It works.']],
+  [[K,'A firework becomes Twig in eight threads at midnight.'],[D,'Red leaning orange to violet.'],[K,'I still have them memorized.'],[D,'You had a long night in here.']],
+  [[D,'There\u2019s a drawing of Molly in the show, in her hat.'],[K,'Watching the snow?'],[D,'Watching the fireworks. She\u2019s a drawing. She can look where she likes.']],
+  [[K,'When the fireworks finish, the words come.'],[D,'Her name, in his handwriting.'],[K,'The handwriting font.'],[D,'Close enough, Kathie Lee. It\u2019s the thought.']],
+  [[D,'The last drawing says I love you.'],[K,'You said to wait for it.'],[D,'I couldn\u2019t.'],[K,'You never can.']],
+  [[K,'What do the dogs get at midnight?'],[D,'Hearts. Sixty of them, over the scene.'],[K,'And Twig gets\u2026'],[D,'Twig gets his moment. He always gets his moment.']],
+  [[D,'Everyone has a story, Kathie Lee.'],[K,'That\u2019s my line.'],[D,'Theirs is a good one.'],[K,'It is.'],[D,'I\u2019m giving it back now.'],[K,'Thank you.']],
+  [[K,'The page says where work becomes play.'],[D,'Tonight there\u2019s no work.'],[K,'So it\u2019s just play.'],[D,'It\u2019s just play.']],
+  [[D,'The first thing on this page was a countdown to her.'],[K,'And tonight it\u2019s a countdown with her.'],[D,'Better preposition.'],[K,'Best preposition.']],
+  [[K,'Fix your hair, the tracker said, with one minute to go.'],[D,'Tonight, with one minute to go?'],[K,'Nobody has to fix anything.'],[D,'Nobody has to fix anything.']],
+  [[D,'A Konami code used to start disco mode for twelve seconds.'],[K,'What starts it now?'],[D,'Midnight, Kathie Lee. Midnight is the code.']],
+  [[K,'Brandi, if you\u2019re wondering, we don\u2019t repeat ourselves tonight.'],[D,'Not once.'],[K,'Everything you hear, you hear once.'],[D,'Like a year.']],
+  [[D,'The ornaments went in rainbow order on the old page.'],[K,'Finally.'],[D,'Tonight the fireworks come in whatever order they like.'],[K,'Good for them.']],
+  [[K,'You know what I\u2019d put in a time capsule from tonight?'],[D,'The rope.'],[K,'The rope.'],[D,'Nobody would understand it.'],[K,'They would.']],
+  [[D,'It\u2019s {time}. The sign under the clock says {left}.'],[K,'It\u2019s been saying things all day.'],[D,'It\u2019s nearly done.'],[K,'Then it says 2027 and rests.'],[D,'It\u2019s earned it.']],
+  [[K,'Final thought before the last stretch.'],[D,'Go on.'],[K,'Two people, two dogs, one couch, one sky.'],[D,'And a booth.'],[K,'And a booth nobody asked for.'],[D,'Best kind.']]];
 /* by the time left to midnight, once each, in order as it falls past them */
 const MILESTONES=[
   [6*HOUR,[[D,'Six hours to midnight, Kathie Lee.'],[K,'In Santa Barbara that\u2019s eight.'],[D,'Nobody\u2019s in Santa Barbara.'],[K,'Twig\u2019s heart is in Santa Barbara.']]],
@@ -273,25 +372,58 @@ const MORNING=[
   [[K,'Twig did his thing at midnight. Climbed right on.'],[D,'He\u2019s not a dog, he\u2019s a tradition.']],
   [[D,'To everyone in Minnesota: it\u2019s cold.'],[K,'To everyone in Santa Barbara: don\u2019t tell them.']],
   [[K,'Brandi, happy new year from both of us. As ourselves, more or less.'],[D,'Neither of us was consulted.'],[K,'We would have said yes.']],
-  [[D,'A curb in Santa Barbara, two and a half weeks ago. Now, the first morning of a year.'],[K,'That\u2019s a story, Dick.'],[D,'Everyone has one.'],[K,'That\u2019s my line.'],[D,'It\u2019s a good line.']]];
+  [[D,'A curb in Santa Barbara, two and a half weeks ago. Now, the first morning of a year.'],[K,'That\u2019s a story, Dick.'],[D,'Everyone has one.'],[K,'That\u2019s my line.'],[D,'It\u2019s a good line.']],
+  [[K,'It\u2019s {time} on January first. Where is everyone?'],[D,'Asleep, Kathie Lee. Like sensible people.'],[K,'We\u2019re not asleep.'],[D,'We\u2019re not people. We\u2019re a booth.']],
+  [[D,'First sunrise of 2027 in Minnesota.'],[K,'Did you see it?'],[D,'I\u2019m a drawing, Kathie Lee. I saw a gradient.']],
+  [[K,'Resolution check, Dick.'],[D,'I have not sung.'],[K,'You sang at midnight.'],[D,'Midnight was last year.']],
+  [[D,'Breakfast report: the fridge, at two in the morning, has been visited.'],[K,'By whom?'],[D,'Continuity declined to say.']],
+  [[K,'Twig\u2019s New Year\u2019s resolution.'],[D,'To get on Molly.'],[K,'That\u2019s not a resolution, that\u2019s a Tuesday.'],[D,'For Twig, every day is a Tuesday.']],
+  [[D,'Molly\u2019s resolution.'],[K,'Go on.'],[D,'To find the one spot on the couch.'],[K,'She found it.'],[D,'She found it in 2026. She\u2019s keeping it.']],
+  [[K,'Hoda would have loved this.'],[D,'Hoda loves everything.'],[K,'That\u2019s my line about you.'],[D,'It\u2019s a good line. It goes around.']],
+  [[D,'The plan is still behind the star. Day one of the year.'],[K,'One thing to do today.'],[D,'The button says so.'],[K,'Today it can wait until noon.'],[D,'The button has no opinion on noon.']],
+  [[K,'The New Year\u2019s card went out. You solve the stars, they dance, you count from ten.'],[D,'And then the theatre.'],[K,'The two of them in a theatre, and a whole crowd behind them, not looking.'],[D,'Everyone was looking at the stage, Kathie Lee.'],[K,'I\u2019d have looked at them.']],
+  [[D,'The Christmas card was for the family. The New Year\u2019s one is for everyone else.'],[K,'Different list.'],[D,'Different link.'],[K,'Same dance.'],[D,'The dance is the dance.']],
+  [[K,'Last night, in order: the ball, the count, seventeen fireworks that turned into drawings, and Twig.'],[D,'Twig was not on the rundown.'],[K,'Twig is never on the rundown.']],
+  [[D,'Weather: Minnesota, still provided at no charge.'],[K,'Santa Barbara, still two hours behind and smug about it.']],
+  [[K,'The champagne in the footer is still full.'],[D,'It\u2019s animated, Kathie Lee.'],[K,'I know. I\u2019m just saying it\u2019s a good look for January first.']],
+  [[K,'Reviews are in for Auld Lang Syne.'],[D,'Mixed.'],[K,'One said \u201ca tone synth with feelings.\u201d'],[D,'That\u2019s me on a good day.']],
+  [[D,'The swing is still going.'],[K,'Into the new year.'],[D,'It\u2019s the one thing on this page with no off switch.'],[K,'Besides you.'],[D,'Besides me.']],
+  [[K,'I played Times Square for years and never once got a couch.'],[D,'I played a doctor for eight years and never once read a brain.'],[K,'John reads them between cases.'],[D,'Between cases. I had a stunt double for the thinking.']],
+  [[D,'The ball went back up the pole overnight.'],[K,'Who put it back?'],[D,'Same person who lets go of the balloons.'],[K,'Nobody.'],[D,'Nobody. Very reliable.']],
+  [[K,'Cody called.'],[D,'Did he.'],[K,'No. But it\u2019s a new year, Dick. I\u2019m saying it into the air.'],[D,'The moon heard you.'],[K,'The moon knows.']],
+  [[D,'Everything on this page was made between cases, Kathie Lee. The doors, the card, us.'],[K,'Us?'],[D,'Us. We\u2019re the least of it.'],[K,'Speak for yourself.']],
+  [[K,'Day one. No doors to open.'],[D,'No puzzles.'],[K,'Just the sky, and whatever she draws on it.'],[D,'That was always the idea.']]];
 /* reactions to what happens on the page, one picked at random */
 const REACT={
-  twig:[[[D,'And there he goes.']],[[K,'Twig! Not on air!']],[[D,'He\u2019s done it again, Kathie Lee.'],[K,'She\u2019s looking back. She\u2019s stepping out.'],[D,'And they pick up the rope like nothing happened.'],[K,'Like nothing happened.']],[[K,'Is that\u2026'],[D,'It is.'],[K,'Every time.'],[D,'It\u2019s a true story, Kathie Lee. You can\u2019t argue with a true story.']]],
-  firework:[[[D,'Oh!'],[K,'Who did that?'],[D,'Brandi did that.'],[K,'Nice flick.']],[[K,'A firework.'],[D,'Someone\u2019s warming up.']],[[D,'That one was gold.']],[[K,'Save some for midnight!']]],
-  star:[[[D,'The star! I told you it was a firework.'],[K,'You told everyone.']],[[K,'She tapped the star.'],[D,'Everyone taps the star.']]],
-  cheers:[[[K,'Did you hear that?'],[D,'The glasses.'],[K,'Cheers to 2027.']],[[D,'Clink.'],[K,'I felt that in my teeth.']],[[K,'Again!'],[D,'She\u2019s going to break them.'],[K,'They\u2019re animated, Dick.']]],
-  heart:[[[K,'Hearts!'],[D,'She drew a heart on the sky.'],[K,'Like door seven.'],[D,'Like door seven.']],[[D,'There go the hearts. One hundred and sixty a burst.']]],
+  twig:[[[D,'And there he goes.']],[[K,'Twig! Not on air!']],[[D,'Twig. It\u2019s the first of January.'],[K,'He doesn\u2019t know what a January is.']],[[K,'Molly\u2019s face.'],[D,'She has seen it all before.'],[K,'She has seen it all before.']],[[D,'He\u2019s done it again, Kathie Lee.'],[K,'She\u2019s looking back. She\u2019s stepping out.'],[D,'And they pick up the rope like nothing happened.'],[K,'Like nothing happened.']],[[K,'Is that\u2026'],[D,'It is.'],[K,'Every time.'],[D,'It\u2019s a true story, Kathie Lee. You can\u2019t argue with a true story.']]],
+  firework:[[[D,'Oh!'],[K,'Who did that?'],[D,'Brandi did that.'],[K,'Nice flick.']],[[K,'A firework.'],[D,'Someone\u2019s warming up.']],[[D,'That one was gold.']],[[K,'Save some for midnight!']],[[D,'That\u2019s a flick.'],[K,'Straight up. Textbook.']],[[K,'Pink one!'],[D,'They\u2019re all pink if you want them to be.']]],
+  star:[[[D,'The star! I told you it was a firework.'],[K,'You told everyone.']],[[K,'She tapped the star.'],[D,'Everyone taps the star.']],[[D,'Top left. Told you.']],[[K,'One star. One firework. The math holds.']]],
+  cheers:[[[K,'Did you hear that?'],[D,'The glasses.'],[K,'Cheers to 2027.']],[[D,'Clink.'],[K,'I felt that in my teeth.']],[[K,'Again!'],[D,'She\u2019s going to break them.'],[K,'They\u2019re animated, Dick.']],[[D,'To 2027.'],[K,'To the dogs.'],[D,'To the dogs.']],[[K,'Those glasses have been clinked more than Regis and I ever were.'],[D,'You were never clinked.'],[K,'Not once.']]],
+  heart:[[[K,'Hearts!'],[D,'She drew a heart on the sky.'],[K,'Like door seven.'],[D,'Like door seven.']],[[D,'There go the hearts. One hundred and sixty a burst.']],[[K,'Bigger heart.'],[D,'Bigger hearts.'],[K,'I said I\u2019d be here all night.']]],
   'shape:star':[[[D,'A star. The plan\u2019s opening.'],[K,'No pressure.'],[D,'None.']]],
-  circle:[[[K,'Up, up and away.'],[D,'I\u2019m a little impressed.']]],
-  B:[[[D,'B!'],[K,'The workshop.'],[D,'Nobody is supposed to know about the workshop.'],[K,'Everybody knows about the workshop.']]],
+  circle:[[[K,'Up, up and away.'],[D,'I\u2019m a little impressed.']],[[D,'The balloon. Up it goes.'],[K,'Still a little impressed?'],[D,'Still a little.']]],
+  B:[[[D,'B!'],[K,'The workshop.'],[D,'Nobody is supposed to know about the workshop.'],[K,'Everybody knows about the workshop.']],[[K,'B again.'],[D,'She\u2019s allowed in, Kathie Lee. It\u2019s her workshop.']]],
   ccw:[[[D,'Wrong way round.'],[K,'The clock way, Brandi.'],[D,'Everything here goes the clock way.']]],
-  plane:[[[D,'The plane\u2019s up.'],[K,'What\u2019s on the banner?'],[D,'Good news only.']],[[K,'There goes the plane.']]],
-  nothing:[[[K,'What was that?'],[D,'Abstract.'],[K,'I liked it.']],[[D,'Not a shape.'],[K,'Everything is a shape, Dick.'],[D,'Not that.']]],
+  plane:[[[D,'The plane\u2019s up.'],[K,'What\u2019s on the banner?'],[D,'Good news only.']],[[K,'There goes the plane.']],[[K,'Banner\u2019s up. Read it, Dick.'],[D,'I can\u2019t read it, it\u2019s moving.'],[K,'It says good things.']],[[D,'There\u2019s the plane again. Good news only.']]],
+  nothing:[[[K,'What was that?'],[D,'Abstract.'],[K,'I liked it.']],[[D,'Not a shape.'],[K,'Everything is a shape, Dick.'],[D,'Not that.']],[[K,'Was that a square?'],[D,'It was not a square.'],[K,'It was trying.']]],
   muteOff:[[[D,'She\u2019s muted us.'],[K,'She can still read us.'],[D,'Hello, Brandi.']]],
   muteOn:[[[K,'Sound\u2019s back.'],[D,'Chim chim cher-ee!']]],
-  balloons:[[[K,'Balloons.'],[D,'Somebody let go.']]]};
+  balloons:[[[K,'Balloons.'],[D,'Somebody let go.']],[[D,'Gold one. Silver one. Coral one.'],[K,'Somebody\u2019s letting go of 2026.']]]};
 const TICKER_EVE=['BREAKING: Twig has climbed on Molly again. Molly has stepped out from under him. Developing.','TRAVEL: Delta 3803 reports no delays into 2027. Santa Barbara still two hours behind.','TRAVEL: Minneapolis to Santa Barbara, the long way round, remains the only way round.','WEATHER: Minnesota, provided at no charge.','WEATHER: Santa Barbara, sunny and unaware of the stakes.','SPORTS: Rope, day nine. Molly leads by weight, Twig by enthusiasm.','ADVENT: eight doors, eight puzzles, eight for eight. Quality control: Brandi.','SKY: the star is still a firework. Officials urge calm.','ARTS: a line drawing of Twig in eight threads, described as \u201cone continuous mistake, corrected eight times.\u201d','FOOD: steak, medium rare. The fridge, at two in the morning.','TRANSPORT: Dan\u2019s Jeep, 494 all the way.','TRANSPORT: speed strolling to F13 confirmed as a thing.','SKY CLUB: cookie status, eaten.','LOST AND FOUND: one beanie with a white star. Not lost. Just noted.','WORKSHOP: a snowflake, a thaumatrope, a barrier grid, a constellation and Hold Still. All five playable.','CARD: Christmas card solved by relatives nationwide. Dance confirmed.','BALLOON: up, up and away. Still away.','SWING: still swinging. No rider. Investigators call it \u201ca mood.\u201d','CLOCK: keeping her time. Second hand sweeps, as it should.','PLANE: banner reports good news only. Union pleased.','HEARTS: one hundred and sixty a burst. Supply unlimited.','LEGAL: Brandi. Please do not sue us.','CONTINUITY: nobody. Mistakes are canon.','CREDITS: Santa did not read the letter. Got the gist.','MISTLETOE: at the very bottom, as always. A terrible influence.','COUNTDOWN: held for three whole seconds on Dec 17. Holding again tonight, longer.','SNOWFLAKE: gold, the only one that counted.','ORNAMENTS: in rainbow order, finally.','MOON: knows.','DOGS: in party hats. Molly\u2019s pink, Twig\u2019s gold. He asked with his eyes.','MIDNIGHT: Central time. Twelve strikes, fireworks, a phrase of Auld Lang Syne. Line drawings expected.','TONIGHT: the fireworks will turn into things. Officials cannot say which things.','HOSTS: Dick Van Dyke, 101, and Kathie Lee, as themselves, more or less. Neither was consulted.','FOOTER: made with love, between cases.','PSST: draw a star on the sky.','WORKSHOP: unlinked. Draw a B. Don\u2019t tell anyone.','2026 IN REVIEW: two trips in December. Three if you count the one home. Nobody counts the one home.','NOW: {time} in Minnesota. {left} to midnight.','DEC 22: scheduled 10:02, landed 11:12. Nobody cared.','PLAYLIST: songs added while taxiing. Titles withheld.'];
-const TICKER_AFTER=['HAPPY NEW YEAR, BRANDI.','2027: open.','Twig celebrated in his own way.','Auld Lang Syne, by a tone synth. Reviews mixed.','The fireworks became: 2027, a heart, the star, Twig, Molly, the plane, the balloon, two glasses, the swing, a B, a snowflake, the clock, eight doors, a cube, two dancers, her name, and I love you.','The booth is closed. The sky is open.','Go to bed. Take the dogs.','HOSTS: as themselves, more or less. Neither was consulted. Both would have said yes.','Watch midnight again: the button under the booth.'];
+const TICKER_AFTER=['HAPPY NEW YEAR, BRANDI.','2027: open.','Twig celebrated in his own way.','Auld Lang Syne, by a tone synth. Reviews mixed.','The fireworks became: 2027, a heart, the star, Twig, Molly, the plane, the balloon, two glasses, the swing, a B, a snowflake, the clock, eight doors, a cube, two dancers, her name, and I love you.','The booth is closed. The sky is open.','Go to bed. Take the dogs.','HOSTS: as themselves, more or less. Neither was consulted. Both would have said yes.','Watch midnight again: the button under the booth.','JAN 1: {time} in Minnesota. Nothing is due.','DOGS: Molly asleep. Twig listening for a car. Any car.','CHAMPAGNE: still full. Animated. A good look for January.','THE SWING: into 2027 without stopping.','CARD: the New Year\u2019s card is out. Stars, a dance, a count from ten, a theatre.','TRAVEL: Dec 22 was scheduled 10:02, landed 11:12. Still nobody cared.','ROPE: day ten. Standings unchanged.','REVIEWS: Auld Lang Syne, by a tone synth: \u201ca tone synth with feelings.\u201d','RESOLUTIONS: Dick, to be a hundred and two. Kathie Lee, a square.','THE STAR: still a firework. Still top left.','THE PLAN: behind the star, where it was. One thing today, whenever.','WEATHER: Minnesota, provided at no charge. Santa Barbara, smug.','HOSTS: off air, technically. Still here.','THE BALL: back up the pole. See you next year.','SEVENTEEN: fireworks that became drawings. The last one said I love you.','THE RUNDOWN: Twig was not on it.','MOON: still knows.','CREDITS: mistakes are canon. Midnight included.','THE CURB: Dec 14. The couch: now.','CODY: has not called. It\u2019s a new year. Kathie Lee is saying it into the air.'];
+
+/* Nothing is said twice. Every exchange, headline and banner spoken is remembered (booth-seen-v1 in localStorage, the booth's
+   own key; the calendar's keys are never touched), here and on later visits, and the banks offer only what has not been heard:
+   when a bank runs dry the hosts fall quiet rather than repeat themselves, a reaction with nothing new to say is no reaction,
+   and the ticker goes dark once every headline has gone by. The milestones and the midnight show are bound to their moment and
+   are not filtered (a replay is asked for). Dev: brandi.html?nye=...&fresh forgets it all; &fast makes the banter come quickly. */
+const SEEN_KEY='booth-seen-v1',Q=new URLSearchParams(location.search);
+const seen=new Set();try{if(!Q.has('fresh'))for(const k of JSON.parse(localStorage.getItem(SEEN_KEY)||'[]'))seen.add(String(k));}catch(e){}
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);}
+const keyOf=ex=>typeof ex==='string'?'s'+hash(ex):'x'+hash(ex.map(l=>l[1]).join('|'));
+let saveT=0;function mark(ex){seen.add(keyOf(ex));clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(SEEN_KEY,JSON.stringify([...seen].slice(-900)));}catch(e){}},300);}
+const fresh=list=>list.filter(ex=>!seen.has(keyOf(ex)));
+const react=list=>{const f=fresh(list);return f.length?pick(f):null;};
 
 /* =====================================================================================================================
    5. THE BOOTH: the desk, the two hosts, the bubbles, the ticker, and the queue that speaks the lines.
@@ -314,14 +446,14 @@ function say(who,text){const p=document.createElement('p');p.className='bub '+(w
 /* the queue: one exchange at a time, each line held long enough to read; reactions go to the front */
 let queue=[],speaking=false,speakT=0,lineGap=1;
 function enqueue(ex,front){if(!ex)return;if(front){queue.unshift(ex);if(speaking){clearTimeout(speakT);speaking=false;}}else queue.push(ex);pump();}
-function pump(){if(speaking||!queue.length)return;const ex=queue.shift();speaking=true;let i=0;const step=()=>{if(i>=ex.length){speaking=false;speakT=setTimeout(pump,ex.length?400:0);return;}const [who,text]=ex[i++];say(who,text);speakT=setTimeout(step,(1300+text.length*42)*lineGap);};step();}
+function pump(){if(speaking||!queue.length)return;const ex=queue.shift();mark(ex);speaking=true;let i=0;const step=()=>{if(i>=ex.length){speaking=false;speakT=setTimeout(pump,ex.length?400:0);return;}const [who,text]=ex[i++];say(who,text);speakT=setTimeout(step,(1300+text.length*42)*lineGap);};step();}
 function clearQueue(){queue=[];clearTimeout(speakT);speaking=false;}
 /* the ticker: a handful of headlines, rebuilt with new ones each time it has gone round */
-let tickBank=TICKER_EVE;function rebuildTicker(){const items=shuffle(tickBank).slice(0,7).map(fill);tick.textContent='';const s=items.join('  \u2726  ')+'  \u2726  ';const a=document.createElement('span');a.textContent=s;const b=a.cloneNode(true);tick.append(a,b);tick.style.animationDuration=Math.max(28,s.length/6.5)+'s';tick.style.animation='none';void tick.offsetWidth;tick.style.animation='';}
+let tickBank=TICKER_EVE;function rebuildTicker(){const left=shuffle(fresh(tickBank)).slice(0,7);tick.parentElement.hidden=!left.length;if(!left.length){tick.textContent='';return;}left.forEach(mark);const items=left.map(fill);tick.textContent='';const s=items.join('  \u2726  ')+'  \u2726  ';const a=document.createElement('span');a.textContent=s;const b=a.cloneNode(true);tick.append(a,b);tick.style.animationDuration=Math.max(28,s.length/6.5)+'s';tick.style.animation='none';void tick.offsetWidth;tick.style.animation='';}
 tick.addEventListener('animationiteration',rebuildTicker);
 /* banter between the milestones */
-let bank=shuffle(BANTER),banterT=0,banterOn=false;
-function nextBanter(){clearTimeout(banterT);if(!banterOn)return;const left=P.nye.mid-Date.now();const gap=mode==='morning'?rnd(14000,24000):left<30*MIN?rnd(5000,9000):left<2*HOUR?rnd(8000,14000):rnd(22000,40000);banterT=setTimeout(()=>{if(!banterOn)return;if(document.hidden){nextBanter();return;}if(!queue.length&&!speaking){if(!bank.length)bank=shuffle(mode==='morning'?MORNING:BANTER);enqueue(bank.shift());}nextBanter();},gap);}
+let bank=shuffle(fresh(TONIGHT)),banterT=0,banterOn=false;const FAST=Q.has('fast');
+function nextBanter(){clearTimeout(banterT);if(!banterOn)return;const left=P.nye.mid-Date.now();const n=Math.max(1,bank.length),gap=FAST?rnd(2500,4000):mode==='morning'?clamp(3*HOUR/n,30000,8*MIN):clamp((left-75000)/(n+1)-15000,6000,45000); /* paced to last until midnight, and not a word twice */banterT=setTimeout(()=>{if(!banterOn)return;if(document.hidden){nextBanter();return;}if(!queue.length&&!speaking){let ex=null;while(bank.length&&!ex){const c=bank.shift();if(!seen.has(keyOf(c)))ex=c;}if(ex)enqueue(ex);}nextBanter();},gap);} /* the bank dry: quiet, not a repeat */
 function startBanter(){if(banterOn)return;banterOn=true;nextBanter();}function stopBanter(){banterOn=false;clearTimeout(banterT);}
 
 /* =====================================================================================================================
@@ -338,16 +470,16 @@ function setMode(m){if(m===mode)return;const prev=mode;mode=m;
   if(m==='off'){setBooth(false);stopBanter();clearQueue();return;}
   setBooth(true);const replay=P.nye.state.replay;bLive.textContent='';bLive.appendChild(document.createElement('i'));bLive.append(replay?'REPLAY':'LIVE');bLive.classList.toggle('replay',!!replay);
   if(m==='eve'){bTitle.textContent=replay?'New Year\u2019s Eve, as it happened':'The New Year\u2019s Eve Special';tickBank=TICKER_EVE;rebuildTicker();replayBtn.hidden=true;lineGap=P.nye.mid-Date.now()<4*MIN?.8:1;
-    if(prev==='off'||prev==='morning'||prev==='after'){clearQueue();bank=shuffle(BANTER);enqueue(pick(OPENERS));}startBanter();scheduleFirework();scheduleBalloons();scheduleBanner();}
+    if(prev==='off'||prev==='morning'||prev==='after'){clearQueue();bank=shuffle(fresh(TONIGHT));}startBanter();scheduleFirework();scheduleBalloons();scheduleBanner();}
   if(m==='final'){stopBanter();clearTimeout(bannerT);}
   if(m==='show'){stopBanter();}
   if(m==='after'){bTitle.textContent='Happy New Year, Brandi';tickBank=TICKER_AFTER;rebuildTicker();stopBanter();}
-  if(m==='morning'){bTitle.textContent='The morning after';tickBank=TICKER_AFTER;rebuildTicker();replayBtn.hidden=false;clearQueue();bank=shuffle(MORNING.slice(1));enqueue(MORNING[0]);startBanter();}}
+  if(m==='morning'){bTitle.textContent='The morning after';tickBank=TICKER_AFTER;rebuildTicker();replayBtn.hidden=false;clearQueue();bank=shuffle(fresh(MORNING.slice(1)));enqueue(react([MORNING[0]]));startBanter();}}
 /* the build-up: fireworks that come more often as midnight nears; balloons; the plane's banners */
 function scheduleFirework(){clearTimeout(fwT);if(mode!=='eve'&&mode!=='final')return;const left=P.nye.mid-Date.now();const gap=left>3*HOUR?rnd(80,140):left>HOUR?rnd(50,90):left>30*MIN?rnd(40,70):left>10*MIN?rnd(22,38):left>2*MIN?rnd(11,18):rnd(5,8);
   fwT=setTimeout(()=>{if((mode==='eve'||mode==='final')&&!busy()&&!RM){const [SW,SH]=P.size();P.firework(SW*rnd(.12,.88),SH*rnd(.1,.4));}scheduleFirework();},gap*1000);}
-function scheduleBalloons(){clearTimeout(balT);if(mode!=='eve')return;const left=P.nye.mid-Date.now();balT=setTimeout(()=>{if(mode==='eve'&&!busy()&&!RM){letGo();if(Math.random()<.3)enqueue(pick(REACT.balloons));}scheduleBalloons();},(left>HOUR?rnd(60,110):rnd(30,55))*1000);}
-function scheduleBanner(){clearTimeout(bannerT);if(mode!=='eve')return;bannerT=setTimeout(()=>{if(mode==='eve'&&P.flyWith&&!busy()){const n=P.nye.mid-Date.now()<30*MIN?2:1;if(Math.random()<.5){P.flyWith(REVIEW.slice(reviewAt,reviewAt+3));reviewAt=(reviewAt+3)%REVIEW.length;}else P.flyWith(shuffle(BANNERS).slice(0,n+1).map(fill));}scheduleBanner();},rnd(120,200)*1000);}
+function scheduleBalloons(){clearTimeout(balT);if(mode!=='eve')return;const left=P.nye.mid-Date.now();balT=setTimeout(()=>{if(mode==='eve'&&!busy()&&!RM){letGo();if(Math.random()<.3)enqueue(react(REACT.balloons));}scheduleBalloons();},(left>HOUR?rnd(60,110):rnd(30,55))*1000);}
+function scheduleBanner(){clearTimeout(bannerT);if(mode!=='eve')return;bannerT=setTimeout(()=>{if(mode==='eve'&&P.flyWith&&!busy()){const n=P.nye.mid-Date.now()<30*MIN?2:1;const rv=reviewAt<REVIEW.length,bn=shuffle(fresh(BANNERS)).slice(0,n+1);if(rv&&(Math.random()<.5||!bn.length)){P.flyWith(REVIEW.slice(reviewAt,reviewAt+3));reviewAt+=3;}else if(bn.length){bn.forEach(mark);P.flyWith(bn.map(fill));}}scheduleBanner();},rnd(120,200)*1000);}
 /* the ball: a pole grows above the clock and a mirror ball comes down it through the last minute, sparkling onto the sky */
 const drop=$('#drop'),ball=$('#ball'),sceneSvg=$('#scene svg'),countEl=$('#count');let lastCount=-1,sparkT=0;
 function sceneToView(x,y){try{const pt=sceneSvg.createSVGPoint();pt.x=x;pt.y=y;const m=sceneSvg.getScreenCTM();const q=pt.matrixTransform(m);return [q.x,q.y];}catch(e){return null;}}
@@ -384,14 +516,14 @@ loop();
 P.nye.hold=()=>{const left=P.nye.mid-Date.now();return (left<10*MIN&&left>-6*MIN)||mode==='show';};
 /* what happens on the page */
 P.onEvent=function(name,detail){if(!shown)return;
-  if(name==='twig'&&mode!=='show'){enqueue(pick(REACT.twig),true);}
-  else if(name==='shape'){if(detail==='flick')enqueue(pick(REACT.firework),true);else if(detail==='heart')enqueue(pick(REACT.heart),true);else if(detail==='star')enqueue(pick(REACT['shape:star']),true);else if(detail==='circle')enqueue(pick(REACT.circle),true);else if(detail==='B')enqueue(pick(REACT.B),true);}
-  else if(name==='ccw')enqueue(pick(REACT.ccw),true);
-  else if(name==='nothing'){if(Math.random()<.3)enqueue(pick(REACT.nothing));}
-  else if(name==='star')enqueue(pick(REACT.star),true);
-  else if(name==='cheers')enqueue(pick(REACT.cheers),true);
-  else if(name==='plane'&&mode==='eve'){if(Math.random()<.5)enqueue(pick(REACT.plane));}
-  else if(name==='mute')enqueue(pick(detail?REACT.muteOn:REACT.muteOff),true);};
+  if(name==='twig'&&mode!=='show'){enqueue(react(REACT.twig),true);}
+  else if(name==='shape'){if(detail==='flick')enqueue(react(REACT.firework),true);else if(detail==='heart')enqueue(react(REACT.heart),true);else if(detail==='star')enqueue(react(REACT['shape:star']),true);else if(detail==='circle')enqueue(react(REACT.circle),true);else if(detail==='B')enqueue(react(REACT.B),true);}
+  else if(name==='ccw')enqueue(react(REACT.ccw),true);
+  else if(name==='nothing'){if(Math.random()<.3)enqueue(react(REACT.nothing));}
+  else if(name==='star')enqueue(react(REACT.star),true);
+  else if(name==='cheers')enqueue(react(REACT.cheers),true);
+  else if(name==='plane'&&mode==='eve'){if(Math.random()<.5)enqueue(react(REACT.plane));}
+  else if(name==='mute')enqueue(react(detail?REACT.muteOn:REACT.muteOff),true);};
 replayBtn.addEventListener('click',()=>{P.nye.restart(80);booth.scrollIntoView({behavior:'smooth',block:'center'});});
 /* once the real midnight has passed, New Year's Eve joins the earlier chapters */
 (function(){const real=Date.parse('2027-01-01T06:00:00Z');if(Date.now()<real)return;const ch=$('.chapters');if(!ch||ch.querySelector('a[href*="nye=replay"]'))return;const a=document.createElement('a');a.href='brandi.html?nye=replay';a.innerHTML='New Year\u2019s Eve, replayed<span>Dec 31</span>';ch.appendChild(a);})();
