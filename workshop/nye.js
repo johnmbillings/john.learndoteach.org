@@ -113,7 +113,7 @@ const slides=o=>(o.photos||(o.photo?[{src:o.photo,focus:o.focus}]:[])).map(p=>({
 const CARD={LY:{},scratch:document.createElement('canvas'),GLY:null,NUM:{key:'',L:{}}};
 WS.NYE={preload(list){slides({photos:list});},play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=performance.now();const matchT=o.matchT||0,photos=slides(o),starts=[]; /* starts[k]: when photo k began to come */
   const scratch=CARD.scratch;
-  const FADE=1.4,BARE=1.5,TRAIL=.8,BLOOM=1.7,FIN=7.4,PREP=.8,SPIN=5.2,STEP=SPIN/10,TB=FIN+PREP+SPIN,LIGHT=1.9,TXT=2.6,PWAIT=6,PFADE=1.8,HOLD=3.2,DRIFT=.06;
+  const FADE=1.4,BARE=1.5,TRAIL=.8,BLOOM=1.7,FIN=7.4,PREP=.8,SPIN=5.2,STEP=SPIN/10,TB=FIN+PREP+SPIN,LIGHT=1.9,TXT=2.6,PWAIT=1.2,PFADE=1.6,HOLD=2.8,DRIFT=.06;
   let tPhoto=null,canReplay=true,tB=null,tText=null,P0=null,B0=null,lastT=0,fdt=0,glitAcc=0,textKey='',ema=.016,q=1,fwi=0,nextFw=9.5; /* q: fewer sparkles when frames come slowly */
   const done={};function once(k){if(done[k])return false;done[k]=1;return true;}
   /* ---- sparkles, confetti, fireworks ---- */
