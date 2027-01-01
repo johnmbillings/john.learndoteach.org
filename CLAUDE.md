@@ -142,6 +142,11 @@ seconds on, drifting a little, and the last one stays. To add a photo, resize it
 last. The page preloads them (`WS.NYE.preload`). Check it with
 `node tools/workshop/nye-card.mjs` (static server at the repo root on 8777; it also saves a frame sheet).
 
+The card as a video (for Instagram): `media/nye/john_brandi_new_year_party_card.mp4`, 1080x1920, made by
+`node tools/workshop/video/make-nye.mjs [out.mp4]` (static server on 8777, ffmpeg): the same recorder as the Christmas
+card's (`rec.mjs`, `aud.mjs`, which take the page from `CARD_PAGE` and, on a page that sets `WS_NO_CARD`, splice no video
+and run until the ending says it is `done`, the last photo all there). Make it again when the card or its photos change.
+
 ## Archives
 
 `brandi-advent-2026.html` is the advent calendar and the Dec 22 trip to Santa Barbara as they

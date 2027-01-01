@@ -1,5 +1,5 @@
 /* The New Year's card ending, for john_brandi_new_year_party_card.html.
-     WS.NYE.play(stage, {finalFrame(ctx,W,H), matchT, photos, onReplay})  returns {stop()}
+     WS.NYE.play(stage, {finalFrame(ctx,W,H), matchT, photos, onReplay})  returns {midnight, done (the last photo all there), stop()}
      WS.NYE.preload(photos)  starts the photos loading, for a page to call when it opens
    The toy's last picture crossfades into the dance and Auld Lang Syne plays on the music box. The disco ball sends each of
    them a trail of sparkles and their party clothes bloom on them (his white dinner jacket, her gold dress). They dance; he
@@ -111,7 +111,7 @@ const PICS={};function pic(src){let p=PICS[src];if(!p){const img=new Image();p=P
 const slides=o=>(o.photos||(o.photo?[{src:o.photo,focus:o.focus}]:[])).map(p=>({pic:pic(p.src),focus:p.focus||[.5,.4]}));
 /* spare canvases, kept between plays so that a replay does not make new ones */
 const CARD={LY:{},scratch:document.createElement('canvas'),GLY:null,NUM:{key:'',L:{}}};
-WS.NYE={preload(list){slides({photos:list});},play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=performance.now();const matchT=o.matchT||0,photos=slides(o),starts=[]; /* starts[k]: when photo k began to come */
+WS.NYE={preload(list){slides({photos:list});},play(stage,o){o=o||{};const ctx=stage.ctx;let dead=false;const T0=performance.now();const matchT=o.matchT||0,photos=slides(o),starts=[];let settled=false; /* the last photo all there */ /* starts[k]: when photo k began to come */
   const scratch=CARD.scratch;
   const FADE=1.4,BARE=1.5,TRAIL=.8,BLOOM=1.7,FIN=7.4,PREP=.8,SPIN=5.2,STEP=SPIN/10,TB=FIN+PREP+SPIN,LIGHT=1.9,TXT=2.6,PWAIT=1.2,PFADE=1.6,HOLD=2.8,DRIFT=.06;
   let tPhoto=null,canReplay=true,tB=null,tText=null,P0=null,B0=null,lastT=0,fdt=0,glitAcc=0,textKey='',ema=.016,q=1,fwi=0,nextFw=9.5; /* q: fewer sparkles when frames come slowly */
@@ -201,7 +201,8 @@ WS.NYE={preload(list){slides({photos:list});},play(stage,o){o=o||{};const ctx=st
   function drawCard(c,W,H,td){const ga=c.globalAlpha;let first=-1;const A=starts.map((s,k)=>{const a=ease(clamp((td-s)/PFADE,0,1));if(a>=1)first=k;return a;});
     if(first<0)drawSky(c,W,H,td); /* until one photo is all there, the sky shows through */
     for(let k=Math.max(0,first);k<starts.length;k++){if(A[k]<=0)continue;c.globalAlpha=ga*A[k];drawPhoto(c,W,H,photos[k],clamp((td-starts[k])/(HOLD+PFADE*2),0,1));}c.globalAlpha=ga;
-    canReplay=!photos.length||first>=0; /* the replay button waits for the first photo */}
+    canReplay=!photos.length||first>=0; /* the replay button waits for the first photo */
+    settled=tPhoto!=null&&(!photos.length||(starts.length===photos.length&&first===photos.length-1));}
   /* ---- the twirl ---- */
   const LIFT={j:J({x:-24,lean:.16,head:-.1,ua:[2.51,-.5],fa:[2.51,-.9],th:[.1,-.15],sh:[.1,-.1]})},TURN={b:Bp({x:14,lean:0,head:0,ua:[2.9,-.55],fa:[3.2,-.85],th:[.2,-.2],sh:[0,0]})};
   const spinOf=s=>5*(.3*s+.7*s*s*s); /* five turns, quickening, over the count */
@@ -317,5 +318,5 @@ WS.NYE={preload(list){slides({photos:list});},play(stage,o){o=o||{};const ctx=st
     else rig(ctx,td,W,H);
   });
   if(o.onSolved)o.onSolved();
-  return {get midnight(){return tB!=null;},stop(){if(dead)return;dead=true;loop.stop();Music.stop();if(replayBtn)replayBtn.remove();for(const b of stage.el.querySelectorAll('.tapsound'))b.remove();}};}};
+  return {get midnight(){return tB!=null;},get done(){return settled;},stop(){if(dead)return;dead=true;loop.stop();Music.stop();if(replayBtn)replayBtn.remove();for(const b of stage.el.querySelectorAll('.tapsound'))b.remove();}};}};
 })();
