@@ -24,6 +24,6 @@ async function run(name,opt,o){o=o||{};const ctx=await br.newContext(Object.assi
     fs.writeFileSync(shot(`nye-${name}-sheet.jpg`),Buffer.from(sheet,'base64'));}
   const btn=await page.$$eval('.stage button',bs=>bs.map(x=>x.textContent));const font=await page.evaluate(()=>document.fonts.check('700 40px Caveat'));
   console.log(name,'| solved by',how,'| stage',Math.round(b.w)+'x'+Math.round(b.h),'| frames at',log.join(' '),'(* past midnight)','| buttons',JSON.stringify(btn),'| handwriting font',font,'| links',await page.$$eval('a[href]',a=>a.length),'| media requested',JSON.stringify(media),'| errors',JSON.stringify(errs));await ctx.close();}
-const all={phone:()=>run('phone',{hasTouch:false}),reduced:()=>run('reduced',{reducedMotion:'reduce'},{skip:true,times:[3,9,15,16.5,19,22]}),wide:()=>run('wide',{viewport:{width:1100,height:720}},{skip:true,times:[3,9,13.5,15.3,17,22]}),small:()=>run('small',{viewport:{width:320,height:568}},{skip:true,times:[3,9,15.3,20],sheet:false})};
+const all={phone:()=>run('phone',{hasTouch:false}),slides:()=>run('slides',{hasTouch:false},{skip:true,times:[20,23,25,27,30,33,36,40,44,48,52,56,60,64,68,72,76]}),reduced:()=>run('reduced',{reducedMotion:'reduce'},{skip:true,times:[3,9,15,16.5,19,22]}),wide:()=>run('wide',{viewport:{width:1100,height:720}},{skip:true,times:[3,9,13.5,15.3,17,22]}),small:()=>run('small',{viewport:{width:320,height:568}},{skip:true,times:[3,9,15.3,20],sheet:false})};
 for(const k of Object.keys(all))if(!only||only===k)await all[k]();
 await br.close();

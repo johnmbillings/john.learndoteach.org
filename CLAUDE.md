@@ -135,8 +135,11 @@ disco ball, their party clothes, the hats and glitter on the twirl, the count fr
 fireworks sky and confetti, Happy New Year, Auld Lang Syne on the music box). It has no link to anything and must
 not gain one. It sets `window.WS_NO_CARD` before `shared.js`, so the Christmas card's video, photo and sound are not
 loaded; `nye.js` keeps its own copy of the Christmas ending's sparkle, bloom and lettering machinery, so a change
-to the Christmas ending (`WS.Release`) does not reach it and the other way round. The photo that fades in behind the
-words at the end is `media/nye/us.jpg`: the page's `PHOTO` (its path) and `FOCUS` (where their faces are). Check it with
+to the Christmas ending (`WS.Release`) does not reach it and the other way round. The photos at the end, behind the
+words, are a slideshow (the New Year's Eve shoot by the tree): the page's `PHOTOS` list, in order, each with its path in
+`media/nye/` and `focus` (where their faces are); the first fades in over the sky, each next blooms over the last a few
+seconds on, drifting a little, and the last one stays. To add a photo, resize it into `media/nye/` and add a line before the
+last. The page preloads them (`WS.NYE.preload`). Check it with
 `node tools/workshop/nye-card.mjs` (static server at the repo root on 8777; it also saves a frame sheet).
 
 ## Archives
