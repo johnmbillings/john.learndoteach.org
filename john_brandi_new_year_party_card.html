@@ -26,9 +26,9 @@
 <script>
 (function(){
 'use strict';
-/* A New Year's photo for the end of the card: its path, and where their faces are, as fractions of its width and height.
-   None yet: the card ends on the fireworks and the words. */
-const PHOTO=null,FOCUS=[.5,.4];
+/* The New Year's photo for the end of the card (the two of them at the theatre): its path, and the middle of their two
+   faces, as fractions of its width and height. */
+const PHOTO='media/nye/us.jpg',FOCUS=[.53,.49];
 const el=document.getElementById('stage');let stage=null,inst=null,release=null,solved=false,touched=false,soundBtn=null;
 function mount(){el.innerHTML='';stage=WS.Stage(el);
   const api={difficulty:'medium',sound:WS.sound,hint:(t,ms)=>stage.hint(t,ms),
