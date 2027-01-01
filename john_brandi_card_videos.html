@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e1130">
+<title>John &amp; Brandi's cards, as videos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<script src="self-update.js" defer></script>
+<style>
+  html,body{margin:0;background:#0e1130;color:#f4f1ff;font-family:Nunito,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:max(24px,env(safe-area-inset-top)) 18px 40px;box-sizing:border-box;
+    background:radial-gradient(ellipse at 50% 0%,#1d2260 0%,#0e1130 60%)}
+  h1{font:700 40px/1.1 Caveat,cursive;color:#ffd166;margin:8px 0 4px;text-align:center}
+  p.lead{margin:0 0 26px;color:#c9c6e6;text-align:center;max-width:34ch;line-height:1.45}
+  .card{width:100%;max-width:420px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px 18px 16px;margin:0 0 18px;box-sizing:border-box}
+  .card h2{font:700 20px/1.2 Nunito,sans-serif;margin:0 0 4px}
+  .card .sub{color:#b9b6d8;font-size:14px;margin:0 0 14px}
+  button,a.dl{display:block;width:100%;box-sizing:border-box;border:0;border-radius:999px;padding:14px 18px;font:700 17px Nunito,sans-serif;text-align:center;cursor:pointer;text-decoration:none}
+  button{background:#ffd166;color:#2a1d00}button:disabled{opacity:.6}
+  a.dl{background:transparent;color:#f4f1ff;border:1px solid rgba(255,255,255,.35);margin-top:10px;font-weight:600}
+  .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin:12px 0 0;overflow:hidden;display:none}
+  .bar i{display:block;height:100%;width:0;background:#ffd166;transition:width .2s}
+  .note{font-size:14px;color:#c9c6e6;margin:10px 0 0;min-height:1.4em;line-height:1.4}
+  .how{max-width:420px;color:#b9b6d8;font-size:14px;line-height:1.5;margin-top:8px}
+  .how b{color:#f4f1ff}
+</style>
+</head>
+<body>
+<h1>The cards, as videos</h1>
+<p class="lead">Each one is a vertical video with sound, ready to post. Tap <b>Save to Photos</b> and choose <b>Save Video</b> on the sheet that comes up.</p>
+
+<div class="card" data-src="media/nye/john_brandi_new_year_party_card.mp4" data-name="john_brandi_new_year_party_card.mp4">
+  <h2>New Year's party card</h2>
+  <p class="sub">68 seconds, 28 MB</p>
+  <button type="button">Save to Photos</button>
+  <div class="bar"><i></i></div>
+  <p class="note"></p>
+  <a class="dl" href="media/nye/john_brandi_new_year_party_card.mp4" download="john_brandi_new_year_party_card.mp4">Download the file instead</a>
+</div>
+
+<div class="card" data-src="media/card/john_brandi_christmas_card.mp4" data-name="john_brandi_christmas_card.mp4">
+  <h2>Christmas card</h2>
+  <p class="sub">20 MB</p>
+  <button type="button">Save to Photos</button>
+  <div class="bar"><i></i></div>
+  <p class="note"></p>
+  <a class="dl" href="media/card/john_brandi_christmas_card.mp4" download="john_brandi_christmas_card.mp4">Download the file instead</a>
+</div>
+
+<p class="how">If <b>Save to Photos</b> is not offered on your phone, <b>Download the file</b> puts it in the Files app (Downloads); open it there, tap the share icon, and choose <b>Save Video</b>. Either way it lands in Photos, ready for Instagram.</p>
+
+<script>
+(function(){
+'use strict';
+/* Save to Photos: the video is handed to the phone's share sheet as a file, where iPhones offer "Save Video" (the one way a
+   web page can put a video in Photos). The sheet opens only from a tap, so the videos are fetched as the page opens, one
+   after the other, and a button is ready once its video is here. Where the page cannot share files, the button downloads. */
+const canShare=!!(navigator.share&&navigator.canShare),cards=[...document.querySelectorAll('.card')];
+const probe=name=>canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],name,{type:'video/mp4'})]});
+async function load(card){const btn=card.querySelector('button'),bar=card.querySelector('.bar'),fill=bar.firstElementChild,note=card.querySelector('.note'),src=card.dataset.src,name=card.dataset.name;
+  btn.disabled=true;btn.textContent='Getting the video\u2026';bar.style.display='block';
+  try{const res=await fetch(src);if(!res.ok)throw new Error('could not fetch');const total=+res.headers.get('content-length')||0;const reader=res.body.getReader();const chunks=[];let got=0;
+    for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;if(total){const pc=got/total*100;fill.style.width=pc.toFixed(1)+'%';btn.textContent='Getting the video\u2026 '+Math.round(pc)+'%';}}
+    const file=new File(chunks,name,{type:'video/mp4'});fill.style.width='100%';bar.style.display='none';btn.textContent='Save to Photos';btn.disabled=false;note.textContent='Ready.';
+    btn.onclick=async()=>{try{await navigator.share({files:[file],title:name});note.textContent='Choose Save Video on the sheet to put it in Photos.';}
+      catch(e){if(e&&e.name==='AbortError'){note.textContent='';return;}note.textContent='The sheet would not open here. Try Download the file instead, below.';}};}
+  catch(e){bar.style.display='none';btn.disabled=false;btn.textContent='Download';btn.onclick=()=>{location.href=src;};note.textContent='Could not fetch the video here; the download still works.';}}
+(async()=>{for(const card of cards){const btn=card.querySelector('button'),src=card.dataset.src;
+  if(!probe(card.dataset.name)){btn.textContent='Download';btn.onclick=()=>{location.href=src;};continue;}
+  await load(card);}})();
+})();
+</script>
+</body>
+</html>
