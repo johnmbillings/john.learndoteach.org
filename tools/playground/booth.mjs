@@ -32,7 +32,7 @@ const strip=async(page,frames,name,bg)=>{const data=await page.evaluate(async fr
 {const {ctx,page,errs}=await open('brandi.html?nye=replay&in=16');await page.waitForTimeout(300);
   ok((await page.$eval('#bLive',l=>l.textContent))==='REPLAY','a replay says REPLAY');ok(await page.$eval('#drop',d=>d.classList.contains('on')),'the ball is out in the last minute');
   const y1=await page.$eval('#ball',b=>+/translate\(110 ([\d.]+)/.exec(b.getAttribute('transform'))[1]);await page.waitForTimeout(3000);const y2=await page.$eval('#ball',b=>+/translate\(110 ([\d.]+)/.exec(b.getAttribute('transform'))[1]);ok(y2>y1+1,'the ball comes down ('+y1.toFixed(1)+' to '+y2.toFixed(1)+')');
-  let seen=new Set();for(let i=0;i<62;i++){await page.waitForTimeout(250);const t=await page.$eval('#count',c=>c.textContent);if(t)seen.add(t);}ok(seen.has('5')&&seen.has('1')&&seen.has('2027'),'the ten count: '+[...seen].join(' '));
+  let seen=new Set();for(let i=0;i<80;i++){await page.waitForTimeout(250);const t=await page.$eval('#count',c=>c.textContent);if(t)seen.add(t);}ok(seen.has('5')&&seen.has('1')&&seen.has('2027'),'the ten count: '+[...seen].join(' '));
   await page.screenshot({path:shot('booth-count.png')});
   let g=0;for(let i=0;i<40&&!g;i++){await page.waitForTimeout(200);g=await page.evaluate(()=>window.Playground.show.groups.length);}ok(g>0,'a firework is becoming a drawing');
   const first=await page.evaluate(()=>window.Playground.show.groups[0]&&window.Playground.show.groups[0].name);ok(first==='year','the first is 2027: '+first);
@@ -53,4 +53,13 @@ const strip=async(page,frames,name,bg)=>{const data=await page.evaluate(async fr
 // 5. an ordinary day: no booth (unless it is the eve or the day)
 {const {ctx,page,errs}=await open('brandi.html');const eve=Date.now()>Date.parse('2026-12-31T06:00:00Z')&&Date.now()<Date.parse('2027-01-02T06:00:00Z');
   if(!eve)ok(await page.$eval('#booth',b=>b.hidden),'an ordinary day: no booth');else console.log('     (it is the eve or the day now; the ordinary-day check skipped)');ok(!errs.length,'no console errors');await ctx.close();}
+// 6. nothing is said twice: the morning's banter, hurried, never repeats an exchange, and a reload remembers what was said
+{const {ctx,page,errs}=await open('brandi.html?nye=day&fast&fresh');const heard=new Set();let dup=null;const firsts=[];
+  const collect=async(ms,into)=>{const t0=Date.now();let last='';while(Date.now()-t0<ms){await page.waitForTimeout(200);const L=await bubbles(page);const f=L[0]||'';if(f&&f!==last){last=f;if(into.has(f))dup=f;into.add(f);firsts.push(f);}}};
+  await collect(42000,heard);ok(heard.size>=8&&!dup,'hurried morning: '+heard.size+' exchanges, none twice'+(dup?' (twice: '+JSON.stringify(dup)+')':''));
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('booth-seen-v1')||'[]').length);ok(stored>=heard.size,'what was said is remembered ('+stored+' keys)');
+  await page.goto(B+'brandi.html?nye=day&fast');await page.waitForTimeout(900);const again=new Set();await collect(16000,again);const old=[...again].filter(f=>heard.has(f));
+  ok(again.size>=2&&!old.length,'after a reload, nothing heard before: '+JSON.stringify([...again]));
+  const cal=await page.evaluate(()=>localStorage.getItem('advent-2026'));ok(cal===null,'the calendar\u2019s key untouched');
+  ok(!errs.length,'no console errors'+(errs.length?': '+errs.join(' | '):''));await ctx.close();}
 await br.close();console.log(fails?fails+' FAILED':'all good');process.exit(fails?1:0);

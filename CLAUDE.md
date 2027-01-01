@@ -93,7 +93,12 @@ midnight the page strikes (chimes, Auld Lang Syne) and the script runs the show:
 Twig in his eight threads, Molly, the plane, the balloon, the glasses, the swing, a B, a snowflake, the clock, the eight doors, the
 cube, the dancers, her name, I love you), each called by the booth. Jan 1: the booth is the morning after, with a button that
 replays the last 80 seconds and the show (`Playground.nye.restart(seconds)`); `brandi.html?nye=replay` does the same any day, and
-after the real midnight the chapters list gets a link to it. Check it with `node tools/playground/booth.mjs` (contact sheet of the
+after the real midnight the chapters list gets a link to it. Nothing the booth says is said twice: every exchange, headline and
+banner spoken is remembered in `booth-seen-v1` (localStorage), across visits, and the banks offer only what has not been heard;
+a bank run dry means quiet, not a repeat, and the ticker goes dark once its headlines are spent (the milestones and the midnight
+show are bound to their moment and not filtered). The eve's banter is `TONIGHT` (written fresh on the evening of Dec 31, once the day's bank, now `BANTER_2026`, had been heard
+over and over), paced so that what is left lasts until midnight; the morning's is `MORNING`, paced over about three hours. New
+material goes in those banks in `nye.js` (`TONIGHT`, `MORNING`, `REACT`, `TICKER_*`). Dev: `&fresh` forgets what was heard, `&fast` hurries the banter. Check it with `node tools/playground/booth.mjs` (contact sheet of the
 drawings and frame strips of the morphs in `tools/playground/out`).
 
 Molly and Twig: `tugScene()` runs their tug of war, and about once a minute an episode (a true story): Twig lets go, trots round
