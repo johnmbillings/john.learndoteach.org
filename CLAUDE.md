@@ -147,6 +147,11 @@ The card as a video (for Instagram): `media/nye/john_brandi_new_year_party_card.
 card's (`rec.mjs`, `aud.mjs`, which take the page from `CARD_PAGE` and, on a page that sets `WS_NO_CARD`, splice no video
 and run until the ending says it is `done`, the last photo all there). Make it again when the card or its photos change.
 
+`john_brandi_card_videos.html` is where Brandi gets both videos onto her phone: it fetches each as it opens and a
+"Save to Photos" button hands the file to the phone's share sheet (`navigator.share` with files, where iPhones offer
+Save Video), with a plain download link under it; where files cannot be shared the button downloads. It links only to
+the two mp4s and is linked from nowhere.
+
 ## Archives
 
 `brandi-advent-2026.html` is the advent calendar and the Dec 22 trip to Santa Barbara as they
